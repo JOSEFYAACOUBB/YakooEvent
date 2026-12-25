@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Check, Minus } from "lucide-react";
 import { supabase } from "../../supabaseClient";
+import { usePublicForm } from "../../lib/forms";
 import { Reveal, Summit } from "./scenery";
 import { Modal, today, useLang } from "./shared";
 
@@ -57,6 +58,7 @@ export default function Packs() {
   
   const [name, setName]                 = useState("");
   const [phone, setPhone]               = useState("");
+  const { trap, send } = usePublicForm("reservations", "Votre réservation n'a pas pu être envoyée. Merci de réessayer.");
   const [date, setDate]                 = useState("");
   const [people, setPeople]             = useState(10);
   const [message, setMessage]           = useState("");
@@ -106,7 +108,7 @@ export default function Packs() {
     setSubmitting(true);
     const dbNotes = `Réservation de Pack : ${selectedPack.tier} (${selectedPack.tagline}). Activités incluses: ${selectedPack.description || "—"}.${message ? ` Message client : ${message}` : ""}${lang === "fr" ? "" : ` Langue du client : ${lang === "ar" ? "arabe" : "anglais"}.`}`;
     
-    const { error } = await supabase.from('reservations').insert({
+    const refusal = await send({
       activity_name: `Pack ${selectedPack.tier}`,
       group_size: people,
       reservation_date: date,
@@ -118,11 +120,10 @@ export default function Packs() {
     });
 
     setSubmitting(false);
-    if (!error) {
+    if (!refusal) {
       setSuccess(true);
     } else {
-      console.error(error);
-      alert(t("Votre réservation n'a pas pu être envoyée. Merci de réessayer."));
+      alert(t(refusal));
     }
   };
 
@@ -173,6 +174,7 @@ export default function Packs() {
             </div>
           ) : (
             <form onSubmit={handleBookPack} className="form">
+              {trap}
               <div>
                 <h2>{t("Pack {x}", { x: t(selectedPack.tier) })}</h2>
                 <p className="soft">{t(selectedPack.tagline || "")}</p>

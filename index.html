@@ -1,30 +1,68 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Yakoo Events : agence événementielle et aventure en Tunisie</title>
+    <meta name="description" content="Accrobranche, kayak, paintball, tyrolienne et team building en pleine nature en Tunisie. Réservez votre journée en ligne." />
+    <meta name="robots" content="index, follow" />
 
-  <!DOCTYPE html>
-  <html lang="fr">
-    <head>
-      <meta charset="UTF-8" />
-      <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-      <title>Yakoo Event</title>
-      <meta name="description" content="Yakoo Event : activités de plein air, team building et aventure nature en Tunisie. Réservez en ligne." />
-      <meta name="keywords" content="Yakoo Event, Yakoo Events, Event Agency, Outdoor Activities, Adventure Experiences, Team Building, Nature Activities, Tunisia" />
-      <meta name="robots" content="index, follow" />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="shortcut icon" href="/favicon.ico" type="image/x-icon" />
+    <link rel="apple-touch-icon" href="/favicon.png" />
 
-      <!-- Favicon -->
-      <link rel="shortcut icon" href="/favicon.ico" type="image/x-icon" />
-      <link rel="icon" type="image/png" href="/favicon.png" />
-      <link rel="apple-touch-icon" href="/favicon.png" />
-      <meta property="og:image" content="/favicon.png" />
-      <meta property="og:title" content="Yakoo Event" />
-      <meta property="og:description" content="Yakoo Event - Activités outdoor, team building et aventure nature en Tunisie." />
+    <!-- Aperçu des liens partagés (WhatsApp, Facebook…). __SITE_URL__ est remplacé par vite.config.ts -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Yakoo Events" />
+    <meta property="og:url" content="__SITE_URL__/" />
+    <meta property="og:title" content="Yakoo Events : ensemble, on va plus loin" />
+    <meta property="og:description" content="Accrobranche, kayak, paintball, tyrolienne et team building en pleine nature en Tunisie. Réservez votre journée en ligne." />
+    <meta property="og:image" content="__SITE_URL__/partage.jpg" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Yakoo Events : une descente en tyrolienne devant les montagnes" />
+    <meta property="og:locale" content="fr_FR" />
+    <meta name="twitter:card" content="summary_large_image" />
 
-      <style>html, body { height: 100%; margin: 0; } #root { height: 100%; }</style>
-    </head>
+    <!-- Coordonnées de l'entreprise pour Google -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "LocalBusiness",
+      "@id": "__SITE_URL__/#entreprise",
+      "name": "Yakoo Events",
+      "alternateName": "Yakoo Event",
+      "description": "Agence événementielle tunisienne spécialisée dans les activités de plein air, le team building et l'aventure nature.",
+      "url": "__SITE_URL__/",
+      "image": "__SITE_URL__/partage.jpg",
+      "logo": "__SITE_URL__/favicon.png",
+      "telephone": "+21656501005",
+      "email": "yakoo.event@gmail.com",
+      "address": {
+        "@type": "PostalAddress",
+        "streetAddress": "Avenue Jugurtha",
+        "addressLocality": "Tunis",
+        "addressCountry": "TN"
+      },
+      "openingHoursSpecification": {
+        "@type": "OpeningHoursSpecification",
+        "dayOfWeek": ["Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
+        "opens": "08:00",
+        "closes": "18:00"
+      },
+      "sameAs": [
+        "https://www.facebook.com/profile.php?id=100069291234200",
+        "https://www.instagram.com/yakoo_event/",
+        "https://www.youtube.com/channel/UCLV5_t570clyh7s9R6P3vVA"
+      ]
+    }
+    </script>
 
-    <body>
-      
-      <div id="root"></div>
-      <script type="module" src="/src/main.tsx"></script>
-      
-    </body>
-  </html>
-  
+    <style>html, body { height: 100%; margin: 0; } #root { height: 100%; }</style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

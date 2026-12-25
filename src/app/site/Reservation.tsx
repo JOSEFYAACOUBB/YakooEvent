@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Check, Minus, Plus } from "lucide-react";
 import { supabase } from "../../supabaseClient";
+import { usePublicForm } from "../../lib/forms";
 import { Rider } from "./scenery";
 import { ltr } from "../../lib/i18n";
 import { today, useLang } from "./shared";
@@ -43,6 +44,7 @@ export default function Reservation() {
   const [date, setDate]               = useState("");
   const [name, setName]               = useState("");
   const [phone, setPhone]             = useState("");
+  const { trap, send } = usePublicForm("reservations", "Votre réservation n'a pas pu être envoyée. Merci de réessayer.");
   const [message, setMessage]         = useState("");
   const [bookingCategories, setBookingCategories] = useState<BookingCategory[]>(DEFAULT_BOOKING_CATEGORIES);
 
@@ -165,7 +167,7 @@ export default function Reservation() {
 
     const dbNotes = `Détails : ${detailsLines.join(" | ")}.${message ? ` Message client : ${message}` : ''}${lang === "fr" ? "" : ` Langue du client : ${lang === "ar" ? "arabe" : "anglais"}.`}`;
 
-    const { error } = await supabase.from('reservations').insert({
+    const refusal = await send({
       activity_name: selectedItems.join(', '),
       group_size: dbGroupSize,
       reservation_date: primaryDate,
@@ -178,11 +180,10 @@ export default function Reservation() {
     
     setIsSubmitting(false);
     
-    if (!error) {
+    if (!refusal) {
       setSubmitted(true);
     } else {
-      console.error(error);
-      alert(t("Votre réservation n'a pas pu être envoyée. Merci de réessayer."));
+      alert(t(refusal));
     }
   };
 
@@ -246,6 +247,7 @@ export default function Reservation() {
             </div>
           ) : (
             <>
+              {trap}
               <ol className="steps">
                 {STEPS.map((s, i) => <li key={s} className={i <= step ? "on" : ""} aria-current={i === step ? "step" : undefined}>{t(s)}</li>)}
               </ol>

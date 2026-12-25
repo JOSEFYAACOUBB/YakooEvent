@@ -1,6 +1,6 @@
 import { useContext, useState } from "react";
 import { Mail, MapPin, Phone } from "lucide-react";
-import { supabase } from "../../supabaseClient";
+import { usePublicForm } from "../../lib/forms";
 import { ContentContext, useLang } from "./shared";
 
 export default function Contact() {
@@ -11,18 +11,19 @@ export default function Contact() {
   const [cMessage, setCMessage] = useState("");
   const [sent, setSent]         = useState(false);
   const [sending, setSending]   = useState(false);
-  const [sendError, setSendError] = useState(false);
+  const [sendError, setSendError] = useState<string | null>(null);
+  const { trap, send } = usePublicForm("contacts", "Votre message n'a pas pu être envoyé. Réessayez, ou appelez-nous au +216 56 501 005.");
 
   const handleContact = async (e: React.FormEvent) => {
     e.preventDefault();
     if (sending) return;
     setSending(true);
-    setSendError(false);
-    const { error } = await supabase.from('contacts').insert({
+    setSendError(null);
+    const refusal = await send({
       full_name: cName.trim(), email: cEmail.trim(), message: cMessage.trim(), status: 'unread',
     });
     setSending(false);
-    if (error) setSendError(true);
+    if (refusal) setSendError(refusal);
     else setSent(true);
   };
 
@@ -49,6 +50,7 @@ export default function Contact() {
             </div>
           ) : (
             <form onSubmit={handleContact} className="form">
+              {trap}
               <div className="field">
                 <label htmlFor="c-name">{t("Nom complet")}</label>
                 <input id="c-name" className="inp" type="text" autoComplete="name" value={cName} onChange={(e) => setCName(e.target.value)} required />
@@ -62,7 +64,7 @@ export default function Contact() {
                 <textarea id="c-msg" className="inp" rows={6} value={cMessage} onChange={(e) => setCMessage(e.target.value)} required />
               </div>
               <button type="submit" className="btn btn-amber btn-full" disabled={sending}>{t(sending ? "Envoi en cours..." : "Envoyer la demande")}</button>
-              {sendError && <p role="alert" className="err">{t("Votre message n'a pas pu être envoyé. Réessayez, ou appelez-nous au +216 56 501 005.")}</p>}
+              {sendError && <p role="alert" className="err">{t(sendError)}</p>}
             </form>
           )}
         </div>

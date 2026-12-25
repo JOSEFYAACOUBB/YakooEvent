@@ -210,6 +210,10 @@ Pack {x} || {x} package || الباقة {x}
 Demande envoyée || Request sent || تم إرسال الطلب
 Votre demande pour le pack {x} a bien été transmise à notre équipe. || Your request for the {x} package has been sent to our team. || تم إرسال طلبكم للباقة {x} إلى فريقنا.
 Veuillez remplir tous les champs obligatoires. || Please fill in all required fields. || يرجى ملء كل الحقول الإلزامية.
+Trop d'envois en peu de temps. Réessayez plus tard, ou appelez-nous au +216 56 501 005. || Too many requests in a short time. Try again later, or call us on +216 56 501 005. || طلبات كثيرة في وقت قصير. حاولوا لاحقًا أو اتصلوا بنا على \u2066+216 56 501 005\u2069.
+Nous avons déjà reçu cette demande. Inutile de la renvoyer. || We already have this request. There is no need to send it again. || لقد وصلنا هذا الطلب من قبل. لا حاجة لإرساله مرة أخرى.
+Merci de retirer les liens de votre texte, puis de réessayer. || Please remove the links from your text and try again. || يرجى حذف الروابط من النص ثم المحاولة مرة أخرى.
+Vérifiez votre numéro de téléphone : il doit contenir au moins 8 chiffres. || Check your phone number: it needs at least 8 digits. || تحققوا من رقم الهاتف: يجب أن يحتوي على 8 أرقام على الأقل.
 Votre réservation n'a pas pu être envoyée. Merci de réessayer. || Your booking could not be sent. Please try again. || تعذر إرسال الحجز. يرجى المحاولة مرة أخرى.
 Nom complet || Full name || الاسم الكامل
 Téléphone || Phone || الهاتف

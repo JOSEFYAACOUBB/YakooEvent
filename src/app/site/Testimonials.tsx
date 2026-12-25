@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Star } from "lucide-react";
 import { supabase } from "../../supabaseClient";
+import { usePublicForm } from "../../lib/forms";
 import { Modal, useLang } from "./shared";
 
 const ACTIVITIES = ["Accrobranche", "Kayak", "Paintball", "Tyrolienne", "Tir à l'arc", "Team Building", "Séminaire", "Animation", "Autre"];
@@ -22,7 +23,8 @@ function ReviewModal({ onClose }: { onClose: () => void }) {
   const [stars, setStars] = useState(0);
   const [review, setReview] = useState("");
   const [sending, setSending] = useState(false);
-  const [failed, setFailed] = useState(false);
+  const [failed, setFailed] = useState<string | null>(null);
+  const { trap, send } = usePublicForm("reviews", "Votre avis n'a pas pu être envoyé. Merci de réessayer.");
   const [done, setDone] = useState(false);
 
   const canSubmit = !sending && name.trim() !== "" && stars > 0 && review.trim().length >= MIN_LENGTH;
@@ -31,8 +33,8 @@ function ReviewModal({ onClose }: { onClose: () => void }) {
     e.preventDefault();
     if (!canSubmit) return;
     setSending(true);
-    setFailed(false);
-    const { error } = await supabase.from('reviews').insert({
+    setFailed(null);
+    const refusal = await send({
       name,
       job: activity || 'Client',
       review,
@@ -41,7 +43,7 @@ function ReviewModal({ onClose }: { onClose: () => void }) {
       date: new Date().toLocaleDateString('fr-FR', { day: '2-digit', month: 'short', year: 'numeric' })
     });
     setSending(false);
-    if (error) setFailed(true);
+    if (refusal) setFailed(refusal);
     else setDone(true);
   };
 
@@ -55,6 +57,7 @@ function ReviewModal({ onClose }: { onClose: () => void }) {
         </div>
       ) : (
         <form className="form" onSubmit={submit}>
+          {trap}
           <h2>{t("Laisser un avis")}</h2>
           <div className="field">
             <span className="label">{t("Votre note")}</span>
@@ -82,7 +85,7 @@ function ReviewModal({ onClose }: { onClose: () => void }) {
             <textarea id="r-text" className="inp" rows={4} value={review} onChange={(e) => setReview(e.target.value)} aria-describedby="r-help" />
             <span id="r-help" className="soft" style={{ fontSize: ".9375rem" }}>{t(`${MIN_LENGTH} caractères minimum (${review.trim().length} pour l'instant)`)}</span>
           </div>
-          {failed && <p role="alert" className="err">{t("Votre avis n'a pas pu être envoyé. Merci de réessayer.")}</p>}
+          {failed && <p role="alert" className="err">{t(failed)}</p>}
           <button type="submit" className="btn btn-amber btn-full" disabled={!canSubmit}>{t(sending ? "Envoi en cours..." : "Envoyer mon avis")}</button>
         </form>
       )}

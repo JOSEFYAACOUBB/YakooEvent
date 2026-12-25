@@ -67,16 +67,22 @@ export default function App() {
     document.querySelector('meta[name="description"]')?.setAttribute("content", seo("seo_description"));
   }, [lang, custom, content]);
   useEffect(() => {
-    const links = LANGS.map(({ code }) => {
+    const urlOf = (code: SiteLang) => `${__SITE_URL__}/${code === "fr" ? "" : `?lang=${code}`}`;
+    const add = (rel: string, href: string, hreflang?: string) => {
       const link = document.createElement("link");
-      link.rel = "alternate";
-      link.hreflang = code;
-      link.href = `${window.location.origin}/${code === "fr" ? "" : `?lang=${code}`}`;
+      link.rel = rel;
+      link.href = href;
+      if (hreflang) link.hreflang = hreflang;
       document.head.appendChild(link);
       return link;
-    });
+    };
+    const links = [
+      add("canonical", urlOf(lang)),
+      ...LANGS.map(({ code }) => add("alternate", urlOf(code), code)),
+      add("alternate", urlOf("fr"), "x-default"),
+    ];
     return () => links.forEach((l) => l.remove());
-  }, []);
+  }, [lang]);
 
   useEffect(() => {
     const handleScroll = () => {
