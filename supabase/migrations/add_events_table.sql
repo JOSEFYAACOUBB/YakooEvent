@@ -1,3 +1,5 @@
+-- Les règles d'accès sont définies dans migrations/security_lockdown.sql, à exécuter en dernier.
+
 -- =====================================================
 -- MIGRATION: Add events table for CalendarPage
 -- Run this in your Supabase SQL Editor
@@ -29,10 +31,6 @@ DROP POLICY IF EXISTS "Anyone can insert events" ON events;
 DROP POLICY IF EXISTS "Anyone can update events" ON events;
 DROP POLICY IF EXISTS "Anyone can delete events" ON events;
 
-CREATE POLICY "Public read events"      ON events FOR SELECT USING (true);
-CREATE POLICY "Anyone can insert events" ON events FOR INSERT WITH CHECK (true);
-CREATE POLICY "Anyone can update events" ON events FOR UPDATE USING (true);
-CREATE POLICY "Anyone can delete events" ON events FOR DELETE USING (true);
 
 -- Auto-update trigger
 CREATE OR REPLACE FUNCTION update_updated_at_column()

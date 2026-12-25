@@ -1,3 +1,5 @@
+-- Les règles d'accès sont définies dans migrations/security_lockdown.sql, à exécuter en dernier.
+
 -- ================================================================
 -- COMPLETE SUPABASE MIGRATION — ALL MISSING TABLES
 -- Run this in your Supabase SQL Editor
@@ -22,10 +24,6 @@ $$ language 'plpgsql';
 DROP POLICY IF EXISTS "Content viewable by everyone" ON site_content;
 DROP POLICY IF EXISTS "Admins manage content" ON site_content;
 
-CREATE POLICY "Anyone read site_content"   ON site_content FOR SELECT USING (true);
-CREATE POLICY "Anyone write site_content"  ON site_content FOR INSERT WITH CHECK (true);
-CREATE POLICY "Anyone update site_content" ON site_content FOR UPDATE USING (true);
-CREATE POLICY "Anyone delete site_content" ON site_content FOR DELETE USING (true);
 
 -- Seed default site_content keys (ignore conflict if already exist)
 INSERT INTO site_content (key_name, content_value, description) VALUES
@@ -65,10 +63,6 @@ CREATE TABLE IF NOT EXISTS faq (
 );
 
 ALTER TABLE faq ENABLE ROW LEVEL SECURITY;
-CREATE POLICY "Public read faq"   ON faq FOR SELECT USING (true);
-CREATE POLICY "Anyone insert faq" ON faq FOR INSERT WITH CHECK (true);
-CREATE POLICY "Anyone update faq" ON faq FOR UPDATE USING (true);
-CREATE POLICY "Anyone delete faq" ON faq FOR DELETE USING (true);
 
 DROP TRIGGER IF EXISTS update_faq_updated_at ON faq;
 CREATE TRIGGER update_faq_updated_at BEFORE UPDATE ON faq
@@ -100,22 +94,11 @@ CREATE TABLE IF NOT EXISTS sponsors (
 );
 
 ALTER TABLE sponsors ENABLE ROW LEVEL SECURITY;
-CREATE POLICY "Public read sponsors"   ON sponsors FOR SELECT USING (true);
-CREATE POLICY "Anyone insert sponsors" ON sponsors FOR INSERT WITH CHECK (true);
-CREATE POLICY "Anyone update sponsors" ON sponsors FOR UPDATE USING (true);
-CREATE POLICY "Anyone delete sponsors" ON sponsors FOR DELETE USING (true);
 
 DROP TRIGGER IF EXISTS update_sponsors_updated_at ON sponsors;
 CREATE TRIGGER update_sponsors_updated_at BEFORE UPDATE ON sponsors
     FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
-INSERT INTO sponsors (name, logo, tier, website, description, active, since) VALUES
-  ('Tunisie Telecom', '🏢', 'Or', 'tunisietelecom.tn', 'Sponsor principal et partenaire télécom officiel depuis 2023.', true, 'Jan 2023'),
-  ('BIAT Bank', '🏦', 'Or', 'biat.com.tn', 'Partenaire financier, accompagne nos événements corporate.', true, 'Mar 2023'),
-  ('OutdoorPro TN', '⛺', 'Argent', 'outdoorpro.tn', 'Fournisseur officiel d''équipements outdoor.', true, 'Jun 2023'),
-  ('Aventura Voyages', '✈️', 'Partenaire', 'aventura.tn', 'Partenariat pour l''envoi de groupes touristiques.', true, 'Sep 2023'),
-  ('MediaPro TN', '📸', 'Bronze', 'mediapro.tn', 'Studio photo et vidéo officiel des événements Yakoo.', false, 'Déc 2023')
-ON CONFLICT DO NOTHING;
 
 -- ──────────────────────────────────────────────────────────────────
 -- 4. TASKS TABLE (Kanban)
@@ -134,23 +117,11 @@ CREATE TABLE IF NOT EXISTS tasks (
 );
 
 ALTER TABLE tasks ENABLE ROW LEVEL SECURITY;
-CREATE POLICY "Public read tasks"   ON tasks FOR SELECT USING (true);
-CREATE POLICY "Anyone insert tasks" ON tasks FOR INSERT WITH CHECK (true);
-CREATE POLICY "Anyone update tasks" ON tasks FOR UPDATE USING (true);
-CREATE POLICY "Anyone delete tasks" ON tasks FOR DELETE USING (true);
 
 DROP TRIGGER IF EXISTS update_tasks_updated_at ON tasks;
 CREATE TRIGGER update_tasks_updated_at BEFORE UPDATE ON tasks
     FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
-INSERT INTO tasks (title, description, status, priority, assigned_to, due_date, category) VALUES
-  ('Vérifier équipements accrobranche', 'Inspection complète des harnais et mousquetons avant saison estivale.', 'À faire', 'Haute', 'Amine Trabelsi', '2025-06-18', 'Maintenance'),
-  ('Mettre à jour les tarifs été', 'Réviser les prix des packs pour la haute saison.', 'En cours', 'Moyenne', 'Sarra Ben Salah', '2025-06-20', 'Gestion'),
-  ('Appeler fournisseur paintball', '', 'À faire', 'Basse', 'Admin Yakoo', '2025-06-25', 'Achats'),
-  ('Répondre aux avis clients en attente', '', 'En cours', 'Haute', 'Lina Mansouri', '2025-06-16', 'Service client'),
-  ('Mettre à jour photos activités', '', 'Terminé', 'Moyenne', 'Amine Trabelsi', '2025-06-15', 'Marketing'),
-  ('Réunion équipe moniteurs', '', 'Terminé', 'Haute', 'Admin Yakoo', '2025-06-14', 'RH')
-ON CONFLICT DO NOTHING;
 
 -- ──────────────────────────────────────────────────────────────────
 -- 5. SUPPORT TICKETS TABLE
@@ -171,22 +142,11 @@ CREATE TABLE IF NOT EXISTS support_tickets (
 );
 
 ALTER TABLE support_tickets ENABLE ROW LEVEL SECURITY;
-CREATE POLICY "Public read tickets"   ON support_tickets FOR SELECT USING (true);
-CREATE POLICY "Anyone insert tickets" ON support_tickets FOR INSERT WITH CHECK (true);
-CREATE POLICY "Anyone update tickets" ON support_tickets FOR UPDATE USING (true);
-CREATE POLICY "Anyone delete tickets" ON support_tickets FOR DELETE USING (true);
 
 DROP TRIGGER IF EXISTS update_tickets_updated_at ON support_tickets;
 CREATE TRIGGER update_tickets_updated_at BEFORE UPDATE ON support_tickets
     FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
-INSERT INTO support_tickets (id, subject, client, email, category, priority, status, description, assigned_to, messages) VALUES
-  ('TKT-001','Problème confirmation réservation R-0041','Sonia Mrad','sonia@email.com','Réservation','Haute','Ouvert','Je n''ai pas reçu de confirmation par email pour ma réservation kayak.','Lina Mansouri','[{"from":"Sonia Mrad","text":"Bonjour, ma réservation R-0041 n''a pas été confirmée.","time":"14 Jun 09:15","isAdmin":false},{"from":"Lina Mansouri","text":"Bonjour Sonia, nous vérifions cela immédiatement.","time":"14 Jun 10:30","isAdmin":true}]'),
-  ('TKT-002','Demande de remboursement','Leila Zouari','leila@email.com','Paiement','Haute','En cours','Suite à l''annulation de ma réservation R-0039, je souhaite être remboursée.','','[]'),
-  ('TKT-003','Question sur les packs disponibles','Youssef Ben Amor','youssef@email.com','Information','Basse','Résolu','Quelles activités sont incluses dans le pack Bronze?','Admin Yakoo','[]'),
-  ('TKT-004','Site inaccessible sur mobile','Rachid Melliti','rachid@email.com','Technique','Moyenne','En cours','Le site ne s''affiche pas correctement sur iPhone Safari.','Amine Trabelsi','[]'),
-  ('TKT-005','Modification date réservation','Fatma Ben Youssef','fatma@email.com','Réservation','Moyenne','Fermé','Je voudrais changer la date de ma réservation pour la semaine suivante.','','[]')
-ON CONFLICT DO NOTHING;
 
 -- ──────────────────────────────────────────────────────────────────
 -- 6. LOYALTY CLIENTS TABLE
@@ -206,10 +166,6 @@ CREATE TABLE IF NOT EXISTS loyalty_clients (
 );
 
 ALTER TABLE loyalty_clients ENABLE ROW LEVEL SECURITY;
-CREATE POLICY "Public read loyalty"   ON loyalty_clients FOR SELECT USING (true);
-CREATE POLICY "Anyone insert loyalty" ON loyalty_clients FOR INSERT WITH CHECK (true);
-CREATE POLICY "Anyone update loyalty" ON loyalty_clients FOR UPDATE USING (true);
-CREATE POLICY "Anyone delete loyalty" ON loyalty_clients FOR DELETE USING (true);
 
 DROP TRIGGER IF EXISTS update_loyalty_updated_at ON loyalty_clients;
 CREATE TRIGGER update_loyalty_updated_at BEFORE UPDATE ON loyalty_clients
@@ -236,10 +192,6 @@ CREATE TABLE IF NOT EXISTS services (
 );
 
 ALTER TABLE services ENABLE ROW LEVEL SECURITY;
-CREATE POLICY "Public read services"   ON services FOR SELECT USING (true);
-CREATE POLICY "Anyone insert services" ON services FOR INSERT WITH CHECK (true);
-CREATE POLICY "Anyone update services" ON services FOR UPDATE USING (true);
-CREATE POLICY "Anyone delete services" ON services FOR DELETE USING (true);
 
 DROP TRIGGER IF EXISTS update_services_updated_at ON services;
 CREATE TRIGGER update_services_updated_at BEFORE UPDATE ON services
@@ -272,23 +224,11 @@ CREATE TABLE IF NOT EXISTS admin_users (
 );
 
 ALTER TABLE admin_users ENABLE ROW LEVEL SECURITY;
-CREATE POLICY "Public read admin_users"   ON admin_users FOR SELECT USING (true);
-CREATE POLICY "Anyone insert admin_users" ON admin_users FOR INSERT WITH CHECK (true);
-CREATE POLICY "Anyone update admin_users" ON admin_users FOR UPDATE USING (true);
-CREATE POLICY "Anyone delete admin_users" ON admin_users FOR DELETE USING (true);
 
 DROP TRIGGER IF EXISTS update_admin_users_updated_at ON admin_users;
 CREATE TRIGGER update_admin_users_updated_at BEFORE UPDATE ON admin_users
     FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
-INSERT INTO admin_users (name, email, phone, role, status, last_login) VALUES
-  ('Admin Yakoo','admin@yakoo.tn','+216 71 234 567','Super Admin','Actif','Aujourd''hui, 09:14'),
-  ('Sarra Ben Salah','sarra@yakoo.tn','+216 55 234 567','Admin','Actif','Hier, 14:32'),
-  ('Amine Trabelsi','amine@yakoo.tn','+216 22 987 654','Éditeur','Actif','12 Jun 2025'),
-  ('Lina Mansouri','lina@yakoo.tn','+216 98 765 432','Modérateur','Actif','10 Jun 2025'),
-  ('Khalil Ben Romdhane','khalil@yakoo.tn','+216 71 543 210','Éditeur','Suspendu','01 Jun 2025'),
-  ('Yasmine Chaabane','yasmine@yakoo.tn','+216 29 876 543','Lecteur','Inactif','22 Mai 2025')
-ON CONFLICT DO NOTHING;
 
 -- ──────────────────────────────────────────────────────────────────
 -- 9. CONTACTS TABLE (admin contact list — staff/clients/suppliers)
@@ -313,23 +253,11 @@ CREATE TABLE IF NOT EXISTS admin_contacts (
 );
 
 ALTER TABLE admin_contacts ENABLE ROW LEVEL SECURITY;
-CREATE POLICY "Public read admin_contacts"   ON admin_contacts FOR SELECT USING (true);
-CREATE POLICY "Anyone insert admin_contacts" ON admin_contacts FOR INSERT WITH CHECK (true);
-CREATE POLICY "Anyone update admin_contacts" ON admin_contacts FOR UPDATE USING (true);
-CREATE POLICY "Anyone delete admin_contacts" ON admin_contacts FOR DELETE USING (true);
 
 DROP TRIGGER IF EXISTS update_admin_contacts_updated_at ON admin_contacts;
 CREATE TRIGGER update_admin_contacts_updated_at BEFORE UPDATE ON admin_contacts
     FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
-INSERT INTO admin_contacts (name, email, phone, type, company, role, last_contact, tags, address, whatsapp, notes) VALUES
-  ('Karim Benali', 'karim.benali@gmail.com', '+216 22 345 678', 'Client', 'TechCorp SA', 'Directeur RH', '15 Jun 2025', '["VIP", "Récurrent"]', 'Av. Habib Bourguiba, Tunis', '+216 22 345 678', 'Client fidèle, commande régulièrement des team buildings.'),
-  ('Sonia Mrad', 'sonia.mrad@outlook.com', '+216 55 987 654', 'Client', '', '', '14 Jun 2025', '["Nouveau"]', 'Sousse, Tunisie', '', ''),
-  ('Mohamed Ferjani', 'm.ferjani@equipsport.tn', '+216 71 456 789', 'Fournisseur', 'EquipSport TN', 'Commercial', '10 Jun 2025', '["Matériels"]', '', '', 'Fournisseur principal pour les équipements paintball et accrobranche.'),
-  ('Yasmine Gafsi', 'ygafsi@aventura.tn', '+216 98 654 321', 'Partenaire', 'Aventura Voyages', 'Directrice', '08 Jun 2025', '["Tourisme"]', '', '', 'Partenariat pour les groupes touristiques, commission 10%'),
-  ('Amine Trabelsi', 'amine.tr@yakoo.tn', '+216 22 987 654', 'Moniteur', '', 'Moniteur Accrobranche', '15 Jun 2025', '["Certifié", "Temps plein"]', 'La Marsa, Tunis', '', ''),
-  ('Lina Mansouri', 'lina.m@yakoo.tn', '+216 98 765 432', 'Staff', '', 'Chargée de réservations', '15 Jun 2025', '["Admin"]', '', '', '')
-ON CONFLICT DO NOTHING;
 
 -- ──────────────────────────────────────────────────────────────────
 -- 10. ABOUT PILLARS (public site About section cards)
@@ -338,10 +266,6 @@ ON CONFLICT DO NOTHING;
 DROP POLICY IF EXISTS "Pillars viewable by everyone" ON about_pillars;
 DROP POLICY IF EXISTS "Admins manage pillars" ON about_pillars;
 
-CREATE POLICY "Anyone read pillars"   ON about_pillars FOR SELECT USING (true);
-CREATE POLICY "Anyone insert pillars" ON about_pillars FOR INSERT WITH CHECK (true);
-CREATE POLICY "Anyone update pillars" ON about_pillars FOR UPDATE USING (true);
-CREATE POLICY "Anyone delete pillars" ON about_pillars FOR DELETE USING (true);
 
 INSERT INTO about_pillars (title, description, icon_name, display_order) VALUES
   ('Sécurité absolue', 'Tous nos encadrants sont certifiés. Équipements homologués et contrôlés avant chaque session.', 'Shield', 1),
@@ -357,17 +281,7 @@ ON CONFLICT DO NOTHING;
 DROP POLICY IF EXISTS "Stats viewable by everyone" ON statistics;
 DROP POLICY IF EXISTS "Admins manage stats" ON statistics;
 
-CREATE POLICY "Anyone read stats"   ON statistics FOR SELECT USING (true);
-CREATE POLICY "Anyone insert stats" ON statistics FOR INSERT WITH CHECK (true);
-CREATE POLICY "Anyone update stats" ON statistics FOR UPDATE USING (true);
-CREATE POLICY "Anyone delete stats" ON statistics FOR DELETE USING (true);
 
-INSERT INTO statistics (target_value, suffix, label) VALUES
-  (500, '+', 'Groupes accueillis'),
-  (22,  '',  'Activités & Animations'),
-  (3,   'ha','Parc naturel préservé'),
-  (98,  '%', 'Clients satisfaits')
-ON CONFLICT DO NOTHING;
 
 -- ──────────────────────────────────────────────────────────────────
 -- 12. TESTIMONIALS (public site reviews carousel)
@@ -383,10 +297,6 @@ ALTER TABLE reviews ADD COLUMN IF NOT EXISTS color TEXT DEFAULT '#F5A623';
 DROP POLICY IF EXISTS "Reviews viewable by everyone" ON reviews;
 DROP POLICY IF EXISTS "Admins manage reviews" ON reviews;
 
-CREATE POLICY "Anyone read reviews"   ON reviews FOR SELECT USING (true);
-CREATE POLICY "Anyone insert reviews" ON reviews FOR INSERT WITH CHECK (true);
-CREATE POLICY "Anyone update reviews" ON reviews FOR UPDATE USING (true);
-CREATE POLICY "Anyone delete reviews" ON reviews FOR DELETE USING (true);
 
 -- ──────────────────────────────────────────────────────────────────
 -- 13. SOCIAL MEDIA SETTINGS (SocialPage tokens/config)
@@ -403,19 +313,11 @@ CREATE TABLE IF NOT EXISTS social_settings (
 );
 
 ALTER TABLE social_settings ENABLE ROW LEVEL SECURITY;
-CREATE POLICY "Anyone read social"   ON social_settings FOR SELECT USING (true);
-CREATE POLICY "Anyone insert social" ON social_settings FOR INSERT WITH CHECK (true);
-CREATE POLICY "Anyone update social" ON social_settings FOR UPDATE USING (true);
-CREATE POLICY "Anyone delete social" ON social_settings FOR DELETE USING (true);
 
 DROP TRIGGER IF EXISTS update_social_updated_at ON social_settings;
 CREATE TRIGGER update_social_updated_at BEFORE UPDATE ON social_settings
     FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
-INSERT INTO social_settings (platform, token, page_id, enabled, auto_post) VALUES
-  ('instagram', 'IGQWRPxxxxxxxxxxx', '', true, true),
-  ('facebook',  'EAAxxxxxxxxxx',     'yakooevents', true, false)
-ON CONFLICT (platform) DO NOTHING;
 
 -- ──────────────────────────────────────────────────────────────────
 -- DONE — All tables created and seeded
