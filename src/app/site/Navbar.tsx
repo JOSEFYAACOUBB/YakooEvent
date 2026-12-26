@@ -14,7 +14,7 @@ function LangSwitch() {
   );
 }
 
-export default function Navbar({ links }: { links: { label: string; href: string }[] }) {
+export default function Navbar({ links, root }: { links: { label: string; href: string }[]; root: string }) {
   const { t } = useLang();
   const [open, setOpen] = useState(false);
 
@@ -36,12 +36,12 @@ export default function Navbar({ links }: { links: { label: string; href: string
     <>
       <header className="head">
         <div className="wrap head-in">
-          <a href="#accueil" className="head-logo" onClick={() => setOpen(false)}><img src={logo} alt={t("Yakoo Events, accueil")} /></a>
+          <a href={root || "#accueil"} className="head-logo" onClick={() => setOpen(false)}><img src={logo} alt={t("Yakoo Events, accueil")} /></a>
           <nav aria-label={t("Navigation principale")}>
             {links.map((l) => <a key={l.href} href={l.href}>{t(l.label)}</a>)}
           </nav>
           <LangSwitch />
-          <a href="#reservation" className="btn btn-amber">{t("Réserver")}</a>
+          <a href={`${root}#reservation`} className="btn btn-amber">{t("Réserver")}</a>
           <button type="button" className="menu-btn" onClick={() => setOpen(!open)} aria-expanded={open} aria-label={t(open ? "Fermer le menu" : "Ouvrir le menu")}>
             {open ? <X size={28} /> : <Menu size={28} />}
           </button>
@@ -51,7 +51,7 @@ export default function Navbar({ links }: { links: { label: string; href: string
       {open && (
         <nav className="menu" aria-label={t("Menu")}>
           {links.map((l) => <a key={l.href} href={l.href} onClick={() => setOpen(false)}>{t(l.label)}</a>)}
-          <a href="#reservation" className="btn btn-navy" onClick={() => setOpen(false)}>{t("Réserver")}</a>
+          <a href={`${root}#reservation`} className="btn btn-navy" onClick={() => setOpen(false)}>{t("Réserver")}</a>
         </nav>
       )}
     </>

@@ -12,7 +12,6 @@ export const SITE_DEFAULTS = {
   about_vision: "Être le parc de référence en Tunisie en matière d'éthique, d'engagement éco-responsable et de satisfaction absolue de nos visiteurs.",
   about_img_1: "https://images.unsplash.com/photo-1480480565647-1c4385c7c0bf?w=1200&h=900&fit=crop&auto=format",
   about_img_2: "https://images.unsplash.com/photo-1637511077877-3c6a00eb32ba?w=700&h=900&fit=crop&auto=format",
-  transition_quote_img: "https://images.unsplash.com/photo-1752097439028-b167f1d0901a?w=1800&h=900&fit=crop&auto=format",
   footer_tagline: "Un parc modèle en pleine nature, est un vécu précieux. Explorez sans limites avec Yakoo Events.",
   footer_phone: "+216 56 501 005",
   footer_email: "yakoo.event@gmail.com",

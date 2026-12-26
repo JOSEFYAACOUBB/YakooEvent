@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Plus, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
+import { SiteSetting } from "./SiteSetting";
 import { supabase } from "../../supabaseClient";
 import { confirmAction } from "./shared";
 
@@ -59,7 +60,7 @@ export default function PacksPage() {
     const { error } = await supabase.from('activities').insert([{
       title: actName,
       category: 'Aventure',
-      description: 'Activité ajoutée depuis la page des packs'
+      description: ''
     }]);
 
     if (error) {
@@ -187,6 +188,10 @@ export default function PacksPage() {
           <p className="text-gray-500 mb-4">Aucun pack pour l'instant. Ajoutez le premier : il apparaîtra sur le site.</p>
         </div>
       )}
+
+      <SiteSetting name="pack_price_unit" title="Prix affichés sur le site"
+        help="Le site affiche « À partir de » suivi du prix de chaque pack. Précisez si ce prix est par personne ou pour tout le groupe, pour éviter les malentendus."
+        options={[["", "À partir de X TND, sans précision"], ["person", "À partir de X TND par personne"], ["group", "À partir de X TND par groupe"], ["hidden", "Prix sur demande"]]} />
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
         {packStates.map((pack, packIdx) => (

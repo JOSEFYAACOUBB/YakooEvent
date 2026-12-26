@@ -308,8 +308,145 @@ Email || Email || البريد الإلكتروني
 Message || Message || الرسالة
 Votre message n'a pas pu être envoyé. Réessayez, ou appelez-nous au +216 56 501 005. || Your message could not be sent. Try again, or call us on +216 56 501 005. || تعذر إرسال رسالتكم. حاولوا مرة أخرى أو اتصلوا بنا على \u2066+216 56 501 005\u2069.
 Mar–Dim : 08h–18h || Tue–Sun: 8 am – 6 pm || الثلاثاء إلى الأحد: من 8 صباحًا إلى 6 مساءً
+Animations || Animations || الحركة
+Votre appareil a coupé les animations. || Your device has turned animations off. || جهازك أوقف الحركة في الصفحات.
+Activer les animations || Turn on animations || تشغيل الحركة
+Arrêter les animations || Turn off animations || إيقاف الحركة
 Conçu par || Designed by || تصميم
 Mentions légales || Legal notice || إشعار قانوني
 Confidentialité || Privacy || الخصوصية
 CGV || Terms of sale || شروط البيع
+Écrivez-nous sur WhatsApp || Message us on WhatsApp || راسلونا على واتساب
+Bonjour Yakoo Events, j'ai une question sur vos activités. || Hello Yakoo Events, I have a question about your activities. || مرحبا Yakoo Events، لدي سؤال حول أنشطتكم.
+Bonjour Yakoo Events, je voudrais organiser un team building. || Hello Yakoo Events, I would like to organise a team building day. || مرحبا Yakoo Events، أريد تنظيم يوم لبناء روح الفريق.
+Bonjour Yakoo Events, je voudrais organiser une sortie scolaire. || Hello Yakoo Events, I would like to organise a school trip. || مرحبا Yakoo Events، أريد تنظيم رحلة مدرسية.
+À partir de || From || ابتداء من
+TND || TND || د.ت
+par personne || per person || للشخص الواحد
+par groupe || per group || للمجموعة
+Prix sur demande || Price on request || السعر عند الطلب
+Nos sorties en photos || Our outings in photos || رحلاتنا بالصور
+De vrais groupes, de vraies journées chez Yakoo. || Real groups, real days out with Yakoo. || مجموعات حقيقية وأيام حقيقية مع ياكو.
+Voir plus de photos || See more photos || المزيد من الصور
+Agrandir la photo || Enlarge photo || تكبير الصورة
+Photo || Photo || صورة
+Photo précédente || Previous photo || الصورة السابقة
+Photo suivante || Next photo || الصورة التالية
+Écoles || Schools || المدارس
+Familles et amis || Family and friends || العائلة والأصدقاء
+Cette date est complète. Choisissez un autre jour. || This date is fully booked. Please choose another day. || هذا التاريخ مكتمل. اختر يوما آخر.
+Places restantes ce jour-là : #. Choisissez un autre jour, réduisez le groupe ou appelez-nous. || Places left that day: #. Choose another day, reduce the group or call us. || الأماكن المتبقية في ذلك اليوم: #. اختر يوما آخر أو قلل عدد المجموعة أو اتصل بنا.
+Il ne reste plus assez de places ce jour-là. Choisissez une autre date, ou appelez-nous. || There are not enough places left that day. Choose another date, or call us. || لم تعد هناك أماكن كافية في ذلك اليوم. اختر تاريخا آخر أو اتصل بنا.
+Email (optionnel) || Email (optional) || البريد الإلكتروني (اختياري)
+Pour recevoir la confirmation par email. || To receive your confirmation by email. || لتلقي التأكيد عبر البريد الإلكتروني.
+Vous recevrez aussi un email dès que la réservation sera confirmée. || You will also receive an email once the booking is confirmed. || ستصلكم أيضا رسالة إلكترونية عند تأكيد الحجز.
+Vos informations servent seulement à traiter votre demande. || Your information is only used to handle your request. || تُستعمل معلوماتكم فقط لمعالجة طلبكم.
+Conditions de vente || Terms of sale || شروط البيع
+Entreprises || Companies || الشركات
+Écoles et clubs || Schools and clubs || المدارس والنوادي
+Voir le programme || See the programme || اطلع على البرنامج
+Team building en Tunisie || Team building in Tunisia || بناء روح الفريق في تونس
+Team building et séminaires en pleine nature en Tunisie : kayak, tyrolienne, paintball, jeux d'équipe. Demandez votre devis. || Outdoor team building and seminars in Tunisia: kayaking, zipline, paintball and team games. Ask for a quote. || بناء روح الفريق وندوات في الطبيعة في تونس: كاياك وانزلاق بالحبل وبينتبول وألعاب جماعية. اطلب عرض سعر.
+Sortez l'équipe du bureau || Get your team out of the office || أخرجوا فريقكم من المكتب
+Une journée de team building en pleine nature : des défis à relever ensemble, et des souvenirs qui durent plus longtemps qu'une réunion. || A team building day in the outdoors: challenges to take on together, and memories that outlast any meeting. || يوم لبناء روح الفريق في الطبيعة: تحديات تخوضونها معا وذكريات تدوم أكثر من أي اجتماع.
+Un programme pour votre équipe || A programme for your team || برنامج مناسب لفريقكم
+Vous nous donnez votre objectif, votre groupe et votre date. Nous composons la journée avec vous. || Tell us your goal, your group and your date. We build the day with you. || أخبرونا بهدفكم ومجموعتكم وتاريخكم، ونحن نعد اليوم معكم.
+Pour tous les niveaux || For every level || لكل المستويات
+Des activités sportives et des jeux plus calmes, pour que personne ne reste sur le côté. || Active sports and calmer games, so nobody is left out. || أنشطة رياضية وألعاب أهدأ حتى يشارك الجميع.
+Un seul contact || One point of contact || جهة اتصال واحدة
+Activités, matériel et organisation : vous parlez à une seule équipe, du devis au jour J. || Activities, equipment and planning: you deal with one team, from the quote to the day itself. || الأنشطة والمعدات والتنظيم: تتعاملون مع فريق واحد من عرض السعر إلى يوم الفعالية.
+Accueil || Welcome || الاستقبال
+Arrivée du groupe et répartition des équipes. || The group arrives and we set up the teams. || وصول المجموعة وتقسيم الفرق.
+Défis en équipe || Team challenges || تحديات جماعية
+Jeux de coopération et d'orientation pour se mettre en route. || Cooperation and orienteering games to get going. || ألعاب تعاون وتوجيه لبداية نشيطة.
+Pause déjeuner || Lunch break || استراحة الغداء
+Un moment ensemble, au milieu des arbres. || Time together among the trees. || وقت معا بين الأشجار.
+Tyrolienne, kayak, paintball ou tir à l'arc, selon votre choix. || Zipline, kayaking, paintball or archery: your choice. || انزلاق بالحبل أو كاياك أو بينتبول أو رماية بالقوس، حسب اختياركم.
+Bilan et photo d'équipe || Wrap-up and team photo || الختام وصورة الفريق
+On compte les points, puis tout le monde sur la photo. || We count the points, then everyone gets in the photo. || نحسب النقاط ثم يجتمع الجميع في الصورة.
+Ce que nous organisons || What we organise || ما ننظمه
+Séminaires au vert || Seminars in nature || ندوات في الطبيعة
+Journées de cohésion || Team days || أيام لتقوية الترابط
+Fêtes d'entreprise || Company parties || حفلات الشركات
+Entreprise || Company || الشركة
+Sorties scolaires en Tunisie || School trips in Tunisia || رحلات مدرسية في تونس
+Sorties scolaires et de clubs en pleine nature en Tunisie : ateliers scientifiques, jeux et sport adaptés à chaque âge. Demandez votre devis. || Outdoor school and club trips in Tunisia: science workshops, games and sport for every age. Ask for a quote. || رحلات للمدارس والنوادي في طبيعة تونس: ورش علمية وألعاب ورياضة تناسب كل الأعمار. اطلب عرض سعر.
+La classe passe dehors || Class is outside today || الدرس اليوم في الطبيعة
+Des sorties en pleine nature pour les écoles, les clubs et les associations : on apprend, on bouge et on s'amuse, avec des activités adaptées à chaque âge. || Outdoor trips for schools, clubs and associations: children learn, move and have fun, with activities suited to every age. || رحلات في الطبيعة للمدارس والنوادي والجمعيات: نتعلم ونتحرك ونمرح مع أنشطة تناسب كل الأعمار.
+Adapté à chaque âge || Right for every age || مناسب لكل الأعمار
+Indiquez l'âge des enfants : nous proposons les activités qui leur conviennent. || Tell us the children's ages and we suggest activities that suit them. || أخبرونا بأعمار الأطفال ونقترح الأنشطة المناسبة لهم.
+La sécurité d'abord || Safety first || السلامة قبل كل شيء
+Matériel vérifié, consignes expliquées avant chaque activité et encadrement sur place. || Checked equipment, a briefing before every activity and instructors on site. || معدات مفحوصة وشرح للتعليمات قبل كل نشاط ومؤطرون في المكان.
+Apprendre en jouant || Learning through play || التعلم باللعب
+Ateliers scientifiques, découverte de la nature et jeux d'équipe. || Science workshops, nature discovery and team games. || ورش علمية واكتشاف الطبيعة وألعاب جماعية.
+Arrivée du bus, présentation des encadrants et des consignes. || The bus arrives, meet the instructors and hear the rules. || وصول الحافلة والتعرف على المؤطرين والتعليمات.
+Atelier nature ou scientifique || Nature or science workshop || ورشة في الطبيعة أو العلوم
+Observer, expérimenter et poser toutes les questions. || Observe, experiment and ask every question. || نلاحظ ونجرب ونطرح كل الأسئلة.
+Pique-nique || Picnic || نزهة غداء
+Une vraie pause à l'ombre des arbres. || A proper break in the shade of the trees. || استراحة حقيقية في ظل الأشجار.
+Jeux et parcours || Games and courses || ألعاب ومسارات
+Jeux d'équipe, équilibre et activités sportives selon l'âge. || Team games, balance and sports, depending on age. || ألعاب جماعية وتوازن وأنشطة رياضية حسب العمر.
+Photo de groupe et retour || Group photo and journey home || صورة جماعية ثم العودة
+Tout le monde sur la photo, puis au bus. || Everyone in the photo, then back to the bus. || الجميع في الصورة ثم إلى الحافلة.
+Pour qui || Who it is for || لمن
+Écoles et collèges || Primary and middle schools || المدارس الابتدائية والإعدادية
+Lycées || High schools || المعاهد الثانوية
+Clubs et associations || Clubs and associations || النوادي والجمعيات
+Scouts et colonies || Scouts and summer camps || الكشافة والمخيمات
+École ou club || School or club || المدرسة أو النادي
+Exemple de journée || A sample day || مثال ليوم كامل
+Un point de départ, à adapter avec vous. || A starting point that we adapt with you. || نقطة انطلاق نعدلها معكم.
+Votre devis || Your quote || عرض السعر
+Donnez-nous l'essentiel, nous vous répondons sous 24h avec une proposition. || Give us the basics and we reply within 24 hours with a proposal. || أعطونا المعلومات الأساسية ونرد عليكم خلال 24 ساعة بعرض مناسب.
+Nombre de personnes || Number of people || عدد الأشخاص
+Date souhaitée (optionnel) || Preferred date (optional) || التاريخ المطلوب (اختياري)
+Chercher une activité || Search for an activity || ابحث عن نشاط
+Âge du plus jeune || Youngest person's age || عمر أصغر مشارك
+Taille du groupe || Group size || حجم المجموعة
+Aucune activité ne correspond à votre recherche. || No activity matches your search. || لا يوجد نشاط يطابق بحثكم.
+Voir toutes les activités || See all activities || عرض كل الأنشطة
+1 activité trouvée || 1 activity found || نشاط واحد
+2 activités trouvées || 2 activities found || نشاطان
+# activités trouvées || # activities found || # أنشطة^# نشاطا
+Si l'âge n'est pas indiqué, nous le vérifions avec vous. || If no age is shown, we check it with you. || إذا لم يُذكر العمر، نتحقق منه معكم.
+Ma journée || My day || يومي
+Ajouter || Add || إضافة
+Choisie || Added || تمت الإضافة
+Ajouter à ma journée || Add to my day || أضف إلى يومي
+Retirer de ma journée || Remove from my day || إزالة من يومي
+Retirer || Remove || إزالة
+Tout effacer || Clear all || مسح الكل
+1 choix || 1 choice || اختيار واحد
+2 choix || 2 choices || اختياران
+# choix || # choices || # اختيارات^# اختيارا
+Vos choix || Your choices || اختياراتكم
+Votre groupe, pour toute la journée || Your group, for the whole day || مجموعتكم طوال اليوم
+Une date ou un groupe différent pour une activité ? || A different date or group for one activity? || تاريخ أو عدد مختلف لأحد الأنشطة؟
+à confirmer || to be confirmed || بانتظار التأكيد
+Demande envoyée, en attente de confirmation par Yakoo Events. || Request sent, awaiting confirmation from Yakoo Events. || تم إرسال الطلب، بانتظار تأكيد Yakoo Events.
+On prépare une sortie avec Yakoo Events ! || We're planning a day out with Yakoo Events! || نحضّر لرحلة مع Yakoo Events!
+La date reste à confirmer. || The date is still to be confirmed. || التاريخ بانتظار التأكيد.
+Et maintenant ? || What happens next? || ماذا بعد؟
+Nous vérifions ensemble la date, le programme et le prix. || We go over the date, the programme and the price together. || نراجع معا التاريخ والبرنامج والسعر.
+Votre journée est réservée dès que nous vous la confirmons. || Your day is booked as soon as we confirm it. || يصبح يومكم محجوزا بمجرد أن نؤكده لكم.
+Prévenir mon groupe || Tell my group || أخبر مجموعتي
+Ajouter à mon agenda || Add to my calendar || أضف إلى تقويمي
+Google Agenda || Google Calendar || تقويم Google
+Voir plus d'activités || See more activities || المزيد من الأنشطة
+Le soleil se lève. Aujourd'hui, le téléphone reste dans la poche. || The sun is coming up. Today, your phone stays in your pocket. || الشمس تشرق. اليوم يبقى الهاتف في الجيب.
+Marhbe bikom ! On vous attendait. || Marhbe bikom! We've been expecting you. || مرحبا بيكم! كنا في انتظاركم.
+Le matin est à vous. Par quoi on commence ? || The morning is yours. Where shall we start? || الصباح لكم. بماذا نبدأ؟
+On s'équipe. Tout est prêt, il ne manque que vous. || Time to gear up. Everything is ready, we're only missing you. || حان وقت التجهيز. كل شيء جاهز ولا ينقص إلا أنتم.
+Midi, tout le monde est là : collègues, élèves, famille. || Midday, and everyone's here: colleagues, students, family. || منتصف النهار، والكل هنا: الزملاء والتلاميذ والعائلة.
+L'après-midi, on prend de la hauteur. Jusqu'où montez-vous ? || In the afternoon, we climb higher. How far will you go? || بعد الظهر نصعد إلى الأعلى. إلى أين ستصلون؟
+Le soleil se couche. La suite, c'est vous qui l'écrivez. || The sun is setting. The next part is yours to write. || الشمس تغرب. أما البقية فأنتم من يكتبها.
+Eux, ils y étaient. De vrais groupes, de vraies journées chez Yakoo. || They were there. Real groups, real days at Yakoo. || هؤلاء كانوا هنا. مجموعات حقيقية وأيام حقيقية مع Yakoo.
+Le feu est allumé. Encore une question ? Venez vous asseoir. || The fire is lit. Still have a question? Come and sit down. || النار موقدة. هل بقي لديكم سؤال؟ تعالوا اجلسوا معنا.
+Votre journée commence ici. || Your day starts here. || يومكم يبدأ من هنا.
+Votre aventure commence ici. || Your adventure starts here. || مغامرتكم تبدأ من هنا.
+# autres choix || # more choices || # خيارات أخرى^# خيارا آخر
+# personnes || # people || # أشخاص^# شخصا
+# personne || # person || شخص واحد
+Ajouter autre chose || Add something else || إضافة شيء آخر
+Voir tout || See all || عرض الكل
 `;

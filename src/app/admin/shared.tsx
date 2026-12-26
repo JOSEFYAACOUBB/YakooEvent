@@ -1,3 +1,4 @@
+import { waUrl } from "../../lib/whatsapp";
 import { createContext, useContext, useEffect, useState } from "react";
 
 export type Lang = "fr" | "ar";
@@ -15,7 +16,7 @@ export type Page =
   | "dashboard" | "reservations" | "activities" | "packs"
   | "reviews" | "faq" | "content" | "sponsors" | "stats"
   | "users" | "settings" | "finances" | "contacts" | "materiel"
-  | "calendar" | "tasks" | "tickets" | "loyalty" | "services" | "social" | "booking" | "messages";
+  | "calendar" | "tasks" | "tickets" | "loyalty" | "services" | "social" | "booking" | "messages" | "gallery";
 
 export type ReservationStatus = "Confirmée" | "En attente" | "Annulée";
 
@@ -25,6 +26,10 @@ export interface Reservation {
   day: string; date: string;
   persons: number; pack: string; status: ReservationStatus;
   receivedAt: string; received: string; internalNote: string;
+  /** Donné par le client pour recevoir la confirmation ; vide sinon. */
+  email: string;
+  /** Location seule : ne compte pas dans la limite de personnes par jour. */
+  rentalOnly: boolean;
 }
 export type ReservationInput = Pick<Reservation, "client" | "phone" | "activity" | "day" | "persons" | "pack" | "status" | "internalNote">;
 
@@ -40,6 +45,8 @@ export function toReservation(r: any): Reservation {
     status: r.status === "confirmed" ? "Confirmée" : r.status === "cancelled" ? "Annulée" : "En attente",
     receivedAt: r.created_at ?? "", received: r.created_at ? new Date(r.created_at).toLocaleDateString("fr-FR") : "",
     internalNote: r.internal_note || "",
+    email: typeof r.booking_details?.email === "string" ? r.booking_details.email : "",
+    rentalOnly: r.booking_details?.rental_only === true,
   };
 }
 /** Colonnes à enregistrer : seulement les champs fournis. */
@@ -56,11 +63,6 @@ export function toRow(r: Partial<ReservationInput>) {
   return row;
 }
 
-/** Numéro au format attendu par WhatsApp : un numéro local à 8 chiffres est tunisien. */
-export function waNumber(phone: string) {
-  const digits = phone.replace(/\D/g, "").replace(/^00/, "");
-  return digits.length === 8 ? "216" + digits : digits;
-}
 /** Message WhatsApp prêt à envoyer, dans la langue choisie par le client sur le site. */
 export function waLink(r: Reservation) {
   const lang = /Langue du client : (arabe|anglais)/.exec(r.pack)?.[1];
@@ -70,7 +72,7 @@ export function waLink(r: Reservation) {
     : lang === "anglais"
       ? { "Confirmée": `Hello ${r.client}, your Yakoo Events booking${what} on ${r.date} for ${r.persons} people is confirmed.`, "En attente": `Hello ${r.client}, we have received your Yakoo Events booking request${what} for ${r.date}, ${r.persons} people.`, "Annulée": `Hello ${r.client}, your Yakoo Events booking${what} on ${r.date} has been cancelled.` }[r.status]
       : { "Confirmée": `Bonjour ${r.client}, votre réservation Yakoo Events${what} du ${r.date} pour ${r.persons} personnes est confirmée.`, "En attente": `Bonjour ${r.client}, nous avons bien reçu votre demande de réservation Yakoo Events${what} du ${r.date} pour ${r.persons} personnes.`, "Annulée": `Bonjour ${r.client}, votre réservation Yakoo Events${what} du ${r.date} est annulée.` }[r.status];
-  return `https://wa.me/${waNumber(r.phone)}?text=${encodeURIComponent(text)}`;
+  return waUrl(r.phone, text);
 }
 
 /** Transforme une erreur Supabase en exception (le client ne le fait pas). */
@@ -152,6 +154,7 @@ export const pageTitles: Record<Page, string> = {
   calendar: "Calendrier", tasks: "Liste des Tâches",
   tickets: "Tickets Support", loyalty: "Carte de Fidélité",
   booking: "Options de réservation", messages: "Messages",
+  gallery: "Galerie photo",
   services: "Services Offerts", social: "Réseaux Sociaux",
 };
 

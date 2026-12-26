@@ -1,4 +1,5 @@
-import { motion, type MotionValue, useTransform } from "motion/react";
+import { Actor, Part, along } from "../../lib/scroll";
+import { Hiker } from "./Hiker";
 
 const NAVY = "#1B2A4A", MID = "#3B4C74", AMBER = "#F5A623", CREAM = "#FFE9BF", RED = "#E70013";
 
@@ -25,6 +26,14 @@ export function FlagPole({ height = 84, scale = 0.5, pole = NAVY }: { height?: n
     </g>
   );
 }
+
+/** Le même drapeau en pièces mobiles, planté en (x, y) d'un plateau. */
+export const FlagParts = ({ height = 84, scale = 0.5, pole = NAVY, x = 0, y = 0 }: { height?: number; scale?: number; pole?: string; x?: number; y?: number }) => (
+  <>
+    <Part><path d={`M${x} ${y} v${-height}`} stroke={pole} strokeWidth="4" strokeLinecap="round" /></Part>
+    <Part className="cloth" origin={[x + 2, y - height + 40 * scale]}><g transform={`translate(${x + 2} ${y - height}) scale(${scale})`}><FlagArt /></g></Part>
+  </>
+);
 
 export const Flag = ({ label }: { label?: string }) => (
   <svg className="flag-tn" viewBox="0 0 120 80" role={label ? "img" : undefined} aria-label={label} aria-hidden={label ? undefined : true}><FlagArt /></svg>
@@ -65,11 +74,15 @@ export function Ksar() {
 }
 
 function Camel({ blanket, delay }: { blanket: string; delay: number }) {
-  const step = { animationDelay: `${-delay}s` };
-  const leg = (x: number, back: boolean) => <path className={back ? "stride stride-b" : "stride"} style={{ ...step, transformOrigin: `${x}px -42px` }} d={`M${x} -42 L${x - 1} -22 L${x + 1} 0`} stroke={back ? "#2B3B62" : NAVY} strokeWidth="6.5" />;
+  const leg = (x: number, back: boolean) => (
+    <Part className={back ? "stride stride-b" : "stride"} origin={[x, -42]} delay={delay}>
+      <path d={`M${x} -42 L${x - 1} -22 L${x + 1} 0`} stroke={back ? "#2B3B62" : NAVY} strokeWidth="6.5" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+    </Part>
+  );
   return (
-    <g fill="none" strokeLinecap="round" strokeLinejoin="round">
+    <>
       {leg(-22, true)}{leg(24, true)}{leg(-27, false)}{leg(19, false)}
+      <Part><g fill="none" strokeLinecap="round" strokeLinejoin="round">
       <path d="M-36 -52 Q-44 -44 -42 -32" stroke={NAVY} strokeWidth="3" />
       <path d="M26 -50 C44 -40 44 -62 50 -82" stroke={NAVY} strokeWidth="11" />
       <path d="M50 -84 L64 -79" stroke={NAVY} strokeWidth="10" /><path d="M46 -88 L44 -95" stroke={NAVY} strokeWidth="4" />
@@ -77,7 +90,8 @@ function Camel({ blanket, delay }: { blanket: string; delay: number }) {
       <path d="M-13 -74 C-6 -89 8 -89 14 -74 L18 -48 H-17 Z" fill={blanket} />
       <path d="M-15 -60 H16" stroke="#fff" strokeWidth="3" strokeDasharray="2 7" />
       <path d="M-15 -48 v5 M-7 -48 v5 M1 -48 v5 M9 -48 v5 M16 -48 v5" stroke={CREAM} strokeWidth="2.5" />
-    </g>
+      </g></Part>
+    </>
   );
 }
 
@@ -90,16 +104,15 @@ function duneY(x: number) {
   for (let i = 0; i < 18; i++) { const m = (a + b) / 2; if (at(m, 0) < x) a = m; else b = m; }
   return at(a, 1);
 }
-function Step({ progress, lag, children }: { progress: MotionValue<number>; lag: number; children: React.ReactNode }) {
-  const x = useTransform(progress, [0.05, 0.95], [420 - lag, 1240 - lag]);
-  const y = useTransform(x, (v) => duneY(v) + 3);
-  return <motion.g style={{ x, y }}>{children}</motion.g>;
-}
-/** Caravane de dromadaires qui suit la crête de la dune. */
-export function Caravan({ progress, moving }: { progress: MotionValue<number>; moving: boolean }) {
-  const fixed = useTransform(progress, () => 0.55);
-  const p = moving ? progress : fixed;
-  return <>{[RED, MID, RED].map((c, i) => <Step key={i} progress={p} lag={i * 118}><Camel blanket={c} delay={i * 0.4} /></Step>)}</>;
+/** Le guide mène la caravane, qui suit la crête de la dune. */
+export function Caravan() {
+  const lead = (v: number) => 548 + v * 820;
+  return <>
+    <Actor parts at={[0.05, 0.95]} frames={along((v) => [lead(v), duneY(lead(v)) + 3])} rest={`translate(${lead(0.55)}%, ${duneY(lead(0.55)) + 3}%)`}><Hiker shirt="#fff" legs={NAVY} pack={MID} chechia delay={0.2} /></Actor>
+    {[RED, MID, RED].map((c, i) => {
+    const x = (v: number) => 420 - i * 118 + v * 820;
+    return <Actor key={i} parts at={[0.05, 0.95]} frames={along((v) => [x(v), duneY(x(v)) + 3])} rest={`translate(${x(0.55)}%, ${duneY(x(0.55)) + 3}%)`}><Camel blanket={c} delay={i * 0.4} /></Actor>;
+  })}</>;
 }
 
 function House({ x, w, h, door, dome }: { x: number; w: number; h: number; door?: number; dome?: boolean }) {

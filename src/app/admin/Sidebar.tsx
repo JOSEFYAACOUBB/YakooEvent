@@ -1,4 +1,4 @@
-import { BarChart2, BookOpen, Box, CalendarCheck, CalendarDays, CircleHelp, ClipboardList, FileEdit, LayoutDashboard, LogOut, Mail, MessageSquare, Package, Settings, Target, UserCog, Wallet, X, type LucideIcon } from "lucide-react";
+import { BarChart2, BookOpen, Box, CalendarCheck, CalendarDays, CircleHelp, ClipboardList, FileEdit, Images, LayoutDashboard, LogOut, Mail, MessageSquare, Package, Settings, Target, UserCog, Wallet, X, type LucideIcon } from "lucide-react";
 import logo from "../../photos/logo-crop.png";
 import { type Page, useLang } from "./shared";
 
@@ -9,7 +9,7 @@ const GROUPS: { title: string; items: [LucideIcon, string, Page][] }[] = [
     [Mail, "Messages", "messages"], [MessageSquare, "Avis clients", "reviews"],
   ] },
   { title: "Sur le site", items: [
-    [Target, "Activités", "activities"], [Package, "Packs & Tarifs", "packs"], [ClipboardList, "Options de réservation", "booking"],
+    [Target, "Activités", "activities"], [Package, "Packs & Tarifs", "packs"], [Images, "Galerie photo", "gallery"], [ClipboardList, "Options de réservation", "booking"],
     [CircleHelp, "Questions fréquentes", "faq"], [FileEdit, "Contenu du site", "content"],
   ] },
   { title: "Gestion", items: [

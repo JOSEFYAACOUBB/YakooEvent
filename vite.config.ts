@@ -32,9 +32,10 @@ const SITE_URL = `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL || 'yakoo-
 
 /** Adresse du site dans index.html, robots.txt et sitemap.xml. */
 function searchFiles(): Plugin {
-  const pages = [['fr', ''], ['en', '?lang=en'], ['ar', '?lang=ar']]
-  const alternates = [...pages, ['x-default', '']]
-    .map(([lang, query]) => `    <xhtml:link rel="alternate" hreflang="${lang}" href="${SITE_URL}/${query}"/>`)
+  const paths = ['/', '/entreprises', '/ecoles', '/mentions-legales', '/confidentialite', '/cgv']
+  const langs = [['fr', ''], ['en', '?lang=en'], ['ar', '?lang=ar']]
+  const alternates = (path: string) => [...langs, ['x-default', '']]
+    .map(([lang, query]) => `    <xhtml:link rel="alternate" hreflang="${lang}" href="${SITE_URL}${path}${query}"/>`)
     .join('\n')
   return {
     name: 'search-files',
@@ -46,7 +47,7 @@ function searchFiles(): Plugin {
         fileName: 'sitemap.xml',
         source: `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
-${pages.map(([, query]) => `  <url>\n    <loc>${SITE_URL}/${query}</loc>\n${alternates}\n  </url>`).join('\n')}
+${paths.flatMap((path) => langs.map(([, query]) => `  <url>\n    <loc>${SITE_URL}${path}${query}</loc>\n${alternates(path)}\n  </url>`)).join('\n')}
 </urlset>
 `,
       })

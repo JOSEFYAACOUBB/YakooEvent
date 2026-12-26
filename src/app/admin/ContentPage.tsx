@@ -5,6 +5,7 @@ import { SITE_DEFAULTS } from "../../lib/siteDefaults";
 import { uploadImage } from "../../lib/images";
 import { supabase } from "../../supabaseClient";
 import { Card } from "./shared";
+import LegalTab from "./LegalTab";
 import TranslationsTab from "./TranslationsTab";
 
 export default function ContentPage() {
@@ -40,11 +41,10 @@ export default function ContentPage() {
   const [aboutImg2, setAboutImg2] = useState("");
   const [faqContactImg, setFaqContactImg] = useState("");
   const [contactMapImg, setContactMapImg] = useState("");
-  const [transitionQuoteImg, setTransitionQuoteImg] = useState("");
 
   const [isUploadingImage, setIsUploadingImage] = useState<string | null>(null);
 
-  const tabs = ["Hero", "À propos", "Images du site", "Footer", "SEO", "Traductions"];
+  const tabs = ["Hero", "À propos", "Images du site", "Footer", "SEO", "Traductions", "Pages légales"];
 
   useEffect(() => {
     fetchContent();
@@ -87,7 +87,6 @@ export default function ContentPage() {
         if (contentMap['about_img_2']) setAboutImg2(contentMap['about_img_2']);
         if (contentMap['faq_contact_img']) setFaqContactImg(contentMap['faq_contact_img']);
         if (contentMap['contact_map_img']) setContactMapImg(contentMap['contact_map_img']);
-        if (contentMap['transition_quote_img']) setTransitionQuoteImg(contentMap['transition_quote_img']);
       }
     } catch (e: any) {
       console.error(e.message);
@@ -229,6 +228,7 @@ export default function ContentPage() {
       )}
 
       {tab === "Traductions" && <TranslationsTab />}
+      {tab === "Pages légales" && <LegalTab />}
 
       {tab === "SEO" && (
         <Card className="p-5 max-w-2xl space-y-4">
@@ -299,7 +299,6 @@ export default function ContentPage() {
             {renderImageField("À propos : petite photo", aboutImg2, setAboutImg2, "about_img_2")}
             {renderImageField("Questions fréquentes : photo (facultative)", faqContactImg, setFaqContactImg, "faq_contact_img")}
             {renderImageField("Contact : photo (facultative)", contactMapImg, setContactMapImg, "contact_map_img")}
-            {renderImageField("Bandeau forêt : photo", transitionQuoteImg, setTransitionQuoteImg, "transition_quote_img")}
           </div>
 
           <button 
@@ -308,7 +307,6 @@ export default function ContentPage() {
               about_img_2: aboutImg2,
               faq_contact_img: faqContactImg,
               contact_map_img: contactMapImg,
-              transition_quote_img: transitionQuoteImg,
             })}
             className="px-5 py-2.5 text-sm font-semibold rounded-lg text-white" 
             style={{ background: "#F5A623", color: "#1B2A4A" }}

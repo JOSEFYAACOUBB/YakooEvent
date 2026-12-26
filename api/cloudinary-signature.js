@@ -5,7 +5,7 @@ import { createHash } from "node:crypto";
  * Seuls les administrateurs connectés obtiennent une signature, et la clé
  * secrète Cloudinary ne quitte jamais le serveur.
  */
-const FOLDERS = ["activities", "materiels", "site"];
+const FOLDERS = ["activities", "materiels", "site", "gallery"];
 
 export default async function handler(req, res) {
   const send = (status, body) => {

@@ -6,6 +6,7 @@ const REFUSALS: Record<string, string> = {
   spam_limit: "Trop d'envois en peu de temps. Réessayez plus tard, ou appelez-nous au +216 56 501 005.",
   spam_duplicate: "Nous avons déjà reçu cette demande. Inutile de la renvoyer.",
   spam_links: "Merci de retirer les liens de votre texte, puis de réessayer.",
+  day_full: "Il ne reste plus assez de places ce jour-là. Choisissez une autre date, ou appelez-nous.",
   spam_phone: "Vérifiez votre numéro de téléphone : il doit contenir au moins 8 chiffres.",
 };
 

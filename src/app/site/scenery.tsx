@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { Caravan, FlagPole, Ksar, SidiBouSaid } from "./tunisia";
-import { motion, useMotionValueEvent, useReducedMotion, useScroll, useSpring, useTransform, useVelocity } from "motion/react";
+import { Caravan, FlagParts, Ksar, SidiBouSaid } from "./tunisia";
+import { Actor, Move, Part, Stage, useScene, useMotion, usePageTrack } from "../../lib/scroll";
 
 /* Décors dessinés en SVG, dans les couleurs de la marque. */
 export const NAVY = "#1B2A4A", MID = "#3B4C74", FAR = "#6C7BA0", AMBER = "#F5A623", CREAM = "#FFE9BF";
@@ -90,83 +90,74 @@ export function Rider({ legs = NAVY, halo = false }: { legs?: string; halo?: boo
   );
 }
 
+/** Trois calques superposés : seule la pagaie bouge. */
 function Kayak() {
+  const layer = (children: React.ReactNode, className = "") => (
+    <div className={`oar ${className}`}><svg viewBox="0 0 220 110" fill="none" strokeLinecap="round" strokeLinejoin="round" overflow="visible" aria-hidden="true">{children}</svg></div>
+  );
   return (
-    <svg viewBox="0 0 220 110" fill="none" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M100 74 L104 46" stroke={NAVY} strokeWidth="20" />
-      <circle cx="108" cy="26" r="10" fill="#A9693C" />
-      <path d="M96 24 A12.5 12.5 0 0 1 121 21 L124 24 Z" fill={NAVY} />
-      <g className="paddle">
+    <div className="kayak">
+      {layer(<>
+        <path d="M100 74 L104 46" stroke={NAVY} strokeWidth="20" />
+        <circle cx="108" cy="26" r="10" fill="#A9693C" />
+        <path d="M97 22 L99 7 Q108 3 116 7 L119 21 Z" fill="#C8102E" /><path d="M108 5 Q96 5 95 15" stroke={NAVY} strokeWidth="2.5" />
+      </>)}
+      {layer(<>
         <path d="M62 82 L158 30" stroke={NAVY} strokeWidth="4" />
         <path d="M44 92 L62 82 M158 30 L176 20" stroke={AMBER} strokeWidth="11" />
-      </g>
-      <path d="M103 46 L122 52 M100 50 L92 66" stroke={NAVY} strokeWidth="8" />
-      <path d="M4 66 Q58 72 110 72 Q164 72 216 60 Q190 94 110 94 Q36 94 4 66 Z" fill={AMBER} />
-      <path d="M24 79 Q110 88 196 76" stroke={NAVY} strokeWidth="3" />
-    </svg>
+      </>, "paddle")}
+      {layer(<>
+        <path d="M103 46 L122 52 M100 50 L92 66" stroke={NAVY} strokeWidth="8" />
+        <path d="M4 66 Q58 72 110 72 Q164 72 216 60 Q190 94 110 94 Q36 94 4 66 Z" fill={AMBER} />
+        <path d="M24 79 Q110 88 196 76" stroke={NAVY} strokeWidth="3" />
+      </>)}
+    </div>
   );
 }
 
-/** Décale son contenu pendant que la scène traverse l'écran : effet de profondeur. */
-export function useDrift() {
-  const ref = useRef<HTMLDivElement>(null);
-  const still = useReducedMotion();
-  const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
-  return { ref, progress: scrollYProgress, k: still ? 0 : 1 };
-}
-
-export function HeroScene({ progress }: { progress: ReturnType<typeof useScroll>["scrollYProgress"] }) {
-  const k = useReducedMotion() ? 0 : 1;
-  const sun = useTransform(progress, [0, 1], [0, 160 * k]);
-  const far = useTransform(progress, [0, 1], [0, 70 * k]);
-  const mid = useTransform(progress, [0, 1], [0, 20 * k]);
-  const near = useTransform(progress, [0, 1], [0, -40 * k]);
-  const ride = useTransform(progress, [0, 0.9], ["0%", k ? "75%" : "0%"]);
+export function HeroScene() {
   return (
     <div className="hero-scene" aria-hidden="true">
-      <motion.div className="layer" style={{ y: sun }}><Svg h={520}><circle cx="1010" cy="170" r="150" fill={CREAM} /></Svg></motion.div>
-      <motion.div className="layer" style={{ y: far }}>
-        <Svg h={520}><path d={HERO.far} fill={FAR} /></Svg>
-      </motion.div>
-      <motion.div className="layer" style={{ y: mid }}>
-        <Svg h={520}><g transform={`translate(${SUMMIT[0]} ${SUMMIT[1] + 6})`}><FlagPole height={70} scale={0.56} /></g><path d={HERO.mid} fill={MID} /></Svg>
-      </motion.div>
-      <motion.div className="layer" style={{ y: near }}>
+      <Move className="layer" y={[0, -90]}><div className="layer sunrise"><Svg h={520}><circle cx="1010" cy="170" r="150" fill={CREAM} /></Svg></div></Move>
+      <Move className="layer" y={[0, 70]}><Svg h={520}><path d={HERO.far} fill={FAR} /></Svg></Move>
+      <Move className="layer" y={[0, 20]}>
+        <Stage h={520}><Actor parts x={SUMMIT[0]} y={SUMMIT[1] + 6}><FlagParts height={70} scale={0.56} /></Actor></Stage>
+        <Svg h={520}><path d={HERO.mid} fill={MID} /></Svg>
+      </Move>
+      <Move className="layer near" y={[0, -40]}>
         <Svg h={520}><path d={HERO.hill} fill="#28395F" /><path d={HERO.trees} fill={NAVY} /><rect x="-40" y="500" width="1560" height="120" fill={NAVY} /></Svg>
-      </motion.div>
+      </Move>
       <svg className="cable" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0 0 L100 100" vectorEffect="non-scaling-stroke" /></svg>
-      <motion.div className="ride" style={{ x: ride, y: ride }}><div className="ride-in"><div className="ride-man"><Rider legs={CREAM} /></div></div></motion.div>
+      <Move className="ride" x={["0%", "75%"]} y={["0%", "75%"]} at={[0, 0.9]}><div className="ride-in"><div className="ride-man"><Rider legs={CREAM} /></div></div></Move>
     </div>
   );
 }
 
 /** Rivière : le kayak traverse l'écran au rythme du défilement. */
 export function River({ from, to }: { from: string; to: string }) {
-  const { ref, progress, k } = useDrift();
-  const boat = useTransform(progress, [0.1, 0.95], k ? ["-15%", "88%"] : ["35%", "35%"]);
-  const a = useTransform(progress, [0, 1], [-60 * k, 60 * k]);
-  const b = useTransform(progress, [0, 1], [70 * k, -70 * k]);
+  const sea = (y: number, amp: number, len: number, fill: string, x: [number, number]) => (
+    <Move className="layer" x={x}><Svg h={320} className="wide"><path d={wave(y, amp, len, 320)} fill={fill} /></Svg></Move>
+  );
   return (
-    <div ref={ref} className="scene river" style={{ background: from }} aria-hidden="true">
+    <div className="scene river" data-scroll="cover" style={{ background: from }} aria-hidden="true">
+      <Move className="layer" y={[20, -40]}><Svg h={320}><circle cx="480" cy="74" r="44" fill={AMBER} /></Svg></Move>
       <div className="layer"><Svg h={320}><SidiBouSaid /></Svg></div>
-      <motion.div className="layer" style={{ x: a }}><Svg h={320} className="wide"><path d={wave(172, 26, 240, 320)} fill={FAR} /></Svg></motion.div>
-      <motion.div className="boat" style={{ left: boat }}><div className="bob"><Kayak /></div></motion.div>
-      <motion.div className="layer" style={{ x: b }}><Svg h={320} className="wide"><path d={wave(210, 24, 200, 320)} fill={MID} /></Svg></motion.div>
-      <motion.div className="layer" style={{ x: a }}><Svg h={320} className="wide"><path d={wave(250, 22, 280, 320)} fill={NAVY} /></Svg></motion.div>
-      <motion.div className="layer" style={{ x: b }}><Svg h={320} className="wide"><path d={wave(296, 16, 340, 320)} fill={to} /></Svg></motion.div>
+      {sea(172, 26, 240, FAR, [-60, 60])}
+      <Move className="boat-track" x={["-15%", "88%"]} at={[0.1, 0.95]} rest="translateX(35%)"><div className="boat"><div className="bob"><Kayak /></div></div></Move>
+      {sea(210, 24, 200, MID, [70, -70])}
+      {sea(250, 22, 280, NAVY, [-60, 60])}
+      {sea(296, 16, 340, to, [70, -70])}
     </div>
   );
 }
 
 /** La forêt pousse au-dessus de la section suivante. */
-export function Forest({ from }: { from: string }) {
-  const { ref, progress, k } = useDrift();
-  const back = useTransform(progress, [0, 0.7], [110 * k, 0]);
-  const front = useTransform(progress, [0, 0.7], [170 * k, 0]);
+export function Forest({ from, dusk }: { from: string; dusk?: boolean }) {
   return (
-    <div ref={ref} className="scene forest" style={{ background: from }} aria-hidden="true">
-      <motion.div className="layer" style={{ y: back }}><Svg h={240}><path d={FOREST.back} fill={FAR} /></Svg></motion.div>
-      <motion.div className="layer" style={{ y: front }}><Svg h={240}><path d={FOREST.front} fill={NAVY} /></Svg></motion.div>
+    <div className={`scene forest ${dusk ? "dusk" : ""}`} data-scroll="cover" style={dusk ? undefined : { background: from }} aria-hidden="true">
+      {dusk && <Move className="layer" y={[60, -30]}><Svg h={240}><circle cx="1080" cy="70" r="30" fill="#fff" /></Svg></Move>}
+      <Move className="layer" y={[110, 0]} at={[0, 0.7]}><Svg h={240}><path d={FOREST.back} fill={FAR} /></Svg></Move>
+      <Move className="layer" y={[170, 0]} at={[0, 0.7]}><Svg h={240}><path d={FOREST.front} fill={NAVY} /></Svg></Move>
       <div className="ground" />
     </div>
   );
@@ -176,11 +167,9 @@ const CRESTS = [ridge(101, 20, 80, 7, 130), ridge(137, 14, 84, 5, 130), ridge(17
 
 /** La section suivante monte en crête par-dessus la précédente. */
 export function Crest({ to, back, shape = 0 }: { to: string; back: string; shape?: number }) {
-  const { ref, progress, k } = useDrift();
-  const y = useTransform(progress, [0, 0.8], [70 * k, 0]);
   return (
-    <div ref={ref} className="crest" aria-hidden="true">
-      <motion.div className="layer" style={{ y }}><Svg h={130}><path d={CRESTS[(shape + 1) % 3]} fill={back} transform="translate(0 -14)" /></Svg></motion.div>
+    <div className="crest" data-scroll="cover" aria-hidden="true">
+      <Move className="layer" y={[70, 0]} at={[0, 0.8]}><Svg h={130}><path d={CRESTS[(shape + 1) % 3]} fill={back} transform="translate(0 -14)" /></Svg></Move>
       <div className="layer"><Svg h={130}><path d={CRESTS[shape]} fill={to} /><rect x="-40" y="126" width="1560" height="20" fill={to} /></Svg></div>
     </div>
   );
@@ -188,54 +177,51 @@ export function Crest({ to, back, shape = 0 }: { to: string; back: string; shape
 
 /** Dunes du Sud tunisien. */
 export function Dunes({ from }: { from: string }) {
-  const { ref, progress, k } = useDrift();
-  const back = useTransform(progress, [0, 1], [-90 * k, 90 * k]);
-  const front = useTransform(progress, [0, 1], [80 * k, -80 * k]);
   return (
-    <div ref={ref} className="scene dunes" style={{ background: from }} aria-hidden="true">
-      <motion.div className="layer" style={{ x: back }}><Svg h={240} className="wide"><path d="M-200 240 V170 C60 150 230 20 430 34 C560 42 640 150 860 140 C1080 130 1190 60 1330 66 C1480 72 1560 130 1700 130 V240 Z" fill="#FFD588" /><path d="M430 34 C560 42 640 150 860 140 C700 190 480 160 430 34 Z" fill="#F8BE58" /><Ksar /></Svg></motion.div>
-      <motion.div className="layer" style={{ x: front }}><Svg h={240} className="wide"><Caravan progress={progress} moving={k === 1} /><path d="M-200 270 V120 C-20 90 120 190 380 196 C640 200 820 84 1040 92 C1240 100 1380 200 1700 176 V270 Z" fill={AMBER} /><path d="M1040 92 C1240 100 1380 200 1700 176 C1500 236 1160 232 1040 92 Z" fill="#E5941B" /></Svg></motion.div>
+    <div className="scene dunes" data-scroll="cover" style={{ background: from }} aria-hidden="true">
+      <Move className="layer" y={[-50, 60]}><Svg h={240}><circle cx="700" cy="70" r="60" fill={AMBER} /></Svg></Move>
+      <Move className="layer" x={[-90, 90]}><Svg h={240} className="wide"><path d="M-200 240 V170 C60 150 230 20 430 34 C560 42 640 150 860 140 C1080 130 1190 60 1330 66 C1480 72 1560 130 1700 130 V240 Z" fill="#FFD588" /><path d="M430 34 C560 42 640 150 860 140 C700 190 480 160 430 34 Z" fill="#F8BE58" /><Ksar /></Svg></Move>
+      <Move className="layer" x={[80, -80]}><Stage h={240} className="wide"><Caravan /></Stage><Svg h={240} className="wide"><path d="M-200 270 V120 C-20 90 120 190 380 196 C640 200 820 84 1040 92 C1240 100 1380 200 1700 176 V270 Z" fill={AMBER} /><path d="M1040 92 C1240 100 1380 200 1700 176 C1500 236 1160 232 1040 92 Z" fill="#E5941B" /></Svg></Move>
     </div>
   );
 }
 
 /** Fin du voyage : le campement, la nuit. */
 export function NightCamp() {
-  const { ref, progress, k } = useDrift();
-  const moon = useTransform(progress, [0, 1], [110 * k, -30 * k]);
-  const far = useTransform(progress, [0, 1], [50 * k, -10 * k]);
-  const back = useTransform(progress, [0, 0.8], [40 * k, 0]);
   return (
-    <div ref={ref} className="scene night" aria-hidden="true">
-      <div className="layer"><Svg h={420}>{STARS.map(([x, y, s, t], i) => <circle key={i} className="star" cx={x} cy={y} r={s} fill="#fff" style={{ animationDelay: `${-t}s` }} />)}</Svg></div>
-      <div className="layer"><Svg h={420}><path className="shoot" d="M300 40 L420 84" stroke="#fff" strokeWidth="3" strokeLinecap="round" /></Svg></div>
-      <motion.div className="layer" style={{ y: moon }}><Svg h={420}><circle cx="940" cy="110" r="46" fill={CREAM} /></Svg></motion.div>
-      <motion.div className="layer" style={{ y: far }}><Svg h={420}><path d={NIGHT.ridge} fill="#2C3D65" /></Svg></motion.div>
-      <motion.div className="layer" style={{ y: back }}><Svg h={420}><path d={NIGHT.back} fill="#1F2F54" /><rect x="-40" y="400" width="1560" height="80" fill="#1F2F54" /></Svg></motion.div>
+    <div className="scene night" data-scroll="cover" aria-hidden="true">
+      {[0, 1].map((half) => (
+        <div key={half} className="layer star" style={{ animationDelay: `${-half * 2}s` }}><Svg h={420}>{STARS.filter((_, i) => i % 2 === half).map(([x, y, r], i) => <circle key={i} cx={x} cy={y} r={r} fill="#fff" />)}</Svg></div>
+      ))}
+      <Stage h={420}><Actor x={300} y={40} className="shoot"><path d="M0 0 L120 44" stroke="#fff" strokeWidth="3" strokeLinecap="round" /></Actor></Stage>
+      <Move className="layer" y={[110, -30]}><Svg h={420}><circle cx="940" cy="110" r="46" fill={CREAM} /></Svg></Move>
+      <Move className="layer" y={[50, -10]}><Svg h={420}><path d={NIGHT.ridge} fill="#2C3D65" /></Svg></Move>
+      <Move className="layer" y={[40, 0]} at={[0, 0.8]}><Svg h={420}><path d={NIGHT.back} fill="#1F2F54" /><rect x="-40" y="400" width="1560" height="80" fill="#1F2F54" /></Svg></Move>
       <div className="layer">
+        <Svg h={420}><path d={NIGHT.front} fill="#142039" /></Svg>
+        <Stage h={420}><Actor x={522} y={242} className="glow">{null}</Actor><Actor parts x={486} y={398}><FlagParts height={150} scale={0.72} pole={CREAM} /></Actor></Stage>
         <Svg h={420}>
-          <defs><radialGradient id="glow"><stop offset="0" stopColor={AMBER} stopOpacity=".5" /><stop offset="1" stopColor={AMBER} stopOpacity="0" /></radialGradient></defs>
-          <path d={NIGHT.front} fill="#142039" />
-          <ellipse className="glow" cx="752" cy="372" rx="230" ry="130" fill="url(#glow)" />
-          <g transform="translate(486 398)"><FlagPole height={150} scale={0.72} pole={CREAM} /></g>
           <path d="M520 396 L604 262 L688 396 Z" fill={AMBER} />
           <path d="M604 262 L688 396 L722 384 L618 256 Z" fill="#C97F10" />
           <path d="M604 318 L632 396 L576 396 Z" fill={NAVY} />
           <path d="M604 262 L598 250 M604 262 L612 250" stroke={CREAM} strokeWidth="4" strokeLinecap="round" />
-          <g className="fire">
-            <path d="M776 392 C752 372 768 352 776 330 C786 346 802 354 798 376 C797 386 788 392 776 392 Z" fill={AMBER} />
-            <path d="M778 392 C766 382 774 370 780 358 C786 370 794 376 790 386 C788 390 784 392 778 392 Z" fill={CREAM} />
-          </g>
-          {[768, 780, 790, 774, 786].map((x, i) => <circle key={x} className="ember" cx={x} cy="336" r="2.6" fill={AMBER} style={{ animationDelay: `${-i * 0.7}s` }} />)}
-          <path d="M752 396 L804 388 M752 388 L804 396" stroke="#0E1729" strokeWidth="7" strokeLinecap="round" />
           {[[846, 1], [716, -1], [888, 1]].map(([x, s]) => (
             <g key={x} transform={`translate(${x} 0) scale(${s} 1)`} stroke="#0E1729" strokeLinecap="round" strokeLinejoin="round" fill="none">
               <circle cx="0" cy="334" r="9" fill="#0E1729" stroke="none" />
               <path d="M2 353 L6 384" strokeWidth="17" /><path d="M4 386 L-18 374 L-24 394" strokeWidth="9" /><path d="M0 354 L-14 366" strokeWidth="6" />
+              {x === 846 && <path d="M-9 330 L-7 317 Q0 313 7 317 L9 330 Z" fill="#C8102E" stroke="none" />}
             </g>
           ))}
           <rect x="-40" y="394" width="1560" height="60" fill="#142039" />
         </Svg>
+        <Stage h={420}><Actor parts x={720} y={300}>
+          <Part className="fire" origin={[56, 92]}>
+            <path d="M56 92 C32 72 48 52 56 30 C66 46 82 54 78 76 C77 86 68 92 56 92 Z" fill={AMBER} />
+            <path d="M58 92 C46 82 54 70 60 58 C66 70 74 76 70 86 C68 90 64 92 58 92 Z" fill={CREAM} />
+          </Part>
+          {[48, 60, 70, 54, 66].map((x, i) => <Part key={x} className="ember" delay={i * 0.7}><circle cx={x} cy="36" r="2.6" fill={AMBER} /></Part>)}
+          <Part><path d="M32 96 L84 88 M32 88 L84 96" stroke="#0E1729" strokeWidth="7" strokeLinecap="round" /></Part>
+        </Actor></Stage>
       </div>
     </div>
   );
@@ -244,8 +230,10 @@ export function NightCamp() {
 /** Sommet à atteindre, de plus en plus haut selon le pack. */
 export function Summit({ level }: { level: number }) {
   const top = [74, 44, 12][Math.min(level, 2)];
+  const ref = useRef<SVGSVGElement>(null);
+  useScene(ref);
   return (
-    <svg className="summit" viewBox="0 0 300 120" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+    <svg ref={ref} className="summit" viewBox="0 0 300 120" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
       <path d={`M10 120 L88 ${(top + 120) / 2 - 6} L112 ${(top + 120) / 2 + 6} L170 ${top} L214 ${top + (120 - top) * 0.45} L232 ${top + (120 - top) * 0.36} L292 120 Z`} fill="currentColor" />
       <g className="flag"><path d={`M170 ${top} V${top - 30}`} stroke="var(--flag-pole)" strokeWidth="3" /><path className="cloth" d={`M171 ${top - 30} L198 ${top - 22} L171 ${top - 14} Z`} fill="var(--flag)" /></g>
     </svg>
@@ -254,22 +242,35 @@ export function Summit({ level }: { level: number }) {
 
 /** Le bord de l'en-tête est un câble : on y glisse à mesure qu'on descend la page. */
 export function ScrollRider() {
-  const still = useReducedMotion();
-  const { scrollYProgress, scrollY } = useScroll();
-  const smooth = useSpring(scrollYProgress, { stiffness: 120, damping: 26 });
-  const left = useTransform(smooth, (v) => `${v * 100}%`);
-  const swing = useSpring(useTransform(useVelocity(scrollY), [-2500, 0, 2500], [-28, 0, 28]), { stiffness: 90, damping: 8 });
+  const on = useMotion();
+  const wide = useMedia("(min-width: 1100px)");
+  const track = useRef<HTMLDivElement>(null);
+  const active = on && wide;
+  usePageTrack(track, active);
   // Visible seulement pendant le défilement, pour ne jamais cacher un texte qu'on lit
-  const [moving, setMoving] = useState(false);
-  const timer = useRef<number>(0);
-  useMotionValueEvent(scrollY, "change", (v) => {
-    setMoving(v > window.innerHeight);
-    window.clearTimeout(timer.current);
-    timer.current = window.setTimeout(() => setMoving(false), 450);
-  });
-  useEffect(() => () => window.clearTimeout(timer.current), []);
-  if (still) return null;
-  return <div className="head-ride" aria-hidden="true"><motion.div className={moving ? "on" : ""} style={{ left, rotate: swing }}><Rider halo /></motion.div></div>;
+  useEffect(() => {
+    if (!active) return;
+    let timer = 0;
+    const show = () => {
+      track.current?.classList.toggle("on", window.scrollY > window.innerHeight);
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => track.current?.classList.remove("on"), 450);
+    };
+    window.addEventListener("scroll", show, { passive: true });
+    return () => { window.clearTimeout(timer); window.removeEventListener("scroll", show); };
+  }, [active]);
+  if (!active) return null;
+  return <div className="head-ride" aria-hidden="true"><div ref={track} className="head-track"><div><Rider halo /></div></div></div>;
+}
+
+function useMedia(query: string) {
+  const [match, setMatch] = useState(() => window.matchMedia(query).matches);
+  useEffect(() => {
+    const media = window.matchMedia(query), change = () => setMatch(media.matches);
+    media.addEventListener("change", change);
+    return () => media.removeEventListener("change", change);
+  }, [query]);
+  return match;
 }
 
 /** Fait entrer un bloc quand il arrive à l'écran. */

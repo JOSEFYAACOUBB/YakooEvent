@@ -1,10 +1,14 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Check, Minus, Plus } from "lucide-react";
 import { supabase } from "../../supabaseClient";
 import { usePublicForm } from "../../lib/forms";
-import { Rider } from "./scenery";
+import { BOOK, clearDay, declare, inDay, isGear, toggleDay, useDay } from "../../lib/day";
+import BookingDone, { type Sent } from "./BookingDone";
 import { ltr } from "../../lib/i18n";
+import { PrivacyNote } from "./PrivacyNote";
 import { today, useLang } from "./shared";
+import { useDays } from "./useDays";
+import { Tale } from "./Tale";
 
 const DEFAULT_BOOKING_CATEGORIES = [
   {
@@ -34,12 +38,38 @@ const DEFAULT_BOOKING_CATEGORIES = [
 
 type BookingCategory = { title: string; options: string[] };
 
+/** Nombre avec − et +, qu'on peut aussi écrire directement. */
+function Quantity({ value, min, step, unit, label, onChange }: { value: number; min: number; step: number; unit: string; label: string; onChange: (n: number) => void }) {
+  const { t } = useLang();
+  const [text, setText] = useState<string | null>(null);
+  // « 20 شخصًا » → « شخصًا » : le mot suit le nombre en arabe
+  const word = t(`${value} ${unit}`).replace(/[\d\u2066\u2069]/g, "").trim();
+  const set = (n: number) => { setText(null); onChange(Math.min(10000, Math.max(min, n))); };
+  return (
+    <div className="qty">
+      <button type="button" onClick={() => set(value - step)} aria-label={`${t("Moins")}, ${label}`}><Minus size={18} /></button>
+      <label><input inputMode="numeric" aria-label={`${label}, ${word}`} value={text ?? value} onFocus={(e) => e.target.select()}
+        onChange={(e) => { const v = e.target.value.replace(/\D/g, "").slice(0, 5); setText(v); if (Number(v) >= min) onChange(Math.min(10000, Number(v))); }}
+        onBlur={() => setText(null)} /><span aria-hidden="true">{word}</span></label>
+      <button type="button" onClick={() => set(value + step)} aria-label={`${t("Plus")}, ${label}`}><Plus size={18} /></button>
+    </div>
+  );
+}
+
 const STEPS = ["Votre choix", "Groupe et date", "Vos infos"];
+
+/** Options montrées avant « Voir tout ». */
+const SHORT = 8;
+const TAB: Record<string, string> = { "Activités & Loisirs": "Activités", "Location de Matériels": "Équipements", "Organisation d'Événements": "Événements" };
 
 export default function Reservation() {
   const { lang, t } = useLang();
+  const problem = useDays();
+  const [email, setEmail]             = useState("");
   const [step, setStep]               = useState(0);
-  const [selectedItems, setSelectedItems] = useState<string[]>([]);
+  // Partagé avec les boutons « Ajouter » des activités
+  const selectedItems = useDay();
+  const [people, setPeople]           = useState(20);
   const [itemQuantities, setItemQuantities] = useState<Record<string, number>>({});
   const [date, setDate]               = useState("");
   const [name, setName]               = useState("");
@@ -66,97 +96,89 @@ export default function Reservation() {
           return (ai === -1 ? 99 : ai) - (bi === -1 ? 99 : bi);
         });
         setBookingCategories(cats);
+        declare("options", cats.flatMap((c) => c.options));
       }
     };
     fetchBookingOptions();
   }, []);
-  const [submitted, setSubmitted]     = useState(false);
+  const [sent, setSent]               = useState<Sent | null>(null);
   // Per-event-item location ("où")
   const [eventLocations, setEventLocations]   = useState<Record<string, string>>({});
   // Per-item date ("quand") – shared across activity & rental, per-item for events
   const [itemDates, setItemDates]             = useState<Record<string, string>>({});
   
-  // Step 1 pagination: 3 elements per sub-page
-  const [activeSubPage, setActiveSubPage]     = useState(0);
-  const itemsPerPage = 3;
-  const totalSubPages = Math.ceil(selectedItems.length / itemsPerPage);
-  const currentSubPageItems = selectedItems.slice(activeSubPage * itemsPerPage, (activeSubPage + 1) * itemsPerPage);
-
-
   const rentalOptions = bookingCategories[1]?.options ?? [];
   const eventOptions = bookingCategories[2]?.options ?? [];
 
-  useEffect(() => {
-    setItemQuantities(prev => {
-      const next = { ...prev };
-      selectedItems.forEach(item => {
-        if (next[item] === undefined) {
-          const isRentalItem = rentalOptions.includes(item);
-          const isEventItem = eventOptions.includes(item);
-          next[item] = isRentalItem ? 1 : (isEventItem ? 10 : 20);
-        }
-      });
-      Object.keys(next).forEach(key => {
-        if (!selectedItems.includes(key)) {
-          delete next[key];
-        }
-      });
-      return next;
-    });
-  }, [selectedItems, bookingCategories]);
+  const allOptions = bookingCategories.flatMap((c) => c.options);
+  const isRental = (item: string) => rentalOptions.includes(item) || (isGear(item) && !inDay(allOptions, item));
+  const isEvent = (item: string) => eventOptions.includes(item);
+  // Le reste vient des activités, qu'elles soient dans le formulaire ou seulement sur le site
+  const activities = selectedItems.filter((i) => !isRental(i) && !isEvent(i));
+  const others = selectedItems.filter((i) => isRental(i) || isEvent(i));
+  const qtyOf = (item: string) => itemQuantities[item] ?? (isRental(item) ? 1 : isEvent(item) ? 10 : people);
+  const dateOf = (item: string) => itemDates[item] || date;
+  const setQty = (item: string, n: number) => setItemQuantities((prev) => ({ ...prev, [item]: n }));
 
-  const updateQty = (item: string, delta: number) => {
-    setItemQuantities(prev => {
-      const isRentalItem = rentalOptions.includes(item);
-      const isEventItem = eventOptions.includes(item);
-      const minVal = isRentalItem ? 1 : (isEventItem ? 10 : 1);
-      const currentVal = prev[item] || 0;
-      const nextVal = Math.max(minVal, currentVal + delta);
-      return { ...prev, [item]: nextVal };
-    });
-  };
+  // Choix faits plus haut dans la page et absents des options : gardés dans la liste même si on les décoche
+  const [seen, setSeen] = useState<string[]>([]);
+  useEffect(() => { setSeen((prev) => { const more = selectedItems.filter((i) => !inDay(prev, i)); return more.length ? [...prev, ...more] : prev; }); }, [selectedItems]);
+  const extras = seen.filter((i) => !inDay(allOptions, i));
+
+  // Choix faits dans la page : on les montre seuls, le catalogue reste derrière « Ajouter autre chose »
+  const [adding, setAdding] = useState(selectedItems.length === 0);
+  const inForm = useRef(false);
+  useEffect(() => {
+    if (!selectedItems.length) inForm.current = false;
+    if (!inForm.current) setAdding(!selectedItems.length);
+  }, [selectedItems]);
+  const pick = (item: string) => { inForm.current = true; toggleDay(item); };
+  const [tab, setTab] = useState(0);
+  const [full, setFull] = useState(false);
+  const category = bookingCategories[Math.min(tab, bookingCategories.length - 1)];
+  const visible = category.options.filter((o, i) => full || i < SHORT || inDay(selectedItems, o));
+  const picks = adding ? extras : seen.filter((i) => inDay(selectedItems, i) || inDay(extras, i));
+
+  // « Réserver » depuis une activité ou la barre : on passe directement au groupe et à la date
+  useEffect(() => {
+    const open = () => { setSent(null); setStep((s) => (s === 0 ? 1 : s)); };
+    window.addEventListener(BOOK, open);
+    return () => window.removeEventListener(BOOK, open);
+  }, []);
+  // Liste vidée depuis la barre : retour au choix
+  useEffect(() => { if (!selectedItems.length && step > 0) setStep(0); }, [selectedItems.length, step]);
+
+  // Une location seule ne prend pas de place ; pour le reste, on compte le plus grand groupe du jour
+  const dayProblem = (item: string) => isRental(item) ? null : problem(dateOf(item), qtyOf(item));
+  const emailOk = !email.trim() || /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email.trim());
 
   const canNext = [
     selectedItems.length > 0,
-    // Step 1: all items on the current subpage must have a date; event items on current subpage must have location
-    currentSubPageItems.every(item => (itemDates[item] || date) !== "") &&
-    currentSubPageItems.filter(i => eventOptions.includes(i)).every(i => (eventLocations[i] || "").trim() !== ""),
-    name !== "" && phone !== "",
+    selectedItems.every((i) => dateOf(i) !== "" && !dayProblem(i) && (!isEvent(i) || (eventLocations[i] || "").trim() !== "")),
+    name !== "" && phone !== "" && emailOk,
   ];
 
-
-  const toggleItem = (opt: string) => {
-    setSelectedItems(prev =>
-      prev.includes(opt) ? prev.filter(x => x !== opt) : [...prev, opt]
-    );
-  };
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const handleSubmit = async () => {
     setIsSubmitting(true);
     
-    // Compute group size: max activity/event participants, or sum of rental items, or 1
-    const activityOptions = bookingCategories[0]?.options ?? [];
-    const maxActivityPeople = selectedItems
-      .filter(item => activityOptions.includes(item) || eventOptions.includes(item))
-      .reduce((max, item) => Math.max(max, itemQuantities[item] || 0), 0);
-
-    const totalRentalItems = selectedItems
-      .filter(item => rentalOptions.includes(item))
-      .reduce((sum, item) => sum + (itemQuantities[item] || 0), 0);
+    // Le plus grand groupe, ou le nombre d'articles pour une location seule
+    const maxActivityPeople = Math.max(0, ...selectedItems.filter((i) => !isRental(i)).map(qtyOf));
+    const totalRentalItems = selectedItems.filter(isRental).reduce((sum, i) => sum + qtyOf(i), 0);
 
     const dbGroupSize = maxActivityPeople > 0 ? maxActivityPeople : (totalRentalItems > 0 ? totalRentalItems : 1);
 
-    // Prefer first specific item date; fall back to global date
-    const primaryDate = selectedItems.map(i => itemDates[i]).find(d => d) || date;
+    // La date du groupe passe avant celle du matériel
+    const primaryDate = dateOf(selectedItems.find((i) => !isRental(i)) ?? selectedItems[0]);
 
     // Format detailed notes with all contextual info
     const detailsLines = selectedItems.map(item => {
-      const isRentalItem = rentalOptions.includes(item);
-      const isEventItem  = eventOptions.includes(item);
-      const qty = itemQuantities[item] || 1;
+      const isRentalItem = isRental(item);
+      const isEventItem  = isEvent(item);
+      const qty = qtyOf(item);
       const unitLabel = isRentalItem ? "unités" : isEventItem ? "invités" : "pers.";
-      const itemDate = itemDates[item] || date;
+      const itemDate = dateOf(item);
       const location = isEventItem ? (eventLocations[item] || "lieu non précisé") : null;
       return [
         `${item} (${qty} ${unitLabel})`,
@@ -174,62 +196,54 @@ export default function Reservation() {
       contact_name: name,
       contact_phone: phone,
       notes: dbNotes,
-      booking_details: { quantities: itemQuantities, dates: itemDates, locations: eventLocations },
+      booking_details: { quantities: Object.fromEntries(selectedItems.map((i) => [i, qtyOf(i)])), dates: Object.fromEntries(selectedItems.map((i) => [i, dateOf(i)])),
+        locations: Object.fromEntries(selectedItems.filter(isEvent).map((i) => [i, eventLocations[i] || ""])), lang,
+        ...(maxActivityPeople === 0 ? { rental_only: true } : {}), ...(email.trim() ? { email: email.trim() } : {}) },
       status: 'pending'
     });
     
     setIsSubmitting(false);
     
     if (!refusal) {
-      setSubmitted(true);
+      setSent({ lines: selectedItems.map((i) => ({ name: i, amount: `${qtyOf(i)} ${unitOf(i)}`, date: dateOf(i) })), phone, email: email.trim(), group: Math.max(0, ...selectedItems.filter((i) => !isRental(i)).map(qtyOf)) });
+      clearDay();
+      setStep(0);
+      setSeen([]);
+      setItemQuantities({});
+      setItemDates({});
+      setEventLocations({});
+      setPeople(20);
+      setDate("");
+      setMessage("");
     } else {
       alert(t(refusal));
     }
   };
 
-  const reset = () => {
-    setSubmitted(false);
-    setStep(0);
-    setActiveSubPage(0);
-    setSelectedItems([]);
-    setItemQuantities({});
-    setItemDates({});
-    setEventLocations({});
-    setDate("");
-    setName("");
-    setPhone("");
-    setMessage("");
-  };
-
-  const goBack = () => {
-    if (step === 1 && activeSubPage > 0) {
-      setActiveSubPage(prev => prev - 1);
-      return;
-    }
-    if (step === 2) setActiveSubPage(totalSubPages - 1);
-    setStep(step - 1);
-  };
-
-  const moreItems = step === 1 && activeSubPage < totalSubPages - 1;
   const goNext = () => {
-    if (moreItems) {
-      setActiveSubPage(prev => prev + 1);
-      return;
-    }
-    if (step === 0) setActiveSubPage(0);
     if (step < STEPS.length - 1) setStep(step + 1);
     else handleSubmit();
   };
 
-  const unitOf = (item: string) => rentalOptions.includes(item) ? (itemQuantities[item] > 1 ? "unités" : "unité") : eventOptions.includes(item) ? "invités" : "pers.";
+  const unitOf = (item: string) => isRental(item) ? (qtyOf(item) > 1 ? "unités" : "unité") : isEvent(item) ? "invités" : "pers.";
   const frDate = (d: string) => d.split("-").reverse().join("/");
   const comma = lang === "ar" ? "، " : ", ";
   const iso = (s: string) => (lang === "ar" ? ltr(s) : s);
+
+  const option = (opt: string) => {
+    const on = inDay(selectedItems, opt);
+    return (
+      <button key={opt} type="button" className="opt" aria-pressed={on} onClick={() => pick(opt)}>
+        {t(opt)}{on && <Check size={18} strokeWidth={3} />}
+      </button>
+    );
+  };
 
   return (
     <section id="reservation" className="sec book">
       <div className="wrap book-grid">
         <div className="book-side">
+          <Tale hour={0.94}>Le soleil se couche. La suite, c'est vous qui l'écrivez.</Tale>
           <h2>{t("Réservez votre journée")}</h2>
           <p>{t("Choisissez vos activités, votre matériel ou votre événement. Nous vous rappelons sous 24h pour confirmer.")}</p>
           <a href="tel:+21656501005" className="book-tel"><bdi dir="ltr">+216 56 501 005</bdi></a>
@@ -237,14 +251,8 @@ export default function Reservation() {
 
         <div className="panel">
           <div className="zellige" aria-hidden="true" />
-          {submitted ? (
-            <div className="done" role="status">
-              <div className="done-ride" aria-hidden="true"><div><Rider /></div></div>
-              <h3 style={{ fontSize: "1.75rem" }}>{t("Demande envoyée")}</h3>
-              <p>{t("Votre demande pour {x} a bien été enregistrée.", { x: selectedItems.map((i) => t(i)).join(comma) })}</p>
-              <p>{t("Nous vous contacterons sous 24h au {x}.", { x: iso(phone) })}</p>
-              <button type="button" className="btn btn-navy" onClick={reset}>{t("Nouvelle réservation")}</button>
-            </div>
+          {sent ? (
+            <BookingDone sent={sent} onReset={() => setSent(null)} />
           ) : (
             <>
               {trap}
@@ -255,74 +263,89 @@ export default function Reservation() {
               {step === 0 && (
                 <div className="form">
                   <h3>{t("Que souhaitez-vous réserver ?")}</h3>
-                  <div className="opts" tabIndex={0} role="group" aria-label={t("Options de réservation")}>
-                    {bookingCategories.map((cat) => (
-                      <div key={cat.title}>
-                        <h4>{t(cat.title)}</h4>
-                        <div className="opts-grid">
-                          {cat.options.map((opt) => {
-                            const on = selectedItems.includes(opt);
-                            return (
-                              <button key={opt} type="button" className="opt" aria-pressed={on} onClick={() => toggleItem(opt)}>
-                                {t(opt)}{on && <Check size={20} strokeWidth={3} />}
-                              </button>
-                            );
-                          })}
-                        </div>
+                  {picks.length > 0 && (
+                    <div role="group" aria-label={t("Vos choix")}>
+                      <h4>{t("Vos choix")}</h4>
+                      <div className="opts">{picks.map(option)}</div>
+                    </div>
+                  )}
+                  {adding ? (
+                    <div>
+                      <div className="tabs" role="group" aria-label={t("Options de réservation")}>
+                        {bookingCategories.map((c, i) => {
+                          const n = c.options.filter((o) => inDay(selectedItems, o)).length;
+                          return <button key={c.title} type="button" aria-pressed={c === category} onClick={() => { setTab(i); setFull(false); }}>{t(TAB[c.title] ?? c.title)}{n > 0 && ` (${n})`}</button>;
+                        })}
                       </div>
-                    ))}
-                  </div>
+                      <div className="opts">
+                        {visible.map(option)}
+                        {visible.length < category.options.length && <button type="button" className="opt opt-more" onClick={() => setFull(true)}>{t("Voir tout")}</button>}
+                      </div>
+                    </div>
+                  ) : (
+                    <button type="button" className="opt opt-more" onClick={() => { inForm.current = true; setAdding(true); }}><Plus size={20} strokeWidth={3} />{t("Ajouter autre chose")}</button>
+                  )}
                 </div>
               )}
 
               {step === 1 && (
                 <div className="form">
                   <h3>{t("Combien et quand ?")}</h3>
-                  {currentSubPageItems.map((item) => {
-                    const isRentalItem = rentalOptions.includes(item);
-                    const isEventItem = eventOptions.includes(item);
-                    const delta = isEventItem ? 5 : 1;
-                    return (
-                      <div key={item} className="item">
-                        <div className="item-top">
-                          <strong>{t(item)}</strong>
-                          <div className="qty">
-                            <button type="button" onClick={() => updateQty(item, -delta)} aria-label={`${t("Moins")}, ${t(item)}`}><Minus size={18} /></button>
-                            <output>{t(`${itemQuantities[item] ?? 1} ${unitOf(item)}`)}</output>
-                            <button type="button" onClick={() => updateQty(item, delta)} aria-label={`${t("Plus")}, ${t(item)}`}><Plus size={18} /></button>
-                          </div>
-                        </div>
-                        <div className="item-fields">
-                          {isEventItem && (
-                            <label className="field">
-                              <span className="label">{t("Lieu")}</span>
-                              <input
-                                className="inp"
-                                type="text"
-                                placeholder={t("Yakoo, salle, entreprise...")}
-                                value={eventLocations[item] || ""}
-                                onChange={e => setEventLocations(prev => ({ ...prev, [item]: e.target.value }))}
-                              />
-                            </label>
-                          )}
-                          <label className="field">
-                            <span className="label">{t(isRentalItem ? "Début de location" : "Date")}</span>
-                            <input
-                              className="inp"
-                              type="date"
-                              min={today()}
-                              value={itemDates[item] || ""}
-                              onChange={e => {
-                                const val = e.target.value;
-                                setItemDates(prev => ({ ...prev, [item]: val }));
-                                setDate(val);
-                              }}
-                            />
-                          </label>
-                        </div>
+                  {activities.length > 0 && (
+                    <div className="item">
+                      <div>
+                        <strong>{t(activities.length > 1 ? "Votre groupe, pour toute la journée" : activities[0])}</strong>
+                        {activities.length > 1 && <p className="note">{activities.map((i) => t(i)).join(comma)}</p>}
                       </div>
-                    );
-                  })}
+                      <div className="item-fields">
+                        <div className="field">
+                          <span className="label">{t("Nombre de personnes")}</span>
+                          <Quantity value={people} min={1} step={1} unit="pers." label={t("Nombre de personnes")} onChange={setPeople} />
+                        </div>
+                        <label className="field">
+                          <span className="label">{t("Date")}</span>
+                          <input className="inp" type="date" min={today()} value={date} onChange={(e) => setDate(e.target.value)} />
+                        </label>
+                      </div>
+                      {problem(date, people) && <p role="alert" className="err">{problem(date, people)}</p>}
+                      {activities.length > 1 && (
+                        <details className="per-item">
+                          <summary>{t("Une date ou un groupe différent pour une activité ?")}</summary>
+                          {activities.map((item) => (
+                            <div key={item}>
+                              <strong>{t(item)}</strong>
+                              <Quantity value={qtyOf(item)} min={1} step={1} unit="pers." label={t(item)} onChange={(n) => setQty(item, n)} />
+                              <input className="inp" type="date" aria-label={`${t("Date")}, ${t(item)}`} min={today()} value={dateOf(item)} onChange={(e) => setItemDates((prev) => ({ ...prev, [item]: e.target.value }))} />
+                              {dayProblem(item) && dayProblem(item) !== problem(date, people) && <p role="alert" className="err">{dayProblem(item)}</p>}
+                            </div>
+                          ))}
+                        </details>
+                      )}
+                    </div>
+                  )}
+                  {others.map((item) => (
+                    <div key={item} className="item">
+                      <div className="item-top">
+                        <strong>{t(item)}</strong>
+                        <Quantity value={qtyOf(item)} min={isEvent(item) ? 10 : 1} step={isEvent(item) ? 5 : 1} unit={unitOf(item)} label={t(item)} onChange={(n) => setQty(item, n)} />
+                      </div>
+                      <div className="item-fields">
+                        {isEvent(item) && (
+                          <label className="field">
+                            <span className="label">{t("Lieu")}</span>
+                            <input className="inp" type="text" maxLength={200} placeholder={t("Yakoo, salle, entreprise...")} value={eventLocations[item] || ""}
+                              onChange={(e) => setEventLocations((prev) => ({ ...prev, [item]: e.target.value }))} />
+                          </label>
+                        )}
+                        <label className="field">
+                          <span className="label">{t(isRental(item) ? "Début de location" : "Date")}</span>
+                          <input className="inp" type="date" min={today()} value={dateOf(item)}
+                            onChange={(e) => { const v = e.target.value; setItemDates((prev) => ({ ...prev, [item]: v })); if (!date) setDate(v); }} />
+                        </label>
+                      </div>
+                      {dayProblem(item) && <p role="alert" className="err">{dayProblem(item)}</p>}
+                    </div>
+                  ))}
                 </div>
               )}
 
@@ -331,12 +354,12 @@ export default function Reservation() {
                   <h3>{t("Vos coordonnées")}</h3>
                   <ul className="checks">
                     {selectedItems.map(item => {
-                      const itemDate = itemDates[item] || date;
-                      const place = eventOptions.includes(item) && eventLocations[item];
+                      const itemDate = dateOf(item);
+                      const place = isEvent(item) && eventLocations[item];
                       return (
                         <li key={item}>
                           <Check size={20} strokeWidth={3} />
-                          {[t(item), t(`${itemQuantities[item] || 1} ${unitOf(item)}`), itemDate ? iso(frDate(itemDate)) : t("date à confirmer"), place].filter(Boolean).join(comma)}
+                          {[t(item), t(`${qtyOf(item)} ${unitOf(item)}`), itemDate ? iso(frDate(itemDate)) : t("date à confirmer"), place].filter(Boolean).join(comma)}
                         </li>
                       );
                     })}
@@ -350,16 +373,22 @@ export default function Reservation() {
                     <input id="res-phone" className="inp" type="tel" autoComplete="tel" placeholder="+216 XX XXX XXX" value={phone} onChange={(e) => setPhone(e.target.value)} />
                   </div>
                   <div className="field">
+                    <label htmlFor="res-email">{t("Email (optionnel)")}</label>
+                    <input id="res-email" className="inp" type="email" autoComplete="email" maxLength={254} aria-invalid={!emailOk} value={email} onChange={(e) => setEmail(e.target.value)} />
+                    <span className="note">{t("Pour recevoir la confirmation par email.")}</span>
+                  </div>
+                  <div className="field">
                     <label htmlFor="res-msg">{t("Message (optionnel)")}</label>
                     <textarea id="res-msg" className="inp" rows={3} value={message} onChange={(e) => setMessage(e.target.value)} />
                   </div>
+                  <PrivacyNote />
                 </div>
               )}
 
               <div className="book-nav">
-                {step > 0 && <button type="button" className="btn btn-line" onClick={goBack}>{t("Retour")}</button>}
+                {step > 0 && <button type="button" className="btn btn-line" onClick={() => setStep(step - 1)}>{t("Retour")}</button>}
                 <button type="button" className="btn btn-navy" disabled={!canNext[step] || isSubmitting} onClick={goNext}>
-                  {t(isSubmitting ? "Envoi en cours..." : moreItems ? `Continuer (${activeSubPage + 2} sur ${totalSubPages})` : step < STEPS.length - 1 ? "Étape suivante" : "Envoyer la demande")}
+                  {t(isSubmitting ? "Envoi en cours..." : step < STEPS.length - 1 ? "Étape suivante" : "Envoyer la demande")}
                 </button>
               </div>
             </>

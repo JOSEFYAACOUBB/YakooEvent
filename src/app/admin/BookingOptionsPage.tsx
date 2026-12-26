@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Info, Plus, RefreshCw, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "../../supabaseClient";
+import { SiteSetting } from "./SiteSetting";
 import { confirmAction } from "./shared";
 
 const BOOKING_CAT_TITLES = ["Activités & Loisirs", "Location de Matériels", "Organisation d'Événements"];
@@ -59,7 +60,7 @@ export default function BookingOptionsPage() {
   };
 
   const handleDeleteOption = async (catTitle: string, optionName: string) => {
-    const confirmed = confirmAction(`Retirer « ${optionName} » du formulaire de réservation ?`);
+    const confirmed = await confirmAction(`Retirer « ${optionName} » du formulaire de réservation ?`);
     if (!confirmed) return;
 
     const { error } = await supabase.from('booking_options').delete().eq('name', optionName).eq('category', catTitle);
@@ -78,6 +79,8 @@ export default function BookingOptionsPage() {
 
   return (
     <div className="space-y-4">
+      <SiteSetting name="max_people_per_day" title="Nombre maximum de personnes par jour" unit="personnes"
+        help="Quand les réservations confirmées atteignent ce nombre, le site refuse la date. Laissez vide pour ne pas mettre de limite. Les demandes en attente et les locations de matériel seules ne comptent pas." />
       <div className="rounded-xl p-4 flex items-start gap-3" style={{ background: "rgba(245,166,35,0.06)", border: "1.5px solid rgba(245,166,35,0.2)" }}>
         <div className="mt-0.5"><Info size={16} style={{ color: "#8F5400" }} /></div>
         <div>

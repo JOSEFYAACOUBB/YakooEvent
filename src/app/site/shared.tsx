@@ -37,7 +37,7 @@ export const NAV_LINKS = [
 
 export const today = () => new Date().toISOString().slice(0, 10);
 
-export function Modal({ onClose, label, wide, children }: { onClose: () => void; label: string; wide?: boolean; children: React.ReactNode }) {
+export function Modal({ onClose, label, wide, photo, children }: { onClose: () => void; label: string; wide?: boolean; photo?: boolean; children: React.ReactNode }) {
   const { t } = useLang();
   const box = useRef<HTMLDivElement>(null);
   const close = useRef(onClose);
@@ -66,7 +66,7 @@ export function Modal({ onClose, label, wide, children }: { onClose: () => void;
   return createPortal(
     <div className="site">
       <div className="modal" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
-        <div ref={box} role="dialog" aria-modal="true" aria-label={label} tabIndex={-1} className={`modal-box ${wide ? "is-wide" : ""}`}>
+        <div ref={box} role="dialog" aria-modal="true" aria-label={label} tabIndex={-1} className={`modal-box ${wide ? "is-wide" : photo ? "is-photo" : ""}`}>
           <button type="button" className="modal-x" onClick={onClose} aria-label={t("Fermer")}><X size={22} /></button>
           {children}
         </div>

@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { supabase } from "../../supabaseClient";
+import { addToDay, bookDay, declare } from "../../lib/day";
 import { Modal, Pagination, scrollToSection, useLang } from "./shared";
+import { Tale } from "./Tale";
 
 const stock = (n: number) => (n > 0 ? `${n} disponible${n > 1 ? "s" : ""}` : "Indisponible");
 
@@ -14,7 +16,7 @@ export default function EquipmentShowcaseSection({ onLoaded }: { onLoaded: (coun
     const fetchPublicMateriels = async () => {
       try {
         const { data, error } = await supabase.from('materiels').select('id,name,category,image,description,total_qty,available_qty,rental_price_per_day,condition,location');
-        if (!error && data) { setEquipments(data); onLoaded(data.length); }
+        if (!error && data) { declare("gear", data.map((e) => e.name || "")); setEquipments(data); onLoaded(data.length); }
       } catch (e) {
         console.error(e);
       }
@@ -59,6 +61,7 @@ export default function EquipmentShowcaseSection({ onLoaded }: { onLoaded: (coun
     <section id="equipements" className="sec bg-white">
       <div className="wrap">
         <div className="sec-head">
+          <Tale hour={0.38}>On s'équipe. Tout est prêt, il ne manque que vous.</Tale>
           <h2>{t("Matériel à louer")}</h2>
           <p className="lead">{t("Location à la journée, selon le stock disponible.")}</p>
         </div>
@@ -93,7 +96,7 @@ export default function EquipmentShowcaseSection({ onLoaded }: { onLoaded: (coun
               <div><dt>{t("État")}</dt><dd>{t(selectedEq.status)}</dd></div>
               {selectedEq.location && <div><dt>{t("Emplacement")}</dt><dd>{t(selectedEq.location)}</dd></div>}
             </dl>
-            <button type="button" className="btn btn-amber btn-full" onClick={() => { setSelectedEq(null); scrollToSection("reservation"); }}>
+            <button type="button" className="btn btn-amber btn-full" onClick={() => { addToDay(selectedEq.name); setSelectedEq(null); bookDay(); }}>
               {t("Réserver cet équipement")}
             </button>
           </div>

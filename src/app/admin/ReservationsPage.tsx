@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { ChevronLeft, ChevronRight, Download, MessageCircle, Phone, Plus, Printer, Search, Trash2, X } from "lucide-react";
 import { supabase } from "../../supabaseClient";
+import { Mail } from "lucide-react";
 import { type Reservation, type ReservationInput, type ReservationStatus, StatusBadge, confirmAction, downloadCsv, isoDay, waLink } from "./shared";
 
 const STATUSES: ReservationStatus[] = ["En attente", "Confirmée", "Annulée"];
@@ -56,8 +57,8 @@ export default function ReservationsPage({ reservations, openId, onOpen, onDelet
           <select aria-label="Activité" value={activity} onChange={e => filter(() => setActivity(e.target.value))}><option value="">Toutes les activités</option>{booked.map(a => <option key={a}>{a}</option>)}</select>
           <select aria-label="Période" value={when} onChange={e => filter(() => setWhen(e.target.value as typeof when))}><option value="tout">Toutes les dates</option><option value="avenir">À venir</option><option value="passe">Passées</option></select>
           <select aria-label="Trier" value={sort} onChange={e => filter(() => setSort(e.target.value as typeof sort))}><option value="recu">Dernières reçues</option><option value="date">Par date de sortie</option></select>
-          <button className="a-btn a-btn-line" disabled={!shown.length} onClick={() => downloadCsv("reservations", ["Client", "Téléphone", "Activité", "Date", "Personnes", "Détails", "Statut", "Reçu le", "Note interne", "ID"],
-            shown.map(r => [r.client, r.phone, r.activity, r.date, r.persons, r.pack, r.status, r.received, r.internalNote, r.id]))}><Download size={16} /> Exporter</button>
+          <button className="a-btn a-btn-line" disabled={!shown.length} onClick={() => downloadCsv("reservations", ["Client", "Téléphone", "Email", "Activité", "Date", "Personnes", "Détails", "Statut", "Reçu le", "Note interne", "ID"],
+            shown.map(r => [r.client, r.phone, r.email, r.activity, r.date, r.persons, r.pack, r.status, r.received, r.internalNote, r.id]))}><Download size={16} /> Exporter</button>
           <button className="a-btn a-btn-amber" onClick={() => setAdding(true)}><Plus size={17} /> Ajouter</button>
         </div>
         {shown.length === 0 ? <p className="empty">{reservations.length ? "Aucune réservation ne correspond à ces filtres." : "Les demandes envoyées depuis le site arriveront ici."}</p> : (
@@ -142,6 +143,7 @@ function Sheet({ item, activities, packs, onClose, onSave, onDelete }: {
             <div className="flex flex-wrap gap-2 no-print">
               <a className="a-btn a-btn-line" href={`tel:${item.phone.replace(/[^+\d]/g, "")}`}><Phone size={16} /> Appeler</a>
               <a className="a-btn a-btn-line" href={waLink(item)} target="_blank" rel="noopener"><MessageCircle size={16} /> WhatsApp</a>
+              {item.email && <a className="a-btn a-btn-line" href={`mailto:${item.email}`} title="Reçoit un email à la confirmation"><Mail size={16} /> {item.email}</a>}
               <button className="a-btn a-btn-line" onClick={() => window.print()}><Printer size={16} /> Imprimer</button>
             </div>
           )}

@@ -1,5 +1,7 @@
+import { MotionToggle } from "./MotionBar";
 import { Facebook, Instagram, Youtube } from "lucide-react";
 import logo from "../../photos/logo-light.png";
+import { LEGAL } from "../../lib/legal-paths";
 import { SITE_DEFAULTS } from "../../lib/siteDefaults";
 import { Flag } from "./tunisia";
 import { useContent, useLang } from "./shared";
@@ -35,7 +37,10 @@ export default function Footer({ links }: { links: { label: string; href: string
           </div>
           <div>
             <h3>{t("Navigation")}</h3>
-            <ul>{links.map((l) => <li key={l.href}><a href={l.href}>{t(l.label)}</a></li>)}</ul>
+            <ul>{links.map((l) => <li key={l.href}><a href={l.href}>{t(l.label)}</a></li>)}
+              <li><a href="/entreprises">{t("Entreprises")}</a></li>
+              <li><a href="/ecoles">{t("Écoles et clubs")}</a></li>
+            </ul>
           </div>
           <div>
             <h3>{t("Contact")}</h3>
@@ -52,7 +57,7 @@ export default function Footer({ links }: { links: { label: string; href: string
           <span>Yakoo Events {new Date().getFullYear()}</span>
           <span className="proud"><Flag label={t("Drapeau tunisien")} />{t("Fièrement tunisien")}</span>
           <span>{t("Conçu par")} <a href="https://www.linkedin.com/in/youssef-ben-yaacoub-a390b8338/" target="_blank" rel="noopener noreferrer" style={{ textDecoration: "underline" }}>Youssef Ben Yaacoub</a></span>
-          <div>{["Mentions légales", "Confidentialité", "CGV"].map((label) => <a key={label} href="#">{t(label)}</a>)}</div>
+          <div>{Object.values(LEGAL).map(({ path, title }) => <a key={path} href={path}>{t(title)}</a>)}<MotionToggle /></div>
         </div>
       </div>
     </footer>

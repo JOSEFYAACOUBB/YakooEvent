@@ -1,9 +1,13 @@
-import { useEffect, useState } from "react";
+import { useContext, useEffect, useState } from "react";
 import { Check, Minus } from "lucide-react";
 import { supabase } from "../../supabaseClient";
 import { usePublicForm } from "../../lib/forms";
 import { Reveal, Summit } from "./scenery";
-import { Modal, today, useLang } from "./shared";
+import { track } from "../../lib/track";
+import { PrivacyNote } from "./PrivacyNote";
+import { ContentContext, Modal, today, useLang } from "./shared";
+import { useDays } from "./useDays";
+import { Tale } from "./Tale";
 
 const PACKS_DATA = [
   {
@@ -50,8 +54,23 @@ const PACKS_DATA = [
   },
 ];
 
+/** Réglé dans l'admin (Packs & Tarifs) : prix par personne, par groupe, sans précision, ou caché. */
+function Price({ value }: { value?: number }) {
+  const { t } = useLang();
+  const unit = useContext(ContentContext)["pack_price_unit"];
+  if (!value || unit === "hidden") return <p className="pack-price"><strong>{t("Prix sur demande")}</strong></p>;
+  return (
+    <p className="pack-price">
+      <small>{t("À partir de")}</small> <strong><bdi>{value} {t("TND")}</bdi></strong>
+      {(unit === "person" || unit === "group") && <small> {t(unit === "person" ? "par personne" : "par groupe")}</small>}
+    </p>
+  );
+}
+
 export default function Packs() {
   const { lang, t } = useLang();
+  const problem = useDays();
+  const [email, setEmail] = useState("");
   const [packsData, setPacksData] = useState<any[]>([]);
   const [selectedPack, setSelectedPack] = useState<any | null>(null);
   const [modalOpen, setModalOpen]       = useState(false);
@@ -89,6 +108,7 @@ export default function Packs() {
   }, []);
 
   const handleOpenModal = (pack: any) => {
+    track("pack", pack.tier);
     setSelectedPack(pack);
     setModalOpen(true);
     setSuccess(false);
@@ -105,6 +125,9 @@ export default function Packs() {
       return;
     }
 
+    const full = problem(date, people);
+    if (full) { alert(full); return; }
+
     setSubmitting(true);
     const dbNotes = `Réservation de Pack : ${selectedPack.tier} (${selectedPack.tagline}). Activités incluses: ${selectedPack.description || "—"}.${message ? ` Message client : ${message}` : ""}${lang === "fr" ? "" : ` Langue du client : ${lang === "ar" ? "arabe" : "anglais"}.`}`;
     
@@ -115,7 +138,7 @@ export default function Packs() {
       contact_name: name,
       contact_phone: phone,
       notes: dbNotes,
-      booking_details: { pack: selectedPack.tier, activities: selectedPack.description },
+      booking_details: { pack: selectedPack.tier, activities: selectedPack.description, lang, ...(email.trim() ? { email: email.trim() } : {}) },
       status: 'pending'
     });
 
@@ -131,10 +154,11 @@ export default function Packs() {
     <section id="packs" className="sec bg-paper">
       <div className="wrap">
         <div className="sec-head">
+          <Tale hour={0.7}>L'après-midi, on prend de la hauteur. Jusqu'où montez-vous ?</Tale>
           <h2>{t("Choisissez votre pack")}</h2>
         </div>
 
-        <div className="packs">
+        <div className="packs" tabIndex={0} role="group" aria-label={t("Packs")}>
           {packsData.map((pack, i) => {
             const gold = pack.tier === "GOLD";
             return (
@@ -144,6 +168,7 @@ export default function Packs() {
                   <h3>{t(pack.tier)}</h3>
                   {pack.badge && <span className="pack-badge">{t(pack.badge.toLowerCase())}</span>}
                 </div>
+                <Price value={Number(pack.price)} />
                 <p>{t(pack.tagline || "")}</p>
                 <p className="pack-count">{t(pack.gamesCount > 0 ? `${pack.gamesCount} activités incluses` : "Activités incluses")}</p>
                 {pack.description && <p>{pack.description.split(" + ").map((d: string) => t(d)).join(lang === "ar" ? "، " : ", ")}</p>}
@@ -187,6 +212,11 @@ export default function Packs() {
                 <label htmlFor="pack-phone">{t("Téléphone")}</label>
                 <input id="pack-phone" className="inp" type="tel" autoComplete="tel" required placeholder="+216 XX XXX XXX" value={phone} onChange={e => setPhone(e.target.value)} />
               </div>
+              <div className="field">
+                <label htmlFor="pack-email">{t("Email (optionnel)")}</label>
+                <input id="pack-email" className="inp" type="email" autoComplete="email" maxLength={254} value={email} onChange={e => setEmail(e.target.value)} />
+                <span className="note">{t("Pour recevoir la confirmation par email.")}</span>
+              </div>
               <div className="form-2">
                 <div className="field">
                   <label htmlFor="pack-people">{t("Personnes")}</label>
@@ -197,6 +227,7 @@ export default function Packs() {
                   <input id="pack-date" className="inp" type="date" required min={today()} value={date} onChange={e => setDate(e.target.value)} />
                 </div>
               </div>
+              {problem(date, people) && <p role="alert" className="err">{problem(date, people)}</p>}
               <div className="field">
                 <label htmlFor="pack-msg">{t("Message (optionnel)")}</label>
                 <textarea id="pack-msg" className="inp" rows={2} value={message} onChange={e => setMessage(e.target.value)} />
@@ -204,6 +235,7 @@ export default function Packs() {
               <button type="submit" className="btn btn-amber btn-full" disabled={submitting}>
                 {t(submitting ? "Envoi en cours..." : "Envoyer la demande")}
               </button>
+              <PrivacyNote />
             </form>
           )}
         </Modal>

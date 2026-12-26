@@ -1,7 +1,8 @@
 import { useLayoutEffect, useRef } from "react";
-import { motion, useReducedMotion, useScroll, useTransform } from "motion/react";
+import { Move } from "../../lib/scroll";
 import { HeroScene } from "./scenery";
 import { useContent, useLang } from "./shared";
+import { Tale } from "./Tale";
 
 /** Coupe le titre en `count` lignes, la plus longue étant la plus courte possible. */
 function split(words: string[], count: number): string[] {
@@ -51,25 +52,23 @@ export default function Hero() {
     return () => { active = false; document.fonts.removeEventListener("loadingdone", measure); };
   }, [title]);
 
-  const section = useRef<HTMLElement>(null);
-  const still = useReducedMotion();
-  const { scrollYProgress } = useScroll({ target: section, offset: ["start start", "end start"] });
-  const sink = useTransform(scrollYProgress, [0, 1], [0, still ? 0 : 320]);
-
   return (
-    <section id="accueil" className="hero" ref={section}>
-      <motion.div className="wrap hero-title" style={{ y: sink }}>
+    <section id="accueil" className="hero" data-scroll="exit-crossing">
+      <Move className="wrap hero-title" y={[0, 320]}>
         <div className="hero-fit">
           <h1 key={lang} ref={heading} aria-label={title} style={{ "--fit-lg": guess(large), "--fit-sm": guess(small) } as React.CSSProperties}>
             {large.map((l, i) => <span key={l} className="lg" aria-hidden="true" style={{ "--i": i } as React.CSSProperties}>{l}</span>)}
             {small.map((l, i) => <span key={i} className="sm" aria-hidden="true" style={{ "--i": i } as React.CSSProperties}>{l}</span>)}
           </h1>
         </div>
-      </motion.div>
-      <HeroScene progress={scrollYProgress} />
+      </Move>
+      <HeroScene />
       <div className="hero-ground on-navy">
         <div className="wrap">
-          <p>{text("hero_subtitle")}</p>
+          <div>
+            <Tale hour={0}>Le soleil se lève. Aujourd'hui, le téléphone reste dans la poche.</Tale>
+            <p>{text("hero_subtitle")}</p>
+          </div>
           <div className="hero-cta">
             <a href={text("hero_cta1_url")} className="btn btn-amber">{text("hero_cta1_text")}</a>
             <a href={text("hero_cta2_url")} className="btn btn-line">{text("hero_cta2_text")}</a>

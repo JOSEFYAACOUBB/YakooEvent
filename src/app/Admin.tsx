@@ -16,6 +16,7 @@ import ContentPage from "./admin/ContentPage";
 import DashboardPage from "./admin/DashboardPage";
 import FAQPage from "./admin/FAQPage";
 import FinancesPage from "./admin/FinancesPage";
+import GalleryPage from "./admin/GalleryPage";
 import Header from "./admin/Header";
 import LoginPage from "./admin/LoginPage";
 import LoyaltyPage from "./admin/LoyaltyPage";
@@ -31,7 +32,7 @@ import SponsorsPage from "./admin/SponsorsPage";
 import TasksPage from "./admin/TasksPage";
 import TicketsPage from "./admin/TicketsPage";
 import UsersPage from "./admin/UsersPage";
-import { ConfirmHost, type Lang, LanguageContext, type Page, type Reservation, type ReservationInput, pageTitles, toReservation, toRow, useLang } from "./admin/shared";
+import { ConfirmHost, confirmAction, type Lang, LanguageContext, type Page, type Reservation, type ReservationInput, pageTitles, toReservation, toRow, useLang } from "./admin/shared";
 
 const AR: Record<string, string> = {
   "Connexion": "تسجيل الدخول",
@@ -127,6 +128,15 @@ function AppInner() {
   };
 
   const updateReservation = async (rid: string, fields: Partial<ReservationInput>) => {
+    const old = reservations.find(r => r.id === rid);
+    const next = old && { ...old, ...fields };
+    // Prévenir avant de dépasser la limite de personnes par jour
+    if (old && next && next.status === "Confirmée" && !next.rentalOnly && (old.status !== next.status || old.day !== next.day || old.persons < next.persons)) {
+      const { data: setting } = await supabase.from("site_content").select("content_value").eq("key_name", "max_people_per_day");
+      const limit = Number(setting?.[0]?.content_value) || 0;
+      const total = next.persons + reservations.filter(r => r.id !== rid && r.day === next.day && r.status === "Confirmée" && !r.rentalOnly).reduce((n, r) => n + r.persons, 0);
+      if (limit && total > limit && !await confirmAction(`Il y aurait ${total} personnes le ${next.day.split("-").reverse().join("/")}, pour une limite de ${limit}. Confirmer quand même ?`, "Confirmer")) return false;
+    }
     const { data, error } = await supabase.from("reservations").update(toRow(fields)).eq("id", rid).select();
     if (error || !data?.length) { toast.error("Modification non enregistrée : " + (error?.message ?? "réservation introuvable ou accès refusé.")); return false; }
     setReservations(prev => prev.map(r => r.id === rid ? toReservation(data[0]) : r));
@@ -168,6 +178,7 @@ function AppInner() {
       case "finances": return <FinancesPage />;
       case "activities": return <ActivitiesPage />;
       case "packs": return <PacksPage />;
+      case "gallery": return <GalleryPage />;
       case "booking": return <BookingOptionsPage />;
       case "reviews": return <ReviewsPage />;
       case "faq": return <FAQPage />;

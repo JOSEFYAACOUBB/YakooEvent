@@ -1,36 +1,41 @@
-import { useRef } from "react";
-import { motion, useMotionTemplate, useReducedMotion, useScroll, useTransform } from "motion/react";
+import { isPhone, wide } from "../../lib/photo";
+import { Move, useMotion } from "../../lib/scroll";
+import { NAVY } from "./scenery";
 import { useContent, useLang } from "./shared";
+
+// Triangle du logo : trois volets se touchent en laissant une ouverture, puis s'écartent
+const HALF = isPhone ? 40 : 20;
+const edge = (y: number) => ((y - 22) * HALF) / 56;
+const OPEN: [number, number] = [0.3, 0.85];
+
+const Shutter = ({ points, x, y }: { points: string; x?: [string, string]; y?: [string, string] }) => (
+  <Move className="shutter" x={x} y={y} at={OPEN}>
+    <svg viewBox="0 0 100 100" preserveAspectRatio="none" overflow="visible"><polygon points={points} fill={NAVY} /></svg>
+  </Move>
+);
 
 /** Le triangle du logo s'ouvre comme une tente, jusqu'à ce que la photo remplisse l'écran. */
 export default function Aperture() {
   const text = useContent();
   const { t } = useLang();
-  const still = useReducedMotion();
-  const ref = useRef<HTMLDivElement>(null);
-  const { scrollYProgress: p } = useScroll({ target: ref, offset: ["start end", "end end"] });
-  const apex = useTransform(p, [0.3, 0.85], [22, -170]);
-  const half = useTransform(p, [0.3, 0.85], [typeof window !== "undefined" && window.innerWidth < 768 ? 40 : 20, 170]);
-  const base = useTransform(p, [0.3, 0.85], [78, 112]);
-  const l = useTransform(half, (h) => 50 - h), r = useTransform(half, (h) => 50 + h);
-  const clipPath = useMotionTemplate`polygon(50% ${apex}%, ${r}% ${base}%, ${l}% ${base}%)`;
-  const scale = useTransform(p, [0.3, 1], [1.25, 1]);
-  const words = t("Rien ne vous retient").split(" ");
+  const on = useMotion();
   return (
-    <div ref={ref} className={`aperture ${still ? "is-still" : ""}`}>
+    <div className={`aperture ${on ? "" : "is-still"}`} data-scroll="entry-crossing">
       <div className="aperture-in">
-        <motion.div className="aperture-photo" style={still ? undefined : { clipPath }}>
-          <motion.img src={text("hero_img")} alt={t("Descente en tyrolienne")} style={still ? undefined : { scale }} />
-        </motion.div>
+        <div className="aperture-photo">
+          <Move scale={[1.25, 1]} at={[0.3, 1]} img={{ src: wide(text("hero_img")), alt: t("Descente en tyrolienne"), decoding: "async" }} />
+        </div>
+        {on && <div aria-hidden="true">
+          <Shutter points={`-2,-2 ${50 - edge(-2)},-2 ${50 - edge(102)},102 -2,102`} x={["0%", "-72%"]} />
+          <Shutter points={`102,-2 ${50 + edge(-2)},-2 ${50 + edge(102)},102 102,102`} x={["0%", "72%"]} />
+          <Shutter points="-2,78 102,78 102,102 -2,102" y={["0%", "30%"]} />
+        </div>}
         <p className="wrap" aria-label={t("Rien ne vous retient")}>
-          {words.map((w, i) => <Word key={i} p={p} from={0.72 + i * 0.05} still={!!still}>{w}</Word>)}
+          {t("Rien ne vous retient").split(" ").map((w, i) => (
+            <span key={i} className="word" aria-hidden="true"><Move y={["115%", "0%"]} at={[0.72 + i * 0.05, 0.82 + i * 0.05]}>{w}</Move></span>
+          ))}
         </p>
       </div>
     </div>
   );
-}
-
-function Word({ p, from, still, children }: { p: any; from: number; still: boolean; children: string }) {
-  const y = useTransform(p, [from, from + 0.1], ["110%", "0%"]);
-  return <span className="word" aria-hidden="true"><motion.span style={still ? undefined : { y }}>{children}</motion.span></span>;
 }

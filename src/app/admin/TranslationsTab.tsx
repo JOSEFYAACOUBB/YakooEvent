@@ -20,13 +20,14 @@ export default function TranslationsTab() {
   const [missing, setMissing] = useState<Set<string>>(new Set());
 
   const load = async () => {
-    const [content, activities, packs, options, faq, gear] = await Promise.all([
+    const [content, activities, packs, options, faq, gear, gallery] = await Promise.all([
       supabase.from("site_content").select("key_name,content_value"),
       supabase.from("activities").select("*"),
       supabase.from("packs").select("*"),
       supabase.from("booking_options").select("category,name"),
       supabase.from("faq").select("*"),
       supabase.from("materiels").select("*"),
+      supabase.from("gallery").select("caption,category"),
     ]);
     // Sans les traductions déjà enregistrées, un enregistrement les effacerait
     if (content.error) { setFailed(true); setReady(true); return; }
@@ -37,6 +38,7 @@ export default function TranslationsTab() {
     for (const o of (options.data || []) as any[]) found.push(o.category, o.name);
     for (const f of (faq.data || []) as any[]) found.push(f.question, f.answer);
     for (const m of (gear.data || []) as any[]) found.push(m.name, m.category, m.description, m.condition, m.location);
+    for (const g of (gallery.data || []) as any[]) found.push(g.caption, g.category);
     const unique = new Map<string, string>();
     for (const t of found) if (typeof t === "string" && /\p{L}/u.test(t) && !unique.has(norm(t))) unique.set(norm(t), t.trim());
     const list = [...unique.values()];

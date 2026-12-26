@@ -3,6 +3,7 @@ import { Download } from "lucide-react";
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { toast } from "sonner";
 import { supabase } from "../../supabaseClient";
+import VisitorStats from "./VisitorStats";
 import { Card, downloadCsv, type Reservation } from "./shared";
 
 const MONTHS = ["Jan", "Fév", "Mar", "Avr", "Mai", "Jun", "Jul", "Aoû", "Sep", "Oct", "Nov", "Déc"];
@@ -69,6 +70,8 @@ export default function StatsPage({ reservations }: { reservations: Reservation[
 
   return (
     <div className="space-y-5">
+      <VisitorStats received={reservations.map(r => r.receivedAt)} />
+      <h2 className="text-lg font-bold pt-4">Réservations et revenus</h2>
       <div className="flex items-center gap-3">
         <select value={year} onChange={e => setYear(Number(e.target.value))} aria-label="Année" className="px-3 py-2 text-sm rounded-lg outline-none bg-white" style={{ color: "#1B2A4A" }}>
           {years.map(y => <option key={y}>{y}</option>)}

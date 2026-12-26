@@ -1,6 +1,6 @@
 import { supabase } from "../supabaseClient";
 
-export type ImageFolder = "activities" | "materiels" | "site";
+export type ImageFolder = "activities" | "materiels" | "site" | "gallery";
 
 /** Réduit une photo avant l'envoi (WebP, 1600 px maximum). */
 async function compressImage(file: File, maxSize = 1600, quality = 0.82): Promise<Blob> {

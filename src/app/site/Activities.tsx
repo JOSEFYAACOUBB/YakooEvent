@@ -1,11 +1,17 @@
-import { useEffect, useState } from "react";
-import { Check } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { Check, Plus, Search } from "lucide-react";
+import { addToDay, bookDay, declare, inDay, toggleDay, useDay } from "../../lib/day";
+import { track } from "../../lib/track";
 import { supabase } from "../../supabaseClient";
 import { Crest, Reveal } from "./scenery";
+import { ActivityArt } from "./ActivityArt";
 import { Trail } from "./world";
-import { Modal, Pagination, scrollToSection, useLang } from "./shared";
+import { Modal, useLang } from "./shared";
+import { Tale } from "./Tale";
 
 type Activity = {
+  /** Nom exact dans la base, pour les statistiques. */
+  raw?: string;
   id: number | string;
   title: string;
   category: string;
@@ -110,8 +116,15 @@ const ACTIVITIES: Activity[] = [
 
 const CATEGORIES = ["Tous", "Aventure", "Team Building", "Hébergement & Camping", "Scientifiques", "Centre de formation", "Anniversaires"];
 
-const photo = (a: Activity) => a.img || a.image_url || "https://images.unsplash.com/photo-1504280390367-361c6d9f38f4?w=900&auto=format";
-const age = (a: Activity) => a.minAge || a.min_age;
+const photo = (a: Activity) => a.img || a.image_url || "";
+/** La photo de l'équipe, sinon un dessin choisi d'après le nom. */
+const Picture = ({ a, className }: { a: Activity; className?: string }) => photo(a)
+  ? <img src={photo(a)} alt="" loading="lazy" className={className} />
+  : <div className={className}><ActivityArt title={a.title} category={a.category} /></div>;
+// L'équipe écrit « 6 » ou « 6 ans »
+const age = (a: Activity) => { const v = String(a.minAge || a.min_age || "").trim(); return /^\d+$/.test(v) ? `${v} ans` : v; };
+// Texte automatique écrit par l'admin : ce n'est pas une description pour les visiteurs
+const about = (a: Activity) => { const d = a.desc || a.description || ""; return d.startsWith("Activité ajoutée depuis") ? "" : d; };
 const people = (a: Activity) => a.maxPeople || a.max_people;
 
 function meta(a: Activity, t: (text: string) => string) {
@@ -123,19 +136,59 @@ function meta(a: Activity, t: (text: string) => string) {
   ].filter(Boolean).join(" · ");
 }
 
+function AddButton({ title, on }: { title: string; on: boolean }) {
+  const { t } = useLang();
+  return (
+    <button type="button" className="add" aria-pressed={on} aria-label={`${t("Ajouter à ma journée")} : ${t(title)}`} onClick={() => toggleDay(title)}>
+      {on ? <Check size={20} strokeWidth={3} /> : <Plus size={20} strokeWidth={3} />}<span>{t(on ? "Choisie" : "Ajouter")}</span>
+    </button>
+  );
+}
+
+/** Premier nombre écrit par l'équipe (« 6 », « 6 ans », « dès 6 ans »), ou undefined si rien n'est précisé. */
+const numberIn = (v?: string | number) => { const n = String(v ?? "").match(/\d+/); return n ? Number(n[0]) : undefined; };
+const plain = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f\u064b-\u0652]/g, "").replace(/’/g, "'").toLowerCase();
+const AGES = [4, 6, 8, 10, 12, 16];
+const GROUPS = [5, 10, 20, 50];
+
+/** « DOMINO GÉANT » → « Domino géant » : un nom tout en capitales crie et se lit mal. */
+const calm = (title: string) => {
+  const s = title.trim().replace(/\s+/g, " ");
+  const rest = s.length > 4 && s === s.toUpperCase() ? s.slice(1).toLowerCase() : s.slice(1);
+  return s.charAt(0).toUpperCase() + rest;
+};
+const score = (a: Activity) => (photo(a) ? 4 : 0) + (about(a) ? 2 : 0) + (age(a) || people(a) ? 1 : 0);
+/** Les vraies photos d'abord. Si deux fiches portent le même nom, seule la plus complète est montrée. */
+function tidy(list: Activity[]) {
+  const best = new Map<string, Activity>();
+  for (const a of [...list].sort((x, y) => score(y) - score(x))) {
+    const key = plain(a.title).replace(/\s+/g, " ").trim();
+    if (!best.has(key)) best.set(key, { ...a, raw: a.title, title: calm(a.title) });
+  }
+  return [...best.values()];
+}
+
+const FIRST = 6, MORE = 9;
+
 export default function Activities() {
   const { t } = useLang();
+  const day = useDay();
+  const [query, setQuery] = useState("");
+  const [minAge, setMinAge] = useState(0);
+  const [group, setGroup] = useState(0);
   const [active, setActive]   = useState("Tous");
   const [selected, setSelected] = useState<Activity | null>(null);
+  const open = (a: Activity) => { track("activity", a.raw ?? a.title); setSelected(a); };
   const [activities, setActivities] = useState<Activity[]>(ACTIVITIES);
   const [loading, setLoading] = useState(true);
-  const [page, setPage] = useState(1);
+  const [limit, setLimit] = useState(FIRST);
 
   useEffect(() => {
     const fetchActivities = async () => {
       const { data, error } = await supabase.from('activities').select('*');
       if (!error && data && data.length > 0) {
-        setActivities(data);
+        setActivities(tidy(data));
+        declare("activities", data.map((a: Activity) => a.title));
       }
       setLoading(false);
     };
@@ -143,31 +196,70 @@ export default function Activities() {
   }, []);
 
   useEffect(() => {
-    setPage(1);
-  }, [active]);
+    setLimit(FIRST);
+  }, [active, query, minAge, group]);
 
-  const filtered = active === "Tous" ? activities : activities.filter((a) => a.category === active);
+  const used = new Set(activities.map((a) => a.category).filter(Boolean));
+  const categories = ["Tous", ...CATEGORIES.filter((c) => used.has(c)), ...[...used].filter((c) => !CATEGORIES.includes(c))];
+  // Un filtre n'a de sens que si l'équipe a rempli l'information
+  const ages = activities.filter((a) => numberIn(age(a))).length;
+  const sizes = activities.filter((a) => numberIn(people(a))).length;
+  const words = plain(query).split(/\s+/).filter(Boolean);
+  const matches = activities.filter((a) => {
+    const text = plain([a.title, t(a.title), a.category, t(a.category || ""), about(a), t(about(a))].join(" "));
+    return words.every((w) => text.includes(w));
+  }).filter((a) => active === "Tous" || a.category === active)
+    // Sans précision, l'activité reste visible : on ne la cache pas à tort
+    .filter((a) => !minAge || (numberIn(age(a)) ?? 0) <= minAge)
+    .filter((a) => !group || (numberIn(people(a)) ?? Infinity) >= group);
+  // Avec un âge choisi, celles dont l'âge est précisé passent devant
+  const filtered = minAge ? [...matches].sort((a, b) => Number(!numberIn(age(a))) - Number(!numberIn(age(b)))) : matches;
+  const filtering = !!(words.length || minAge || group);
+  const clear = () => { setQuery(""); setMinAge(0); setGroup(0); setActive("Tous"); };
 
-  const itemsPerPage = 9;
-  const totalPages = Math.ceil(filtered.length / itemsPerPage);
-  const paginated = filtered.slice((page - 1) * itemsPerPage, page * itemsPerPage);
+  const shown = filtered.slice(0, limit);
 
-  const handlePageChange = (pageNum: number) => {
-    setPage(pageNum);
-    scrollToSection("activites");
-  };
+  // Sur téléphone, les boutons flottants s'effacent pour ne pas couvrir les « + »
+  const list = useRef<HTMLDivElement>(null);
+  const hasList = !loading && shown.length > 0;
+  useEffect(() => {
+    if (!list.current) return;
+    const html = document.documentElement;
+    const watch = new IntersectionObserver(([e]) => html.classList.toggle("at-list", e.isIntersecting), { rootMargin: "-30% 0px 0px 0px" });
+    watch.observe(list.current);
+    return () => { watch.disconnect(); html.classList.remove("at-list"); };
+  }, [hasList]);
 
   return (
     <>
     <section id="activites" className="sec bg-white">
       <div className="wrap">
         <div className="sec-head">
+          <Tale hour={0.2}>Le matin est à vous. Par quoi on commence ?</Tale>
           <h2>{t("Nos activités")}</h2>
-          <p className="lead">{t("Une gamme complète d'expériences conçues pour tous les âges et toutes les envies.")}</p>
         </div>
 
+        <div className="find" >
+          <label className="find-q">
+            <Search size={20} aria-hidden="true" />
+            <input className="inp" type="search" enterKeyHint="search" maxLength={60} placeholder={t("Chercher une activité")} aria-label={t("Chercher une activité")} value={query}
+              onChange={(e) => setQuery(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") e.currentTarget.blur(); }} />
+          </label>
+          {ages >= 3 && (
+            <select className="inp" aria-label={t("Âge du plus jeune")} value={minAge} onChange={(e) => setMinAge(Number(e.target.value))}>
+              <option value={0}>{t("Âge du plus jeune")}</option>
+              {AGES.map((n) => <option key={n} value={n}>{t(`${n} ans`)}</option>)}
+            </select>
+          )}
+          {sizes > activities.length / 2 && (
+            <select className="inp" aria-label={t("Taille du groupe")} value={group} onChange={(e) => setGroup(Number(e.target.value))}>
+              <option value={0}>{t("Taille du groupe")}</option>
+              {GROUPS.map((n) => <option key={n} value={n}>{t(`${n} pers.`)}</option>)}
+            </select>
+          )}
+        </div>
         <div className="tabs">
-          {CATEGORIES.map((c) => (
+          {categories.map((c) => (
             <button type="button" key={c} onClick={() => setActive(c)} aria-pressed={active === c}>{t(c)}</button>
           ))}
         </div>
@@ -175,32 +267,48 @@ export default function Activities() {
         {loading ? (
           <p>{t("Chargement des activités...")}</p>
         ) : filtered.length === 0 ? (
-          <p>{t("Aucune activité dans cette catégorie pour le moment.")}</p>
+          <div className="find-none" role="status">
+            <p>{t("Aucune activité ne correspond à votre recherche.")}</p>
+            <button type="button" className="btn btn-line" onClick={clear}>{t("Voir toutes les activités")}</button>
+          </div>
         ) : (
           <>
-            <div className="acts">
-              {paginated.map((act, i) => (
+            {filtering && (
+              <p className="found" role="status">
+                {t(filtered.length === 1 ? "1 activité trouvée" : `${filtered.length} activités trouvées`)}
+                {minAge > 0 && filtered.some((a) => !numberIn(age(a))) && <span>{t("Si l'âge n'est pas indiqué, nous le vérifions avec vous.")}</span>}
+              </p>
+            )}
+            <div className="acts" ref={list}>
+              {shown.map((act, i) => (
                 <Reveal key={act.id} kind="cut" delay={(i % 3) * 90} className={i === 0 ? "act-big" : ""}>
-                <button type="button" className="act" onClick={() => setSelected(act)}>
-                  <div className="act-img"><img src={photo(act)} alt="" loading="lazy" /></div>
+                <div className="act-wrap">
+                <button type="button" className="act" onClick={() => open(act)}>
+                  <div className="act-img"><Picture a={act} /></div>
                   <h3>{t(act.title)}</h3>
-                  <p className="meta">{meta(act, t)}</p>
-                  <p className="clip">{t(act.desc || act.description || "")}</p>
+                  {meta(act, t) && <p className="meta">{meta(act, t)}</p>}
+                  {about(act) && <p className="clip">{t(about(act))}</p>}
                 </button>
+                <AddButton title={act.title} on={inDay(day, act.title)} />
+                </div>
                 </Reveal>
               ))}
             </div>
-            <Pagination page={page} total={totalPages} onChange={handlePageChange} />
+            {filtered.length > limit && (
+              <div className="more">
+                <button type="button" className="btn btn-line" onClick={() => setLimit(limit + MORE)}>{t("Voir plus d'activités")}</button>
+              </div>
+            )}
           </>
         )}
       </div>
 
       {selected && (
         <Modal wide label={t(selected.title)} onClose={() => setSelected(null)}>
-          <img src={photo(selected)} alt="" className="modal-photo" />
+          <Picture a={selected} className="modal-photo" />
           <div className="modal-text">
             <h2>{t(selected.title)}</h2>
-            <p className="soft">{t(selected.desc || selected.description || "")}</p>
+            {about(selected) && <p className="soft">{t(about(selected))}</p>}
             {selected.highlights && selected.highlights.length > 0 && (
               <ul className="checks">
                 {selected.highlights.map((h) => <li key={h}><Check size={20} strokeWidth={3} />{t(h)}</li>)}
@@ -211,15 +319,18 @@ export default function Activities() {
               <div><dt>{t("Capacité")}</dt><dd>{t(people(selected) ? `${people(selected)} pers.` : "Sur demande")}</dd></div>
               <div><dt>{t("Âge minimum")}</dt><dd>{t(age(selected) || "Tout âge")}</dd></div>
             </dl>
-            <button type="button" className="btn btn-amber btn-full" onClick={() => { setSelected(null); scrollToSection("reservation"); }}>
-              {t("Réserver cette activité")}
-            </button>
+            <div className="modal-go">
+              <button type="button" className="btn btn-amber" onClick={() => { addToDay(selected.title); setSelected(null); bookDay(); }}>{t("Réserver cette activité")}</button>
+              <button type="button" className="btn btn-line" onClick={() => { toggleDay(selected.title); setSelected(null); }}>
+                {t(inDay(day, selected.title) ? "Retirer de ma journée" : "Ajouter à ma journée")}
+              </button>
+            </div>
           </div>
         </Modal>
       )}
     </section>
     <Crest to="#FFF1D6" back="#F5A623" shape={1} />
-    <Trail<Activity> activities={activities} photo={photo} onOpen={setSelected} />
+    <Trail<Activity> activities={activities} picture={(a) => <Picture a={a} />} onOpen={open} />
     </>
   );
 }
