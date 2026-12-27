@@ -13,21 +13,21 @@ const NAVY = "#1B2A4A", SLATE = "#56637F", AMBER = "#F5A623", LINE = "#D9DEE8";
 
 const TEXTS: Record<SiteLang, {
   titles: Record<ReservationStatus, string>; ref: string; issued: string; date: string; people: string; client: string; phone: string; email: string;
-  what: string; details: string; agree: string; signClient: string; signTeam: string; signDate: string; signHere: string; locale: string;
+  what: string; details: string; arrival: string; agree: string; signClient: string; signTeam: string; signDate: string; signHere: string; locale: string;
 }> = {
   fr: {
     titles: { "Confirmée": "Réservation confirmée", "En attente": "Demande de réservation", "Annulée": "Réservation annulée" },
-    ref: "Référence", issued: "Fiche créée le", date: "Date", people: "Personnes", client: "Client", phone: "Téléphone", email: "Email", what: "Au programme", details: "Détails",
+    ref: "Référence", issued: "Fiche créée le", date: "Date", people: "Personnes", client: "Client", phone: "Téléphone", email: "Email", what: "Au programme", details: "Détails", arrival: "Heure d'arrivée",
     agree: "En signant, les deux parties confirment les informations ci-dessus.", signClient: "Le client", signTeam: "Pour Yakoo Events", signDate: "Date :", signHere: "Nom et signature", locale: "fr-FR",
   },
   en: {
     titles: { "Confirmée": "Booking confirmed", "En attente": "Booking request", "Annulée": "Booking cancelled" },
-    ref: "Reference", issued: "Issued on", date: "Date", people: "People", client: "Customer", phone: "Phone", email: "Email", what: "On the programme", details: "Details",
+    ref: "Reference", issued: "Issued on", date: "Date", people: "People", client: "Customer", phone: "Phone", email: "Email", what: "On the programme", details: "Details", arrival: "Arrival time",
     agree: "By signing, both parties confirm the information above.", signClient: "The customer", signTeam: "For Yakoo Events", signDate: "Date:", signHere: "Name and signature", locale: "en-GB",
   },
   ar: {
     titles: { "Confirmée": "حجز مؤكد", "En attente": "طلب حجز", "Annulée": "حجز ملغى" },
-    ref: "المرجع", issued: "حررت يوم", date: "التاريخ", people: "عدد الأشخاص", client: "الحريف", phone: "الهاتف", email: "البريد الإلكتروني", what: "في البرنامج", details: "التفاصيل",
+    ref: "المرجع", issued: "حررت يوم", date: "التاريخ", people: "عدد الأشخاص", client: "الحريف", phone: "الهاتف", email: "البريد الإلكتروني", what: "في البرنامج", details: "التفاصيل", arrival: "وقت الوصول",
     agree: "بالتوقيع، يؤكد الطرفان المعلومات الواردة أعلاه.", signClient: "الحريف", signTeam: "عن Yakoo Events", signDate: "التاريخ:", signHere: "الاسم والتوقيع", locale: "ar-TN",
   },
 };
@@ -110,6 +110,7 @@ async function draw(r: Reservation): Promise<HTMLCanvasElement> {
   const details = r.pack.replace(/^Détails : /, "").replace(/\s*Langue du client : (arabe|anglais)\.?/, "").replace(/ Message client : /, "\n").replace(/ \| /g, "\n").trim();
   const rows: [string, string][] = [
     [t.client, r.client], [t.phone, r.phone && ltr(r.phone)], [t.email, r.email && ltr(r.email)],
+    [t.arrival, r.arrival && ltr(r.arrival)],
     [t.what, r.activity.split(", ").filter(Boolean).map(local).join(rtl ? "، " : ", ")], [t.details, details],
   ];
   const shown = rows.filter(([, v]) => v);

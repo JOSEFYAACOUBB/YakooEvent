@@ -1,10 +1,11 @@
 import { CalendarPlus } from "lucide-react";
 import { ltr } from "../../lib/i18n";
 import { Rider } from "./scenery";
+import TrackLink from "./TrackLink";
 import { WhatsAppIcon } from "./WhatsApp";
 import { useContent, useLang } from "./shared";
 
-export type Sent = { lines: { name: string; amount: string; date: string }[]; phone: string; email: string; group: number };
+export type Sent = { lines: { name: string; amount: string; date: string }[]; phone: string; email: string; group: number; track: string };
 const LOCALE = { fr: "fr-FR", en: "en-GB", ar: "ar-TN" };
 const nextDay = (d: string) => new Date(Date.parse(d) + 864e5).toISOString().slice(0, 10);
 const compact = (d: string) => d.replace(/-/g, "");
@@ -83,10 +84,12 @@ export default function BookingDone({ sent, onReset }: { sent: Sent; onReset: ()
         </ol>
       </div>
       <div className="done-actions">
+        <TrackLink track={sent.track} />
         <a className="btn btn-amber" href={`https://wa.me/?text=${encodeURIComponent(invite)}`} target="_blank" rel="noopener noreferrer"><WhatsAppIcon size={22} />{t("Prévenir mon groupe")}</a>
         <button type="button" className="btn btn-line" onClick={download}><CalendarPlus size={20} />{t("Ajouter à mon agenda")}</button>
         {google && <a className="btn btn-line" href={google} target="_blank" rel="noopener noreferrer">{t("Google Agenda")}</a>}
       </div>
+      <a className="done-prep" href="/preparer">{t("Que faut-il apporter ? Préparez votre journée")}</a>
       <button type="button" className="day-clear" onClick={onReset}>{t("Nouvelle réservation")}</button>
     </div>
   );

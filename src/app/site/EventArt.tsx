@@ -4,7 +4,7 @@ const DEEP = "#C97F10", RED = "#C8102E", SKIN = "#A9693C", NIGHT = "#142039";
 const line = { fill: "none", strokeLinecap: "round", strokeLinejoin: "round" } as const;
 
 /** Personnage du site, pieds à l'origine. `arms` : trajet des deux bras. */
-function Someone({ x, y, s = 1, flip, shirt, legs = NAVY, cap = AMBER, step = 7, arms }: { x: number; y: number; s?: number; flip?: boolean; shirt: string; legs?: string; cap?: string; step?: number; arms: string }) {
+export function Someone({ x, y, s = 1, flip, shirt, legs = NAVY, cap = AMBER, step = 7, arms }: { x: number; y: number; s?: number; flip?: boolean; shirt: string; legs?: string; cap?: string; step?: number; arms: string }) {
   return (
     <g transform={`translate(${x} ${y}) scale(${flip ? -s : s} ${s})`} {...line}>
       <path d={`M0 -34 L${-step} 0 h5 M1 -34 L${step} 0 h5`} stroke={legs} strokeWidth="8" />

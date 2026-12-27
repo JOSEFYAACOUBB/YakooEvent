@@ -1,3 +1,4 @@
+import { newTrack } from "../../lib/tracking";
 import { useEffect, useRef, useState } from "react";
 import { Check, Minus, Plus } from "lucide-react";
 import { supabase } from "../../supabaseClient";
@@ -189,6 +190,7 @@ export default function Reservation() {
 
     const dbNotes = `Détails : ${detailsLines.join(" | ")}.${message ? ` Message client : ${message}` : ''}${lang === "fr" ? "" : ` Langue du client : ${lang === "ar" ? "arabe" : "anglais"}.`}`;
 
+    const track = newTrack();
     const refusal = await send({
       activity_name: selectedItems.join(', '),
       group_size: dbGroupSize,
@@ -197,7 +199,7 @@ export default function Reservation() {
       contact_phone: phone,
       notes: dbNotes,
       booking_details: { quantities: Object.fromEntries(selectedItems.map((i) => [i, qtyOf(i)])), dates: Object.fromEntries(selectedItems.map((i) => [i, dateOf(i)])),
-        locations: Object.fromEntries(selectedItems.filter(isEvent).map((i) => [i, eventLocations[i] || ""])), lang,
+        locations: Object.fromEntries(selectedItems.filter(isEvent).map((i) => [i, eventLocations[i] || ""])), lang, track,
         ...(maxActivityPeople === 0 ? { rental_only: true } : {}), ...(email.trim() ? { email: email.trim() } : {}) },
       status: 'pending'
     });
@@ -205,7 +207,7 @@ export default function Reservation() {
     setIsSubmitting(false);
     
     if (!refusal) {
-      setSent({ lines: selectedItems.map((i) => ({ name: i, amount: `${qtyOf(i)} ${unitOf(i)}`, date: dateOf(i) })), phone, email: email.trim(), group: Math.max(0, ...selectedItems.filter((i) => !isRental(i)).map(qtyOf)) });
+      setSent({ lines: selectedItems.map((i) => ({ name: i, amount: `${qtyOf(i)} ${unitOf(i)}`, date: dateOf(i) })), phone, email: email.trim(), group: Math.max(0, ...selectedItems.filter((i) => !isRental(i)).map(qtyOf)), track });
       clearDay();
       setStep(0);
       setSeen([]);

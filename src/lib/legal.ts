@@ -76,7 +76,7 @@ Contact et devis : votre nom, votre email, votre téléphone si vous l'indiquez,
 Avis : votre nom, l'activité, votre note et votre texte. Le nom et le texte sont publiés sur le site après validation.
 
 ## Pourquoi nous les utilisons
-Pour répondre à votre demande, organiser votre journée et vous confirmer votre réservation. Nous ne vendons pas vos données et nous ne les utilisons pas pour de la publicité.
+Pour répondre à votre demande, organiser votre journée et vous confirmer votre réservation. Si vous laissez votre email, vous recevez aussi un rappel la veille et une seule demande d'avis après la sortie. Nous ne vendons pas vos données et nous ne les utilisons pas pour de la publicité.
 
 ## Qui peut les voir
 Notre équipe, et les prestataires techniques qui font fonctionner le site (hébergement, données, emails, photos). Leurs serveurs peuvent se trouver hors de Tunisie. Si vous nous écrivez sur WhatsApp, les règles de WhatsApp s'appliquent aussi.
@@ -85,7 +85,7 @@ Notre équipe, et les prestataires techniques qui font fonctionner le site (héb
 Nous gardons vos demandes le temps nécessaire à votre réservation, à son suivi et à nos obligations légales. Vous pouvez demander leur suppression plus tôt.
 
 ## Cookies et statistiques
-Ce site n'utilise pas de cookie publicitaire. Votre navigateur retient seulement votre langue, votre choix d'animations et les activités ajoutées à « Ma journée ».
+Ce site n'utilise pas de cookie publicitaire. Votre navigateur retient seulement votre langue, votre choix d'animations et les activités ajoutées à « Ma journée », votre liste de sac et le lien de suivi de votre dernière réservation.
 Nous comptons les visites, les pages et les activités consultées sous forme de totaux par jour, sans enregistrer qui vous êtes.
 Pour bloquer les robots, une empreinte codée de votre adresse de connexion est gardée environ 24 heures quand vous envoyez un formulaire.
 
@@ -100,7 +100,7 @@ Contact and quotes: your name, your email, your phone number if you add it, and 
 Reviews: your name, the activity, your rating and your text. The name and text are published on the website once approved.
 
 ## Why we use it
-To answer your request, organise your day and confirm your booking. We do not sell your data or use it for advertising.
+To answer your request, organise your day and confirm your booking. If you leave your email, you also get a reminder the day before and a single review request after the outing. We do not sell your data or use it for advertising.
 
 ## Who can see it
 Our team, and the technical providers that run the website (hosting, data, emails, photos). Their servers may be outside Tunisia. If you write to us on WhatsApp, WhatsApp's own rules also apply.
@@ -109,7 +109,7 @@ Our team, and the technical providers that run the website (hosting, data, email
 We keep your requests for as long as needed for your booking, its follow-up and our legal obligations. You can ask us to delete them sooner.
 
 ## Cookies and statistics
-This website uses no advertising cookies. Your browser only remembers your language, your animation choice and the activities added to "My day".
+This website uses no advertising cookies. Your browser only remembers your language, your animation choice and the activities added to "My day", your packing list and the tracking link of your last booking.
 We count visits, pages and activities viewed as daily totals, without recording who you are.
 To block robots, a coded fingerprint of your connection address is kept for about 24 hours when you send a form.
 
@@ -124,7 +124,7 @@ If our answer does not satisfy you, you can contact Tunisia's data protection au
 الآراء: الاسم والنشاط والتقييم والنص. يُنشر الاسم والنص على الموقع بعد الموافقة عليهما.
 
 ## لماذا نستعملها
-للرد على طلبكم وتنظيم يومكم وتأكيد حجزكم. لا نبيع بياناتكم ولا نستعملها للإعلانات.
+للرد على طلبكم وتنظيم يومكم وتأكيد حجزكم. إذا تركتم بريدكم الإلكتروني، تصلكم أيضا رسالة تذكير قبل يوم وطلب رأي واحد بعد الخرجة. لا نبيع بياناتكم ولا نستعملها للإعلانات.
 
 ## من يمكنه الاطلاع عليها
 فريقنا ومزودو الخدمات التقنية الذين يشغّلون الموقع (الاستضافة والبيانات والبريد الإلكتروني والصور). قد توجد خوادمها خارج تونس. وإذا راسلتمونا على واتساب فتنطبق أيضا قواعد واتساب.
@@ -133,7 +133,7 @@ If our answer does not satisfy you, you can contact Tunisia's data protection au
 نحتفظ بطلباتكم طوال المدة اللازمة للحجز ومتابعته ولالتزاماتنا القانونية. ويمكنكم طلب حذفها قبل ذلك.
 
 ## ملفات تعريف الارتباط والإحصائيات
-لا يستعمل هذا الموقع ملفات تعريف ارتباط إعلانية. يحفظ متصفحكم فقط اللغة واختياركم للحركة والأنشطة المضافة إلى «يومي».
+لا يستعمل هذا الموقع ملفات تعريف ارتباط إعلانية. يحفظ متصفحكم فقط اللغة واختياركم للحركة والأنشطة المضافة إلى «يومي» وقائمة حقيبتكم ورابط متابعة آخر حجز.
 نحسب الزيارات والصفحات والأنشطة التي تمت مشاهدتها كمجموع يومي، دون تسجيل هويتكم.
 ولمنع الروبوتات، نحتفظ ببصمة مشفرة لعنوان اتصالكم لنحو 24 ساعة عند إرسال استمارة.
 

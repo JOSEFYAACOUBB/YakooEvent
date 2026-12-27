@@ -8,7 +8,7 @@ import { supabase } from "../../supabaseClient";
 import { Card } from "./shared";
 
 type Texts = Record<string, string>;
-const CONTENT_KEYS = ["hero_title", "hero_subtitle", "hero_cta1_text", "hero_cta2_text", "about_mission", "about_vision", "footer_tagline", "footer_address", "seo_title", "seo_description"];
+const CONTENT_KEYS = ["hero_title", "hero_subtitle", "hero_cta1_text", "hero_cta2_text", "about_mission", "about_vision", "footer_tagline", "footer_address", "prep_where", "prep_bring", "prep_rain", "prep_safety", "seo_title", "seo_description"];
 
 /** Anglais et arabe des textes que l'équipe que l'équipe écrit dans l'admin, en français, en anglais ou en arabe. */
 export default function TranslationsTab() {
@@ -35,7 +35,7 @@ export default function TranslationsTab() {
     // Sans les traductions déjà enregistrées, un enregistrement les effacerait
     if (content.error) { setFailed(true); setReady(true); return; }
     const saved: Texts = Object.fromEntries((content.data || []).map((r: any) => [r.key_name, r.content_value]));
-    const found: unknown[] = CONTENT_KEYS.map((k) => saved[k] || SITE_DEFAULTS[k as keyof typeof SITE_DEFAULTS]);
+    const found: unknown[] = CONTENT_KEYS.flatMap((k) => { const v = saved[k] || SITE_DEFAULTS[k as keyof typeof SITE_DEFAULTS]; return k.startsWith("prep_") ? v.split("\n") : v; });
     for (const a of (activities.data || []) as any[]) found.push(a.title, a.category, a.description, a.duration, a.min_age, ...(a.highlights || []));
     for (const p of (packs.data || []) as any[]) found.push(p.tier, p.tagline, p.badge, ...(p.description || "").split(" + "), ...(Array.isArray(p.features) ? p.features.map((f: any) => f.label) : []));
     for (const o of (options.data || []) as any[]) found.push(o.category, o.name);

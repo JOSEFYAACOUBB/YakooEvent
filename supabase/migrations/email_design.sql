@@ -1,5 +1,6 @@
 -- ============================================================================
--- Nouveau style des emails : alerte pour vous, confirmation pour le client
+-- Emails du site : alerte pour vous ; confirmation, rappel de la veille et demande
+-- d'avis pour le client. Et le lien privé de suivi d'une réservation.
 -- À exécuter dans Supabase > SQL Editor, après email_notifications.sql et
 -- site_features.sql. Peut être ré-exécuté sans risque. Ne touche à aucune donnée
 -- et garde votre clé Brevo. Si vous relancez un des deux autres scripts plus
@@ -58,7 +59,13 @@ BEGIN
     ('Test réussi', 'test', 180),
     ('À très bientôt !', 'fr', 242),
     ('See you soon!', 'en', 214),
-    ('إلى اللقاء قريبا!', 'ar', 256)) AS x(title, file, width) WHERE x.title = email_page.title;
+    ('إلى اللقاء قريبا!', 'ar', 256),
+    ('À demain !', 'demain-fr', 160),
+    ('See you tomorrow!', 'demain-en', 306),
+    ('نلتقي غدا!', 'demain-ar', 178),
+    ('Merci !', 'merci-fr', 112),
+    ('Thank you!', 'merci-en', 172),
+    ('شكرا لكم!', 'merci-ar', 177)) AS x(title, file, width) WHERE x.title = email_page.title;
 
   SELECT string_agg(format(
       '<tr><td style="padding:16px 22px;text-align:%s;%s"><div style="font-size:14px;color:#6B4A0A">%s</div><div style="font-size:24px;line-height:1.3;font-weight:bold;color:#1B2A4A">%s</div></td></tr>',
@@ -177,36 +184,139 @@ EXCEPTION WHEN OTHERS THEN
 END;
 $$;
 
--- ─── 2. Email au client quand sa réservation est confirmée ───────
-CREATE OR REPLACE FUNCTION private.confirm_email() RETURNS TRIGGER
+-- ─── 2. Lien privé de suivi ──────────────────────────────────────
+-- Le site crée le code. Pour une réservation saisie dans l'admin, la base en crée un.
+CREATE OR REPLACE FUNCTION private.ensure_track() RETURNS TRIGGER
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = '' AS $$
+BEGIN
+  IF coalesce(NEW.booking_details->>'track', '') !~ '^[0-9a-f]{32}$'
+     OR EXISTS (SELECT 1 FROM public.reservations r WHERE r.booking_details->>'track' = NEW.booking_details->>'track') THEN
+    NEW.booking_details := (CASE WHEN jsonb_typeof(NEW.booking_details) = 'object' THEN NEW.booking_details ELSE '{}'::jsonb END)
+      || jsonb_build_object('track', replace(gen_random_uuid()::text, '-', ''));
+  END IF;
+  RETURN NEW;
+END;
+$$;
+DROP TRIGGER IF EXISTS ensure_track ON public.reservations;
+CREATE TRIGGER ensure_track BEFORE INSERT ON public.reservations FOR EACH ROW EXECUTE FUNCTION private.ensure_track();
+
+-- Heure d'arrivée convenue (la colonne existe déjà dans la plupart des bases)
+ALTER TABLE public.reservations ADD COLUMN IF NOT EXISTS reservation_time TIME;
+
+-- Réservations déjà enregistrées : elles reçoivent aussi un lien
+UPDATE public.reservations SET booking_details =
+    (CASE WHEN jsonb_typeof(booking_details) = 'object' THEN booking_details ELSE '{}'::jsonb END)
+    || jsonb_build_object('track', replace(gen_random_uuid()::text, '-', ''))
+  WHERE coalesce(booking_details->>'track', '') !~ '^[0-9a-f]{32}$';
+CREATE INDEX IF NOT EXISTS reservations_track ON public.reservations ((booking_details->>'track'));
+
+-- Heure de la réservation, sinon l'heure habituelle réglée dans l'admin, sinon rien
+CREATE OR REPLACE FUNCTION private.arrival(at TIME) RETURNS TEXT
+LANGUAGE sql STABLE SET search_path = '' AS $$
+  SELECT coalesce(to_char(at, 'HH24:MI'),
+    (SELECT trim(content_value) FROM public.site_content WHERE key_name = 'arrival_time' AND trim(content_value) ~ '^([01][0-9]|2[0-3]):[0-5][0-9]$'));
+$$;
+
+-- Ce que voit la personne qui a le lien : ni nom, ni téléphone, ni email, ni message.
+CREATE OR REPLACE FUNCTION public.booking_status(p_track TEXT)
+RETURNS TABLE (status TEXT, day DATE, arrival TEXT, people INT, activity TEXT)
+LANGUAGE sql STABLE SECURITY DEFINER SET search_path = '' AS $$
+  SELECT r.status::text, r.reservation_date::date,
+    CASE WHEN r.status = 'confirmed' THEN private.arrival(r.reservation_time) END,
+    CASE WHEN coalesce(r.booking_details->>'rental_only', '') = 'true' THEN NULL ELSE r.group_size END,
+    coalesce(r.activity_name, '')
+  FROM public.reservations r
+  WHERE p_track ~ '^[0-9a-f]{32}$' AND r.booking_details->>'track' = p_track
+  LIMIT 1;
+$$;
+REVOKE ALL ON FUNCTION public.booking_status(TEXT) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.booking_status(TEXT) TO anon, authenticated;
+
+-- ─── 3. Emails au client ─────────────────────────────────────────
+-- Un email de chaque sorte par réservation et par date : jamais de doublon.
+CREATE TABLE IF NOT EXISTS private.client_emails (
+  reservation_id TEXT NOT NULL,
+  kind TEXT NOT NULL,
+  day DATE NOT NULL,
+  sent_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  PRIMARY KEY (reservation_id, kind, day)
+);
+
+-- kind : 'confirm' (confirmée), 'reminder' (la veille), 'review' (le lendemain).
+-- sent_to : seulement pour un essai, sinon l'adresse du client.
+CREATE OR REPLACE FUNCTION private.client_email(r public.reservations, kind TEXT, sent_to TEXT DEFAULT NULL) RETURNS BOOLEAN
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = '' AS $$
 DECLARE
   settings RECORD;
   api_key TEXT;
-  client TEXT := trim(coalesce(NEW.booking_details->>'email', ''));
-  lang TEXT := CASE WHEN NEW.booking_details->>'lang' IN ('en', 'ar') THEN NEW.booking_details->>'lang' ELSE 'fr' END;
+  client TEXT := coalesce(sent_to, trim(coalesce(r.booking_details->>'email', '')));
+  lang TEXT := CASE WHEN r.booking_details->>'lang' IN ('en', 'ar') THEN r.booking_details->>'lang' ELSE 'fr' END;
+  query TEXT := CASE WHEN r.booking_details->>'lang' IN ('en', 'ar') THEN '?lang=' || (r.booking_details->>'lang') ELSE '' END;
   phone TEXT;
   place TEXT;
-  w TEXT[]; -- objet, titre, texte, date, personnes, activité, adresse, téléphone, itinéraire, WhatsApp, fin
+  n INT := CASE kind WHEN 'confirm' THEN 1 WHEN 'reminder' THEN 2 WHEN 'review' THEN 3 END;
+  subjects TEXT[];
+  titles TEXT[];
+  intros TEXT[];
+  w TEXT[]; -- date, heure, personnes, activité, adresse, téléphone
+  b TEXT[]; -- itinéraire, suivi, préparer, WhatsApp, avis
+  footers TEXT[];
+  lines JSONB;
+  buttons JSONB;
 BEGIN
-  IF client !~ '^[^@\s,;<>"]+@[^@\s,;<>"]+\.[^@\s,;<>"]+$' OR length(client) > 254 THEN RETURN NULL; END IF;
+  IF n IS NULL OR client !~ '^[^@\s,;<>"]+@[^@\s,;<>"]+\.[^@\s,;<>"]+$' OR length(client) > 254 THEN RETURN false; END IF;
   SELECT * INTO settings FROM private.email_settings LIMIT 1;
   SELECT decrypted_secret INTO api_key FROM vault.decrypted_secrets WHERE name = 'brevo_api_key';
-  IF settings.sender IS NULL OR api_key IS NULL THEN RETURN NULL; END IF;
+  IF settings.sender IS NULL OR api_key IS NULL THEN RETURN false; END IF;
 
   SELECT nullif(trim(content_value), '') INTO phone FROM public.site_content WHERE key_name = 'footer_phone';
   SELECT nullif(trim(content_value), '') INTO place FROM public.site_content WHERE key_name = 'footer_address';
   phone := coalesce(phone, '+216 56 501 005');
   place := coalesce(place, 'Avenue Jugurtha, Tunis, Tunisie');
 
-  w := CASE lang
-    WHEN 'en' THEN ARRAY['Your Yakoo Events booking is confirmed', 'See you soon!', 'Hello %s, your booking is confirmed.',
-      'Date', 'People', 'On the programme', 'Address', 'Phone', 'Get directions', 'WhatsApp', 'Need to change something? Reply to this email or call us.']
-    WHEN 'ar' THEN ARRAY['تم تأكيد حجزكم لدى Yakoo Events', 'إلى اللقاء قريبا!', 'مرحبا %s، تم تأكيد حجزكم.',
-      'التاريخ', 'عدد الأشخاص', 'في البرنامج', 'العنوان', 'الهاتف', 'عرض الطريق', 'واتساب', 'هل تريدون تغيير شيء ما؟ ردّوا على هذه الرسالة أو اتصلوا بنا.']
-    ELSE ARRAY['Votre réservation Yakoo Events est confirmée', 'À très bientôt !', 'Bonjour %s, votre réservation est confirmée.',
-      'Date', 'Personnes', 'Au programme', 'Adresse', 'Téléphone', 'Voir l''itinéraire', 'WhatsApp', 'Un changement ? Répondez à cet email ou appelez-nous.']
-  END;
+  CASE lang
+    WHEN 'en' THEN
+      subjects := ARRAY['Your Yakoo Events booking is confirmed', 'Tomorrow: your day at Yakoo Events', 'How was your day at Yakoo Events?'];
+      titles := ARRAY['See you soon!', 'See you tomorrow!', 'Thank you!'];
+      intros := ARRAY['Hello %s, your booking is confirmed.', 'Hello %s, your day is tomorrow. Everything is ready on our side.', 'Hello %s, thank you for coming. Two minutes to tell us about your day? Your review helps the next groups.'];
+      w := ARRAY['Date', 'Arrival time', 'People', 'On the programme', 'Address', 'Phone'];
+      b := ARRAY['Get directions', 'Track my booking', 'Prepare my day', 'WhatsApp', 'Leave a review'];
+      footers := ARRAY['Need to change something? Reply to this email or call us.', 'Running late, or a question about the weather? Call us.', 'We only ask once: you will not receive another email about this outing.'];
+    WHEN 'ar' THEN
+      subjects := ARRAY['تم تأكيد حجزكم لدى Yakoo Events', 'غدا يومكم في Yakoo Events', 'كيف كان يومكم في Yakoo Events؟'];
+      titles := ARRAY['إلى اللقاء قريبا!', 'نلتقي غدا!', 'شكرا لكم!'];
+      intros := ARRAY['مرحبا %s، تم تأكيد حجزكم.', 'مرحبا %s، يومكم غدا. كل شيء جاهز من جهتنا.', 'مرحبا %s، شكرا على قدومكم. هل لديكم دقيقتان لتحكوا لنا عن يومكم؟ رأيكم يساعد المجموعات القادمة.'];
+      w := ARRAY['التاريخ', 'وقت الوصول', 'عدد الأشخاص', 'في البرنامج', 'العنوان', 'الهاتف'];
+      b := ARRAY['عرض الطريق', 'متابعة حجزي', 'تحضير يومي', 'واتساب', 'اترك رأيك'];
+      footers := ARRAY['هل تريدون تغيير شيء ما؟ ردّوا على هذه الرسالة أو اتصلوا بنا.', 'هل ستتأخرون أو لديكم سؤال حول الطقس؟ اتصلوا بنا.', 'نطلب رأيكم مرة واحدة فقط: لن تصلكم رسالة أخرى حول هذه الخرجة.'];
+    ELSE
+      subjects := ARRAY['Votre réservation Yakoo Events est confirmée', 'Demain : votre journée chez Yakoo Events', 'Votre journée chez Yakoo Events vous a plu ?'];
+      titles := ARRAY['À très bientôt !', 'À demain !', 'Merci !'];
+      intros := ARRAY['Bonjour %s, votre réservation est confirmée.', 'Bonjour %s, votre journée, c''est demain. Tout est prêt de notre côté.', 'Bonjour %s, merci d''être venus. Deux minutes pour raconter votre journée ? Votre avis aide les prochains groupes.'];
+      w := ARRAY['Date', 'Heure d''arrivée', 'Personnes', 'Au programme', 'Adresse', 'Téléphone'];
+      b := ARRAY['Voir l''itinéraire', 'Suivre ma réservation', 'Préparer ma journée', 'WhatsApp', 'Laisser un avis'];
+      footers := ARRAY['Un changement ? Répondez à cet email ou appelez-nous.', 'Du retard, ou une question sur la météo ? Appelez-nous.', 'Nous ne le demandons qu''une fois : vous ne recevrez pas d''autre email sur cette sortie.'];
+  END CASE;
+
+  IF kind = 'review' THEN
+    lines := jsonb_build_array(jsonb_build_array(w[4], r.activity_name));
+    buttons := jsonb_build_array(jsonb_build_array(b[5], settings.site_url || '/' || CASE WHEN query = '' THEN '?' ELSE query || '&' END || 'avis=1#avis'));
+  ELSE
+    lines := jsonb_build_array(
+      jsonb_build_array(w[1], private.long_date(r.reservation_date::date, lang), 'big'),
+      -- U+2066/2069 : heure et numéro restent de gauche à droite dans un email arabe
+      jsonb_build_array(w[2], U&'\2066' || private.arrival(r.reservation_time) || U&'\2069', 'big'),
+      jsonb_build_array(w[3], CASE WHEN coalesce(r.booking_details->>'rental_only', '') = 'true' THEN NULL ELSE r.group_size::text END, 'big'),
+      jsonb_build_array(w[4], r.activity_name),
+      jsonb_build_array(w[5], place),
+      jsonb_build_array(w[6], U&'\2066' || phone || U&'\2069'));
+    buttons := jsonb_build_array(
+      jsonb_build_array(b[1], 'https://www.google.com/maps/search/?api=1&query=' || replace(regexp_replace(place, '[&#?%+"]', ' ', 'g'), ' ', '+')),
+      jsonb_build_array(b[3], settings.site_url || '/preparer' || query),
+      CASE WHEN kind = 'confirm' AND r.booking_details->>'track' ~ '^[0-9a-f]{32}$'
+        THEN jsonb_build_array(b[2], settings.site_url || '/suivi' || query || '#' || (r.booking_details->>'track'))
+        ELSE jsonb_build_array(b[4], 'https://wa.me/' || private.phone_digits(phone)) END);
+  END IF;
 
   PERFORM net.http_post(
     url := 'https://api.brevo.com/v3/smtp/email',
@@ -214,22 +324,23 @@ BEGIN
       'sender', jsonb_build_object('name', 'Yakoo Events', 'email', settings.sender),
       'to', jsonb_build_array(jsonb_build_object('email', client)),
       'replyTo', jsonb_build_object('email', settings.recipient),
-      'subject', w[1],
-      'htmlContent', private.email_page(lang, w[2], replace(w[3], '%s', NEW.contact_name),
-        jsonb_build_array(
-          jsonb_build_array(w[4], private.long_date(NEW.reservation_date::date, lang), 'big'),
-          jsonb_build_array(w[5], CASE WHEN coalesce(NEW.booking_details->>'rental_only', '') = 'true' THEN NULL ELSE NEW.group_size::text END, 'big'),
-          jsonb_build_array(w[6], NEW.activity_name),
-          jsonb_build_array(w[7], place),
-          -- U+2066/2069 : le numéro reste de gauche à droite dans un email arabe
-          jsonb_build_array(w[8], U&'\2066' || phone || U&'\2069')),
-        jsonb_build_array(
-          jsonb_build_array(w[9], 'https://www.google.com/maps/search/?api=1&query=' || replace(regexp_replace(place, '[&#?%+"]', ' ', 'g'), ' ', '+')),
-          jsonb_build_array(w[10], 'https://wa.me/' || private.phone_digits(phone))),
-        w[11])),
+      'subject', subjects[n],
+      'htmlContent', private.email_page(lang, titles[n], replace(intros[n], '%s', coalesce(r.contact_name, '')), lines, buttons, footers[n])),
     headers := jsonb_build_object('Content-Type', 'application/json', 'Accept', 'application/json', 'api-key', api_key),
     timeout_milliseconds := 10000
   );
+  IF sent_to IS NULL THEN
+    INSERT INTO private.client_emails (reservation_id, kind, day) VALUES (r.id::text, client_email.kind, r.reservation_date::date)
+      ON CONFLICT ON CONSTRAINT client_emails_pkey DO UPDATE SET sent_at = now();
+  END IF;
+  RETURN true;
+END;
+$$;
+
+CREATE OR REPLACE FUNCTION private.confirm_email() RETURNS TRIGGER
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = '' AS $$
+BEGIN
+  PERFORM private.client_email(NEW, 'confirm');
   RETURN NULL;
 EXCEPTION WHEN OTHERS THEN
   -- Un problème d'email n'empêche jamais de confirmer une réservation
@@ -238,10 +349,85 @@ EXCEPTION WHEN OTHERS THEN
 END;
 $$;
 
+-- Dernier jour d'une sortie qui en a plusieurs
+CREATE OR REPLACE FUNCTION private.last_day(r public.reservations) RETURNS DATE
+LANGUAGE sql STABLE SET search_path = '' AS $$
+  SELECT greatest(r.reservation_date::date, (
+    SELECT max(to_date(d.value, 'YYYY-MM-DD')) FROM jsonb_each_text(
+      CASE WHEN jsonb_typeof(r.booking_details->'dates') = 'object' THEN r.booking_details->'dates' ELSE '{}'::jsonb END) AS d
+    WHERE d.value ~ '^20[0-9]{2}-((0[13578]|1[02])-(0[1-9]|[12][0-9]|3[01])|(0[469]|11)-(0[1-9]|[12][0-9]|30)|02-(0[1-9]|1[0-9]|2[0-8]))$'));
+$$;
+
+-- Lancée chaque heure. Le rappel part la veille à partir de 17h, la demande d'avis
+-- le lendemain à partir de 10h (heure de Tunis). Une heure manquée est rattrapée.
+CREATE OR REPLACE FUNCTION private.follow_up(at TIMESTAMPTZ DEFAULT now()) RETURNS INT
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = '' AS $$
+DECLARE
+  here TIMESTAMP := at AT TIME ZONE 'Africa/Tunis';
+  today DATE := here::date;
+  r public.reservations;
+  sent INT := 0;
+BEGIN
+  IF extract(hour FROM here) BETWEEN 17 AND 21 THEN
+    FOR r IN SELECT x.* FROM public.reservations x
+      WHERE x.status = 'confirmed' AND x.reservation_date::date = today + 1 AND coalesce(x.booking_details->>'email', '') <> ''
+        AND NOT EXISTS (SELECT 1 FROM private.client_emails e WHERE e.reservation_id = x.id::text AND e.day = today + 1
+          -- Confirmée il y a moins de 6 heures : le client vient de recevoir les mêmes informations
+          AND (e.kind = 'reminder' OR (e.kind = 'confirm' AND e.sent_at > at - interval '6 hours')))
+      LIMIT 100
+    LOOP
+      BEGIN
+        IF private.client_email(r, 'reminder') THEN sent := sent + 1; END IF;
+      EXCEPTION WHEN OTHERS THEN RAISE WARNING 'Rappel non envoyé : %', SQLERRM;
+      END;
+    END LOOP;
+  END IF;
+  IF extract(hour FROM here) BETWEEN 10 AND 20 THEN
+    FOR r IN SELECT x.* FROM public.reservations x
+      WHERE x.status IN ('confirmed', 'completed') AND x.reservation_date::date BETWEEN today - 60 AND today - 1 AND coalesce(x.booking_details->>'email', '') <> ''
+        AND private.last_day(x) BETWEEN today - 3 AND today - 1
+        AND NOT EXISTS (SELECT 1 FROM private.client_emails e WHERE e.reservation_id = x.id::text AND e.kind = 'review')
+      LIMIT 100
+    LOOP
+      BEGIN
+        IF private.client_email(r, 'review') THEN sent := sent + 1; END IF;
+      EXCEPTION WHEN OTHERS THEN RAISE WARNING 'Demande d''avis non envoyée : %', SQLERRM;
+      END;
+    END LOOP;
+  END IF;
+  RETURN sent;
+END;
+$$;
+
+CREATE EXTENSION IF NOT EXISTS pg_cron;
+SELECT cron.schedule('yakoo-suivi-clients', '5 * * * *', 'SELECT private.follow_up()');
+
+-- Essai : vous recevez vous-même les trois emails du client. Aucune réservation n'est créée.
+-- SELECT private.test_client_emails();        ou ('en'), ('ar')
+CREATE OR REPLACE FUNCTION private.test_client_emails(lang TEXT DEFAULT 'fr') RETURNS TEXT
+LANGUAGE plpgsql SET search_path = '' AS $$
+DECLARE
+  r public.reservations;
+  me TEXT := (SELECT recipient FROM private.email_settings LIMIT 1);
+  k TEXT;
+BEGIN
+  r := jsonb_populate_record(NULL::public.reservations, jsonb_build_object('contact_name', 'Test', 'activity_name', 'Kayak, Paintball', 'group_size', 20,
+    'reservation_date', current_date + 1, 'reservation_time', '09:00', 'booking_details', jsonb_build_object('lang', lang, 'track', repeat('0', 32))));
+  FOREACH k IN ARRAY ARRAY['confirm', 'reminder', 'review'] LOOP
+    IF me IS NULL OR NOT private.client_email(r, k, me) THEN RETURN 'Pas encore configuré : lancez d''abord private.configure_email(...)'; END IF;
+  END LOOP;
+  RETURN 'Trois emails envoyés à Brevo. Attendez 10 secondes, puis : SELECT * FROM private.email_status;';
+END;
+$$;
+
 REVOKE ALL ON ALL FUNCTIONS IN SCHEMA private FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON ALL TABLES IN SCHEMA private FROM PUBLIC, anon, authenticated;
 
 COMMIT;
 
-SELECT 'Nouveau style des emails installé' AS resultat,
+NOTIFY pgrst, 'reload schema';
+
+SELECT 'Emails et suivi installés' AS resultat,
   EXISTS (SELECT 1 FROM pg_trigger WHERE tgname = 'notify_email') AS alerte_active,
-  EXISTS (SELECT 1 FROM pg_trigger WHERE tgname = 'confirm_email') AS email_client_actif;
+  EXISTS (SELECT 1 FROM pg_trigger WHERE tgname = 'confirm_email') AS email_client_actif,
+  EXISTS (SELECT 1 FROM cron.job WHERE jobname = 'yakoo-suivi-clients' AND active) AS rappels_actifs;

@@ -182,6 +182,21 @@ Fermer sans enregistrer || الإغلاق دون حفظ
 Réservation de {} || حجز {}
 Nouvelle réservation || حجز جديد
 Reçoit un email à la confirmation || يتلقى رسالة إلكترونية عند التأكيد
+Heure d'arrivée || وقت الوصول
+Rappelée au client la veille. Vide : l'heure habituelle est utilisée. || يُذكَّر بها الحريف قبل يوم. إذا تُركت فارغة يُستعمل الوقت المعتاد.
+Copier le lien de suivi || نسخ رابط المتابعة
+Lien de suivi copié || تم نسخ رابط المتابعة
+Copie impossible sur ce navigateur || تعذر النسخ على هذا المتصفح
+Préparer sa journée || تحضير اليوم
+Page « Préparez votre journée » || صفحة «حضّروا يومكم»
+Une phrase par ligne. Ajoutez la traduction d'une nouvelle phrase dans l'onglet Traductions. || جملة في كل سطر. أضف ترجمة كل جملة جديدة في قسم الترجمات.
+Heure d'arrivée habituelle || وقت الوصول المعتاد
+Utilisée dans l'email de rappel quand la réservation n'a pas sa propre heure. Vide : l'email n'indique pas d'heure. || يُستعمل في رسالة التذكير عندما لا يكون للحجز وقت خاص. إذا تُرك فارغا لا تذكر الرسالة أي وقت.
+Venir au parc || الوصول إلى الحديقة
+Dans le sac || في الحقيبة
+S'il pleut || إذا أمطرت
+En sécurité || السلامة
+Page « Préparer » enregistrée || تم حفظ صفحة التحضير
 Télécharger PDF || تحميل PDF
 Création du PDF... || جار إنشاء PDF...
 Enregistrez d'abord vos modifications || احفظ تعديلاتك أولا

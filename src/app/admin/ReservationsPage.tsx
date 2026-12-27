@@ -1,14 +1,15 @@
 /** @jsxImportSource ./i18n */
 import { toast } from "./i18n/toast";
+import { trackPath } from "../../lib/tracking";
 import { downloadReservationPdf } from "./reservationPdf";
 import { useEffect, useMemo, useState } from "react";
-import { ChevronLeft, ChevronRight, Download, MessageCircle, Phone, Plus, FileDown, Mail, Printer, Search, Trash2, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, Download, MessageCircle, Phone, Plus, FileDown, Link2, Mail, Printer, Search, Trash2, X } from "lucide-react";
 import { supabase } from "../../supabaseClient";
 import { type Reservation, type ReservationInput, type ReservationStatus, StatusBadge, confirmAction, downloadCsv, isoDay, waLink } from "./shared";
 
 const STATUSES: ReservationStatus[] = ["En attente", "Confirmée", "Annulée"];
 const PER_PAGE = 12;
-const empty: ReservationInput = { client: "", phone: "", activity: "", day: "", persons: 1, pack: "", status: "En attente", internalNote: "" };
+const empty: ReservationInput = { client: "", phone: "", activity: "", day: "", persons: 1, pack: "", status: "En attente", internalNote: "", arrival: "" };
 
 export default function ReservationsPage({ reservations, openId, onOpen, onDelete, onAdd, onUpdate }: {
   reservations: Reservation[]; openId: string | null;
@@ -111,7 +112,7 @@ function Sheet({ item, activities, packs, onClose, onSave, onDelete }: {
   item?: Reservation; activities: string[]; packs: string[]; onClose: () => void;
   onSave: (fields: Partial<ReservationInput>) => Promise<boolean>; onDelete?: () => void;
 }) {
-  const start = useMemo<ReservationInput>(() => item ? { client: item.client, phone: item.phone, activity: item.activity, day: item.day, persons: item.persons, pack: item.pack, status: item.status, internalNote: item.internalNote } : empty, [item]);
+  const start = useMemo<ReservationInput>(() => item ? { client: item.client, phone: item.phone, activity: item.activity, day: item.day, persons: item.persons, pack: item.pack, status: item.status, internalNote: item.internalNote, arrival: item.arrival } : empty, [item]);
   const [form, setForm] = useState(start);
   const [tried, setTried] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -126,9 +127,13 @@ function Sheet({ item, activities, packs, onClose, onSave, onDelete }: {
     setTried(true);
     if (Object.values(errors).some(Boolean)) return;
     setSaving(true);
-    const ok = await onSave(item ? changed : form);
+    const ok = await onSave(item ? changed : { ...form, arrival: form.arrival || undefined });
     setSaving(false);
     if (ok) onClose();
+  };
+  const copyTrack = async (r: Reservation) => {
+    const lang = /Langue du client : arabe/.test(r.pack) ? "ar" : /Langue du client : anglais/.test(r.pack) ? "en" : "fr";
+    try { await navigator.clipboard.writeText(__SITE_URL__ + trackPath(r.track, lang)); toast.success("Lien de suivi copié"); } catch { toast.error("Copie impossible sur ce navigateur"); }
   };
   const pdf = async (r: Reservation) => {
     setMaking(true);
@@ -153,6 +158,7 @@ function Sheet({ item, activities, packs, onClose, onSave, onDelete }: {
               {item.phone && <a className="a-btn a-btn-line" href={waLink(item)} target="_blank" rel="noopener"><MessageCircle size={16} /> WhatsApp</a>}
               {item.email && <a className="a-btn a-btn-line" href={`mailto:${item.email}`} title="Reçoit un email à la confirmation"><Mail size={16} /> {item.email}</a>}
               <button className="a-btn a-btn-line" disabled={making || dirty} title={dirty ? "Enregistrez d'abord vos modifications" : undefined} onClick={() => pdf(item)}><FileDown size={16} /> {making ? "Création du PDF..." : "Télécharger PDF"}</button>
+              {item.track && <button className="a-btn a-btn-line" onClick={() => copyTrack(item)}><Link2 size={16} /> Copier le lien de suivi</button>}
               <button className="a-btn a-btn-line" onClick={() => window.print()}><Printer size={16} /> Imprimer</button>
             </div>
           )}
@@ -167,6 +173,7 @@ function Sheet({ item, activities, packs, onClose, onSave, onDelete }: {
             <label className="a-field">Date<input type="date" value={form.day} aria-invalid={bad("day")} onChange={e => set({ day: e.target.value })} />{err("day")}</label>
             <label className="a-field">Personnes<input type="number" min={1} value={form.persons || ""} aria-invalid={bad("persons")} onChange={e => set({ persons: Number(e.target.value) })} />{err("persons")}</label>
           </div>
+          <label className="a-field">Heure d'arrivée<input type="time" value={form.arrival} onChange={e => set({ arrival: e.target.value })} /><span className="muted">Rappelée au client la veille. Vide : l'heure habituelle est utilisée.</span></label>
           <label className="a-field">Détails de la demande<textarea rows={5} value={form.pack} onChange={e => set({ pack: e.target.value })} /></label>
           <label className="a-field">Note interne, jamais visible par le client<textarea rows={3} value={form.internalNote} onChange={e => set({ internalNote: e.target.value })} /></label>
         </div>

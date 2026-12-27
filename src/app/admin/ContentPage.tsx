@@ -7,6 +7,7 @@ import { uploadImage } from "../../lib/images";
 import { supabase } from "../../supabaseClient";
 import { Card } from "./shared";
 import LegalTab from "./LegalTab";
+import PrepareTab from "./PrepareTab";
 import TranslationsTab from "./TranslationsTab";
 
 export default function ContentPage() {
@@ -45,7 +46,7 @@ export default function ContentPage() {
 
   const [isUploadingImage, setIsUploadingImage] = useState<string | null>(null);
 
-  const tabs = ["Hero", "À propos", "Images du site", "Footer", "SEO", "Traductions", "Pages légales"];
+  const tabs = ["Hero", "À propos", "Images du site", "Footer", "SEO", "Préparer sa journée", "Traductions", "Pages légales"];
 
   useEffect(() => {
     fetchContent();
@@ -229,6 +230,7 @@ export default function ContentPage() {
       )}
 
       {tab === "Traductions" && <TranslationsTab />}
+      {tab === "Préparer sa journée" && <PrepareTab />}
       {tab === "Pages légales" && <LegalTab />}
 
       {tab === "SEO" && (

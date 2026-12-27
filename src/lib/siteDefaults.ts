@@ -12,6 +12,11 @@ export const SITE_DEFAULTS = {
   about_vision: "Être le parc de référence en Tunisie en matière d'éthique, d'engagement éco-responsable et de satisfaction absolue de nos visiteurs.",
   about_img_1: "https://images.unsplash.com/photo-1480480565647-1c4385c7c0bf?w=1200&h=900&fit=crop&auto=format",
   about_img_2: "https://images.unsplash.com/photo-1637511077877-3c6a00eb32ba?w=700&h=900&fit=crop&auto=format",
+  // Page « Préparez votre journée » : une phrase par ligne
+  prep_where: "Le parc est ouvert du mardi au dimanche, de 8h à 18h.\nLe grand parking est gratuit, pour les voitures comme pour les cars.\nArrivez un peu en avance, le temps de s'équiper ensemble.",
+  prep_bring: "Pantalon long et t-shirt à manches longues\nChaussures fermées et solides, pas de sandales\nUne gourde d'eau\nCasquette et crème solaire\nUne veste pour la fin de journée\nDes vêtements de rechange pour les jeux d'eau\nVos médicaments personnels, si besoin",
+  prep_rain: "En cas de doute, appelez-nous avant de partir : nous regardons la météo ensemble.\nSelon le temps, nous pouvons adapter le programme ou choisir une autre date avec vous.",
+  prep_safety: "Les consignes sont expliquées avant chaque activité.\nLa plupart des activités sont ouvertes dès 6 ans avec un parent, le paintball à partir de 12 ans.\nSignalez-nous une allergie, une grossesse ou un problème de santé avant de commencer.\nGardez votre casque et votre équipement jusqu'à la fin de l'activité.",
   footer_tagline: "Un parc modèle en pleine nature, est un vécu précieux. Explorez sans limites avec Yakoo Events.",
   footer_phone: "+216 56 501 005",
   footer_email: "yakoo.event@gmail.com",

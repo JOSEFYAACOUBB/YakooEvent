@@ -1,4 +1,5 @@
 /** @jsxImportSource ./i18n */
+import { isTrack, trackPath } from "../../lib/tracking";
 import { waUrl } from "../../lib/whatsapp";
 import { createContext, useContext, useEffect, useState } from "react";
 
@@ -31,8 +32,12 @@ export interface Reservation {
   email: string;
   /** Location seule : ne compte pas dans la limite de personnes par jour. */
   rentalOnly: boolean;
+  /** Heure d'arrivée convenue, HH:MM ; vide si elle n'est pas fixée. */
+  arrival: string;
+  /** Code du lien de suivi privé ; vide pour une ancienne réservation. */
+  track: string;
 }
-export type ReservationInput = Pick<Reservation, "client" | "phone" | "activity" | "day" | "persons" | "pack" | "status" | "internalNote">;
+export type ReservationInput = Pick<Reservation, "client" | "phone" | "activity" | "day" | "persons" | "pack" | "status" | "internalNote" | "arrival">;
 
 const DB_STATUS: Record<ReservationStatus, string> = { "Confirmée": "confirmed", "Annulée": "cancelled", "En attente": "pending" };
 export const isoDay = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
@@ -48,6 +53,8 @@ export function toReservation(r: any): Reservation {
     internalNote: r.internal_note || "",
     email: typeof r.booking_details?.email === "string" ? r.booking_details.email : "",
     rentalOnly: r.booking_details?.rental_only === true,
+    arrival: String(r.reservation_time ?? "").slice(0, 5),
+    track: isTrack(String(r.booking_details?.track ?? "")) ? r.booking_details.track : "",
   };
 }
 /** Colonnes à enregistrer : seulement les champs fournis. */
@@ -60,6 +67,7 @@ export function toRow(r: Partial<ReservationInput>) {
   if (r.persons !== undefined) row.group_size = r.persons;
   if (r.pack !== undefined) row.notes = r.pack;
   if (r.internalNote !== undefined) row.internal_note = r.internalNote;
+  if (r.arrival !== undefined) row.reservation_time = r.arrival || null;
   if (r.status !== undefined) row.status = DB_STATUS[r.status];
   return row;
 }
@@ -73,7 +81,9 @@ export function waLink(r: Reservation) {
     : lang === "anglais"
       ? { "Confirmée": `Hello ${r.client}, your Yakoo Events booking${what} on ${r.date} for ${r.persons} people is confirmed.`, "En attente": `Hello ${r.client}, we have received your Yakoo Events booking request${what} for ${r.date}, ${r.persons} people.`, "Annulée": `Hello ${r.client}, your Yakoo Events booking${what} on ${r.date} has been cancelled.` }[r.status]
       : { "Confirmée": `Bonjour ${r.client}, votre réservation Yakoo Events${what} du ${r.date} pour ${r.persons} personnes est confirmée.`, "En attente": `Bonjour ${r.client}, nous avons bien reçu votre demande de réservation Yakoo Events${what} du ${r.date} pour ${r.persons} personnes.`, "Annulée": `Bonjour ${r.client}, votre réservation Yakoo Events${what} du ${r.date} est annulée.` }[r.status];
-  return waUrl(r.phone, text);
+  const code = lang === "arabe" ? "ar" : lang === "anglais" ? "en" : "fr";
+  const follow = r.track && { fr: "Suivre la réservation :", en: "Follow your booking:", ar: "متابعة الحجز:" }[code] + ` ${__SITE_URL__}${trackPath(r.track, code)}`;
+  return waUrl(r.phone, follow ? `${text}\n${follow}` : text);
 }
 
 /** Transforme une erreur Supabase en exception (le client ne le fait pas). */

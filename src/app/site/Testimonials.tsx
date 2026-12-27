@@ -95,7 +95,8 @@ function ReviewModal({ onClose }: { onClose: () => void }) {
 
 export default function Testimonials() {
   const { lang, t } = useLang();
-  const [reviewOpen, setReviewOpen] = useState(false);
+  // Le lien de l'email « Merci » ouvre directement le formulaire
+  const [reviewOpen, setReviewOpen] = useState(() => new URLSearchParams(window.location.search).has("avis"));
   const [reviews, setReviews] = useState<any[]>([]);
 
   useEffect(() => {

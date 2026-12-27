@@ -47,6 +47,8 @@ export default function Footer({ links, root }: { links: { label: string; href: 
             {past.length > 0 && <a href={`${root}#photos`}>{t("Nos événements passés")}</a>}
             <a href="/entreprises">{t("Entreprises")}</a>
             <a href="/ecoles">{t("Écoles et clubs")}</a>
+            <a href="/preparer">{t("Préparer ma journée")}</a>
+            <a href="/suivi">{t("Suivre ma réservation")}</a>
           </nav>
           <div className="foot-soc">
             {socials.map(({ Icon, href, label }) => (

@@ -1,3 +1,5 @@
+import { newTrack } from "../../lib/tracking";
+import TrackLink from "./TrackLink";
 import { useContext, useEffect, useState } from "react";
 import { Check, Minus } from "lucide-react";
 import { supabase } from "../../supabaseClient";
@@ -83,6 +85,7 @@ export default function Packs() {
   const [message, setMessage]           = useState("");
   const [submitting, setSubmitting]     = useState(false);
   const [success, setSuccess]           = useState(false);
+  const [sentTrack, setSentTrack] = useState("");
 
   useEffect(() => {
     const fetchPacks = async () => {
@@ -131,6 +134,7 @@ export default function Packs() {
     setSubmitting(true);
     const dbNotes = `Réservation de Pack : ${selectedPack.tier} (${selectedPack.tagline}). Activités incluses: ${selectedPack.description || "—"}.${message ? ` Message client : ${message}` : ""}${lang === "fr" ? "" : ` Langue du client : ${lang === "ar" ? "arabe" : "anglais"}.`}`;
     
+    const track = newTrack();
     const refusal = await send({
       activity_name: `Pack ${selectedPack.tier}`,
       group_size: people,
@@ -138,12 +142,13 @@ export default function Packs() {
       contact_name: name,
       contact_phone: phone,
       notes: dbNotes,
-      booking_details: { pack: selectedPack.tier, activities: selectedPack.description, lang, ...(email.trim() ? { email: email.trim() } : {}) },
+      booking_details: { pack: selectedPack.tier, activities: selectedPack.description, lang, track, ...(email.trim() ? { email: email.trim() } : {}) },
       status: 'pending'
     });
 
     setSubmitting(false);
     if (!refusal) {
+      setSentTrack(track);
       setSuccess(true);
     } else {
       alert(t(refusal));
@@ -195,7 +200,8 @@ export default function Packs() {
             <div className="done">
               <h2>{t("Demande envoyée")}</h2>
               <p>{t("Votre demande pour le pack {x} a bien été transmise à notre équipe.", { x: t(selectedPack.tier) })}</p>
-              <button type="button" className="btn btn-navy" onClick={() => setModalOpen(false)}>{t("Fermer")}</button>
+              <TrackLink track={sentTrack} />
+              <button type="button" className="btn btn-line" onClick={() => setModalOpen(false)}>{t("Fermer")}</button>
             </div>
           ) : (
             <form onSubmit={handleBookPack} className="form">

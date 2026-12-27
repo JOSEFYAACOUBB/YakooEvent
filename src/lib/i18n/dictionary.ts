@@ -533,4 +533,65 @@ Lit de camp || Camp bed || سرير تخييم
 Table de camping pilante 4 tabourets || Folding camping table with 4 stools || طاولة تخييم قابلة للطي مع 4 مقاعد
 # photos || # photos || # صور^# صورة
 1 photo || 1 photo || صورة واحدة
+Préparez votre journée || Prepare your day || حضّروا يومكم
+Préparer ma journée || Prepare my day || تحضير يومي
+Préparer sa journée || Prepare your day || تحضير اليوم
+Le chemin, le sac, la météo et la sécurité : tout ce qu'il faut savoir avant de partir. || The route, the bag, the weather and safety: everything to know before you set off. || الطريق والحقيبة والطقس والسلامة: كل ما يجب معرفته قبل الانطلاق.
+Comment venir chez Yakoo Events, quoi mettre dans le sac, que faire s'il pleut et les règles de sécurité. || How to get to Yakoo Events, what to pack, what happens if it rains and the safety rules. || كيفية الوصول إلى Yakoo Events وما يوضع في الحقيبة وما العمل عند المطر وقواعد السلامة.
+Faire mon sac || Pack my bag || تحضير حقيبتي
+Venir au parc || Getting to the park || الوصول إلى الحديقة
+Dans le sac || In the bag || في الحقيبة
+Cochez au fur et à mesure : votre liste reste sur cet appareil. || Tick as you go: your list stays on this device. || ضعوا علامة على ما جهزتموه: تبقى قائمتكم على هذا الجهاز.
+# sur # dans le sac || # of # packed || # من # في الحقيبة
+Le sac est prêt, il ne manque que vous. || The bag is ready, all it needs is you. || الحقيبة جاهزة، لا ينقص إلا أنتم.
+S'il pleut || If it rains || إذا أمطرت
+En sécurité || Staying safe || السلامة أولا
+Encore une question ? || Any other questions? || هل لديكم سؤال آخر؟
+Bonjour Yakoo Events, j'ai une question pour préparer ma journée. || Hello Yakoo Events, I have a question about preparing for my day. || مرحبا Yakoo Events، لدي سؤال حول تحضير يومي.
+Le parc est ouvert du mardi au dimanche, de 8h à 18h. || The park is open Tuesday to Sunday, 8am to 6pm. || الحديقة مفتوحة من الثلاثاء إلى الأحد، من الثامنة صباحا إلى السادسة مساء.
+Le grand parking est gratuit, pour les voitures comme pour les cars. || The large car park is free, for both cars and coaches. || الموقف الكبير مجاني للسيارات والحافلات.
+Arrivez un peu en avance, le temps de s'équiper ensemble. || Come a little early, so we can get everyone kitted out. || احضروا قبل الموعد بقليل لنتجهز معا.
+Pantalon long et t-shirt à manches longues || Long trousers and a long-sleeved T-shirt || سروال طويل وقميص بأكمام طويلة
+Chaussures fermées et solides, pas de sandales || Sturdy closed shoes, no sandals || حذاء مغلق ومتين، دون صنادل
+Une gourde d'eau || A water bottle || قارورة ماء
+Casquette et crème solaire || Cap and sunscreen || قبعة وواقي شمس
+Une veste pour la fin de journée || A jacket for the end of the day || سترة لآخر النهار
+Des vêtements de rechange pour les jeux d'eau || Spare clothes for the water games || ملابس احتياطية للألعاب المائية
+Vos médicaments personnels, si besoin || Your personal medication, if needed || أدويتكم الشخصية عند الحاجة
+En cas de doute, appelez-nous avant de partir : nous regardons la météo ensemble. || If in doubt, call us before you set off: we will check the weather together. || عند الشك، اتصلوا بنا قبل الانطلاق لنتابع الطقس معا.
+Selon le temps, nous pouvons adapter le programme ou choisir une autre date avec vous. || Depending on the weather, we can adapt the programme or choose another date with you. || حسب الطقس، يمكننا تعديل البرنامج أو اختيار موعد آخر معكم.
+Les consignes sont expliquées avant chaque activité. || The rules are explained before each activity. || نشرح التعليمات قبل كل نشاط.
+La plupart des activités sont ouvertes dès 6 ans avec un parent, le paintball à partir de 12 ans. || Most activities are open from age 6 with a parent, and paintball from age 12. || معظم الأنشطة متاحة من سن 6 سنوات مع أحد الوالدين، وكرات الطلاء من سن 12 سنة.
+Signalez-nous une allergie, une grossesse ou un problème de santé avant de commencer. || Tell us about any allergy, pregnancy or health problem before you start. || أعلمونا بأي حساسية أو حمل أو مشكلة صحية قبل البدء.
+Gardez votre casque et votre équipement jusqu'à la fin de l'activité. || Keep your helmet and equipment on until the activity ends. || احتفظوا بالخوذة والمعدات حتى نهاية النشاط.
+Suivre ma réservation || Track my booking || متابعة حجزي
+Que faut-il apporter ? Préparez votre journée || What should you bring? Prepare your day || ماذا تحضرون معكم؟ حضّروا يومكم
+Votre réservation || Your booking || حجزكم
+Suivi indisponible || Tracking unavailable || المتابعة غير متاحة
+Réservation introuvable || Booking not found || لم نجد الحجز
+Le suivi ne répond pas pour le moment. Réessayez plus tard, ou contactez-nous. || Tracking is not responding right now. Try again later, or contact us. || خدمة المتابعة لا تستجيب حاليا. حاولوا لاحقا أو اتصلوا بنا.
+Ce lien ne correspond à aucune réservation. Vérifiez qu'il est complet, ou contactez-nous. || This link does not match any booking. Check that it is complete, or contact us. || لا يطابق هذا الرابط أي حجز. تأكدوا من أنه كامل أو اتصلوا بنا.
+Ouvrez le lien privé reçu à la fin de votre demande, ou dans l'email de confirmation. || Open the private link you received at the end of your request, or in the confirmation email. || افتحوا الرابط الخاص الذي ظهر في نهاية طلبكم أو في رسالة التأكيد.
+Bonjour Yakoo Events, j'ai une question sur ma réservation. || Hello Yakoo Events, I have a question about my booking. || مرحبا Yakoo Events، لدي سؤال حول حجزي.
+Réservation annulée || Booking cancelled || حجز ملغى
+Elle n'est plus prévue. Une question, ou une autre date ? Contactez-nous. || It is no longer planned. A question, or another date? Contact us. || لم يعد الحجز قائما. لديكم سؤال أو تريدون موعدا آخر؟ اتصلوا بنا.
+Merci d'être venus ! || Thank you for coming! || شكرا على قدومكم!
+Racontez votre journée : votre avis aide les prochains groupes. || Tell us about your day: your review helps the next groups. || احكوا لنا عن يومكم: رأيكم يساعد المجموعات القادمة.
+C'est confirmé ! || It's confirmed! || تم التأكيد!
+Tout est prêt de notre côté. Il ne vous reste qu'à faire le sac. || Everything is ready on our side. All you need to do is pack. || كل شيء جاهز من جهتنا. ما عليكم إلا تحضير الحقيبة.
+Date passée || Date has passed || انقضى الموعد
+Cette demande n'a pas été confirmée. Contactez-nous pour choisir une autre date. || This request was not confirmed. Contact us to choose another date. || لم يتم تأكيد هذا الطلب. اتصلوا بنا لاختيار موعد آخر.
+En attente de confirmation || Waiting for confirmation || في انتظار التأكيد
+Nous vérifions la date et le programme, puis nous vous contactons sous 24h. || We check the date and the programme, then contact you within 24 hours. || نتثبت من التاريخ والبرنامج ثم نتصل بكم خلال 24 ساعة.
+Demande reçue || Request received || تم استلام الطلب
+Vérification en cours || Being checked || قيد التثبت
+Confirmée || Confirmed || مؤكد
+Heure d'arrivée || Arrival time || وقت الوصول
+Au programme || On the programme || في البرنامج
+Adresse || Address || العنوان
+Appeler || Call || اتصال
+Chargement... || Loading... || جار التحميل...
+Voir l'itinéraire || Get directions || عرض الطريق
+Ce lien est privé : ne le partagez qu'avec votre groupe. La page se met à jour toute seule. || This link is private: only share it with your group. The page updates by itself. || هذا الرابط خاص: لا تشاركوه إلا مع مجموعتكم. تتحدث الصفحة تلقائيا.
+Oublier sur cet appareil || Forget on this device || حذف من هذا الجهاز
 `;

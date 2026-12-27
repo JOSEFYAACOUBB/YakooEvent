@@ -8,6 +8,10 @@
   ],
   "headers": [
     {
+      "source": "/suivi",
+      "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }]
+    },
+    {
       "source": "/benyaacoub/:path*",
       "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }]
     }
