@@ -1,5 +1,6 @@
+/** @jsxImportSource ./i18n */
 import { useEffect, useState } from "react";
-import { toast } from "sonner";
+import { toast } from "./i18n/toast";
 import { supabase } from "../../supabaseClient";
 import { Card } from "./shared";
 

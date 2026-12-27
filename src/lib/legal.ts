@@ -25,7 +25,7 @@ Téléphone : {telephone}
 Email : {email}
 
 ## Hébergement
-Le site est hébergé par Vercel Inc. (vercel.com). Les données sont enregistrées chez Supabase (supabase.com) et les photos chez Cloudinary (cloudinary.com).
+Le site et ses données sont hébergés par des prestataires spécialisés. Leurs coordonnées sont communiquées sur simple demande.
 
 ## Contenu
 Les textes, dessins et photos de ce site ne peuvent pas être réutilisés sans notre accord écrit. Certaines photos d'illustration viennent d'Unsplash.
@@ -42,7 +42,7 @@ Phone: {telephone}
 Email: {email}
 
 ## Hosting
-The website is hosted by Vercel Inc. (vercel.com). Data is stored with Supabase (supabase.com) and photos with Cloudinary (cloudinary.com).
+The website and its data are hosted by specialised providers. Their contact details are available on request.
 
 ## Content
 The text, drawings and photos on this website may not be reused without our written permission. Some illustration photos come from Unsplash.
@@ -59,7 +59,7 @@ If you appear in a photo and want it removed, or if something here is wrong, wri
 البريد الإلكتروني: {email}
 
 ## الاستضافة
-يستضيف الموقع شركة Vercel Inc. (vercel.com). تُحفظ البيانات لدى Supabase (supabase.com) والصور لدى Cloudinary (cloudinary.com).
+يستضيف الموقع وبياناته مزودو خدمات متخصصون، ونوفر بيانات الاتصال بهم عند الطلب.
 
 ## المحتوى
 لا يجوز إعادة استعمال نصوص هذا الموقع ورسومه وصوره دون موافقتنا الكتابية. بعض الصور التوضيحية من موقع Unsplash.
@@ -79,7 +79,7 @@ Avis : votre nom, l'activité, votre note et votre texte. Le nom et le texte son
 Pour répondre à votre demande, organiser votre journée et vous confirmer votre réservation. Nous ne vendons pas vos données et nous ne les utilisons pas pour de la publicité.
 
 ## Qui peut les voir
-Notre équipe, et les services techniques qui font fonctionner le site : Supabase (données), Vercel (hébergement), Brevo (emails) et Cloudinary (photos). Leurs serveurs peuvent se trouver hors de Tunisie. Si vous nous écrivez sur WhatsApp, les règles de WhatsApp s'appliquent aussi.
+Notre équipe, et les prestataires techniques qui font fonctionner le site (hébergement, données, emails, photos). Leurs serveurs peuvent se trouver hors de Tunisie. Si vous nous écrivez sur WhatsApp, les règles de WhatsApp s'appliquent aussi.
 
 ## Combien de temps
 Nous gardons vos demandes le temps nécessaire à votre réservation, à son suivi et à nos obligations légales. Vous pouvez demander leur suppression plus tôt.
@@ -103,7 +103,7 @@ Reviews: your name, the activity, your rating and your text. The name and text a
 To answer your request, organise your day and confirm your booking. We do not sell your data or use it for advertising.
 
 ## Who can see it
-Our team, and the technical services that run the website: Supabase (data), Vercel (hosting), Brevo (emails) and Cloudinary (photos). Their servers may be outside Tunisia. If you write to us on WhatsApp, WhatsApp's own rules also apply.
+Our team, and the technical providers that run the website (hosting, data, emails, photos). Their servers may be outside Tunisia. If you write to us on WhatsApp, WhatsApp's own rules also apply.
 
 ## How long we keep it
 We keep your requests for as long as needed for your booking, its follow-up and our legal obligations. You can ask us to delete them sooner.
@@ -127,7 +127,7 @@ If our answer does not satisfy you, you can contact Tunisia's data protection au
 للرد على طلبكم وتنظيم يومكم وتأكيد حجزكم. لا نبيع بياناتكم ولا نستعملها للإعلانات.
 
 ## من يمكنه الاطلاع عليها
-فريقنا والخدمات التقنية التي يعمل بها الموقع: Supabase (البيانات) وVercel (الاستضافة) وBrevo (البريد الإلكتروني) وCloudinary (الصور). قد توجد خوادمها خارج تونس. وإذا راسلتمونا على واتساب فتنطبق أيضا قواعد واتساب.
+فريقنا ومزودو الخدمات التقنية الذين يشغّلون الموقع (الاستضافة والبيانات والبريد الإلكتروني والصور). قد توجد خوادمها خارج تونس. وإذا راسلتمونا على واتساب فتنطبق أيضا قواعد واتساب.
 
 ## مدة الحفظ
 نحتفظ بطلباتكم طوال المدة اللازمة للحجز ومتابعته ولالتزاماتنا القانونية. ويمكنكم طلب حذفها قبل ذلك.

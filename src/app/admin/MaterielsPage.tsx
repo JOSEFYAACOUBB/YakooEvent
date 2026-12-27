@@ -1,6 +1,7 @@
+/** @jsxImportSource ./i18n */
 import { useEffect, useRef, useState } from "react";
 import { Box, Check, Layers, PackageCheck, Pencil, Plus, Save, Search, Trash2, Upload, Wrench, X } from "lucide-react";
-import { toast } from "sonner";
+import { toast } from "./i18n/toast";
 import { uploadImage } from "../../lib/images";
 import { supabase } from "../../supabaseClient";
 import { Card, ConfirmDialog, avatarColor } from "./shared";
@@ -274,9 +275,9 @@ export default function MaterielsPage() {
       <Card className="p-4">
         <div className="flex flex-wrap gap-3 items-center">
           <div className="relative flex-1 min-w-48">
-            <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2" style={{ color: "#56637F" }} />
+            <Search size={14} className="absolute start-3 top-1/2 -translate-y-1/2" style={{ color: "#56637F" }} />
             <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Rechercher un matériel..."
-              className="w-full pl-9 pr-4 py-2 text-sm rounded-lg outline-none" style={{ background: "#EDF0F5", border: "none", color: "#1B2A4A" }} />
+              className="w-full ps-9 pe-4 py-2 text-sm rounded-lg outline-none" style={{ background: "#EDF0F5", border: "none", color: "#1B2A4A" }} />
           </div>
           <div className="flex gap-1 flex-wrap">
             {categories.map(c => (
@@ -306,11 +307,11 @@ export default function MaterielsPage() {
                   <div className="relative h-40 bg-gray-100">
                     <img src={m.image?.startsWith('http') ? m.image : `https://images.unsplash.com/${m.image}?w=400&h=160&fit=crop&auto=format`} alt={m.name} className="w-full h-full object-cover" />
                     <div className="absolute inset-0" style={{ background: "linear-gradient(to bottom, transparent 40%, rgba(15,28,48,0.75))" }} />
-                    <div className="absolute top-2 left-2 px-2 py-0.5 rounded-full text-xs font-semibold" style={{ background: catColors[m.category] || "#1B2A4A", color: "white" }}>{m.category}</div>
-                    <div className="absolute top-2 right-2 px-2 py-0.5 rounded-full text-xs font-semibold" style={{ background: "#fff", color: conditionColors[m.condition].text }}>{m.condition}</div>
-                    <div className="absolute bottom-2 left-2 right-2 flex items-end justify-between">
+                    <div className="absolute top-2 start-2 px-2 py-0.5 rounded-full text-xs font-semibold" style={{ background: catColors[m.category] || "#1B2A4A", color: "white" }}>{m.category}</div>
+                    <div className="absolute top-2 end-2 px-2 py-0.5 rounded-full text-xs font-semibold" style={{ background: "#fff", color: conditionColors[m.condition].text }}>{m.condition}</div>
+                    <div className="absolute bottom-2 start-2 end-2 flex items-end justify-between">
                       <span className="text-white font-bold text-sm leading-tight" style={{ textShadow: "0 1px 4px rgba(0,0,0,0.5)" }}>{m.name}</span>
-                      <span className="text-xs font-mono font-bold px-2 py-0.5 rounded-full" style={{ background: "rgba(245,166,35,0.9)", color: "#1B2A4A" }}>{m.rentalPricePerDay} TND/j</span>
+                      <span className="text-xs font-mono font-bold px-2 py-0.5 rounded-full whitespace-nowrap" style={{ background: "rgba(245,166,35,0.9)", color: "#1B2A4A" }}>{m.rentalPricePerDay} TND/j</span>
                     </div>
                   </div>
                   {/* Body */}
@@ -367,8 +368,8 @@ export default function MaterielsPage() {
               <div className="relative h-36">
                 <img src={selected.image?.startsWith('http') ? selected.image : `https://images.unsplash.com/${selected.image}?w=320&h=144&fit=crop&auto=format`} alt={selected.name} className="w-full h-full object-cover" />
                 <div className="absolute inset-0" style={{ background: "linear-gradient(to bottom, transparent 20%, rgba(15,28,48,0.85))" }} />
-                <button onClick={() => setSelected(null)} className="absolute top-2 right-2 w-7 h-7 rounded-lg flex items-center justify-center" style={{ background: "rgba(0,0,0,0.4)" }}><X size={14} style={{ color: "white" }} /></button>
-                <div className="absolute bottom-3 left-3 right-3">
+                <button onClick={() => setSelected(null)} className="absolute top-2 end-2 w-7 h-7 rounded-lg flex items-center justify-center" style={{ background: "rgba(0,0,0,0.4)" }}><X size={14} style={{ color: "white" }} /></button>
+                <div className="absolute bottom-3 start-3 end-3">
                   <div className="text-white font-bold text-sm leading-tight">{selected.name}</div>
                   <div className="flex gap-1.5 mt-1">
                     <span className="px-2 py-0.5 rounded-full text-xs font-semibold" style={{ background: catColors[selected.category] || "#1B2A4A", color: "white" }}>{selected.category}</span>
@@ -543,7 +544,7 @@ export default function MaterielsPage() {
                     <button
                       type="button"
                       onClick={() => { setImageFile(null); setImagePreview(null); setForm(f => ({ ...f, image: '' })); }}
-                      className="absolute top-2 right-2 w-6 h-6 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
+                      className="absolute top-2 end-2 w-6 h-6 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
                       style={{ background: 'rgba(200,50,31,0.85)', color: '#fff' }}
                     >
                       <X size={11} />

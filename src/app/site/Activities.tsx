@@ -6,8 +6,9 @@ import { supabase } from "../../supabaseClient";
 import { Crest, Reveal } from "./scenery";
 import { ActivityArt } from "./ActivityArt";
 import { Trail } from "./world";
-import { Modal, useLang } from "./shared";
+import { Modal, calm, useLang } from "./shared";
 import { Tale } from "./Tale";
+import { Quiz } from "./Quiz";
 
 type Activity = {
   /** Nom exact dans la base, pour les statistiques. */
@@ -151,12 +152,6 @@ const plain = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f\u064b-\u
 const AGES = [4, 6, 8, 10, 12, 16];
 const GROUPS = [5, 10, 20, 50];
 
-/** « DOMINO GÉANT » → « Domino géant » : un nom tout en capitales crie et se lit mal. */
-const calm = (title: string) => {
-  const s = title.trim().replace(/\s+/g, " ");
-  const rest = s.length > 4 && s === s.toUpperCase() ? s.slice(1).toLowerCase() : s.slice(1);
-  return s.charAt(0).toUpperCase() + rest;
-};
 const score = (a: Activity) => (photo(a) ? 4 : 0) + (about(a) ? 2 : 0) + (age(a) || people(a) ? 1 : 0);
 /** Les vraies photos d'abord. Si deux fiches portent le même nom, seule la plus complète est montrée. */
 function tidy(list: Activity[]) {
@@ -238,6 +233,16 @@ export default function Activities() {
           <Tale hour={0.2}>Le matin est à vous. Par quoi on commence ?</Tale>
           <h2>{t("Nos activités")}</h2>
         </div>
+
+        {!loading && activities.length > 3 && (
+          <Quiz list={activities.map((a) => ({ ...a, from: numberIn(age(a)), photo: !!photo(a) }))} card={(a) => (
+            <>
+              <div className="act-img"><Picture a={a} /></div>
+              <div><h3>{t(a.title)}</h3>{meta(a, t) && <p className="meta">{meta(a, t)}</p>}</div>
+              <AddButton title={a.title} on={inDay(day, a.title)} />
+            </>
+          )} />
+        )}
 
         <div className="find" >
           <label className="find-q">

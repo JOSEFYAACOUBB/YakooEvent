@@ -1,9 +1,11 @@
-import "@fontsource-variable/archivo/wdth.css";
-import "@fontsource-variable/alexandria/wght.css";
+/** @jsxImportSource ./admin/i18n */
+import "../styles/type.css";
 import "../styles/admin.css";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router";
-import { Toaster, toast } from "sonner";
+import { Toaster } from "sonner";
+import { toast } from "./admin/i18n/toast";
+import { adminLang, setAdminLang, tr } from "./admin/i18n";
 import { supabase } from "../supabaseClient";
 import MessagesPage from "./admin/MessagesPage";
 import SettingsPage from "./admin/SettingsPage";
@@ -34,16 +36,8 @@ import TicketsPage from "./admin/TicketsPage";
 import UsersPage from "./admin/UsersPage";
 import { ConfirmHost, confirmAction, type Lang, LanguageContext, type Page, type Reservation, type ReservationInput, pageTitles, toReservation, toRow, useLang } from "./admin/shared";
 
-const AR: Record<string, string> = {
-  "Connexion": "تسجيل الدخول",
-  "Accédez à votre espace administrateur": "ادخل إلى مساحة الإدارة الخاصة بك",
-  "Se connecter": "دخول",
-  "Mot de passe": "كلمة المرور",
-  "Déconnexion": "تسجيل الخروج",
-};
-
 function AppInner() {
-  const { lang, setLang } = useLang(); // seule la connexion est traduite en arabe
+  const { lang } = useLang();
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [checkingSession, setCheckingSession] = useState(true);
 
@@ -165,8 +159,8 @@ function AppInner() {
   if (!isLoggedIn) {
     return (
       <div className="adm" dir={lang === "ar" ? "rtl" : "ltr"}>
-        <Toaster position="bottom-right" richColors />
-        <LoginPage onLogin={() => { setLang("fr"); setIsLoggedIn(true); }} />
+        <Toaster position={lang === "ar" ? "bottom-left" : "bottom-right"} dir={lang === "ar" ? "rtl" : "ltr"} richColors containerAriaLabel={tr("Notifications")} />
+        <LoginPage onLogin={() => setIsLoggedIn(true)} />
       </div>
     );
   }
@@ -202,7 +196,7 @@ function AppInner() {
 
   return (
     <div className="adm" dir={lang === "ar" ? "rtl" : "ltr"}>
-      <Toaster position={lang === "ar" ? "bottom-left" : "bottom-right"} richColors />
+      <Toaster position={lang === "ar" ? "bottom-left" : "bottom-right"} dir={lang === "ar" ? "rtl" : "ltr"} richColors containerAriaLabel={tr("Notifications")} />
       <Sidebar activePage={page} counts={{ reservations: reservations.filter(r => r.status === "En attente").length, messages: unread, reviews: pendingReviews }}
         onNavigate={setPage} onLogout={handleLogout} isOpen={isSidebarOpen} onClose={() => setIsSidebarOpen(false)} />
       <div className="adm-body">
@@ -215,8 +209,8 @@ function AppInner() {
 }
 
 export default function Admin() {
-  const [lang, setLang] = useState<Lang>("fr");
-  const tr = (text: string) => lang === "ar" ? (AR[text] ?? text) : text;
+  const [lang, set] = useState<Lang>(adminLang);
+  const setLang = (next: Lang) => { setAdminLang(next); set(next); };
   return (
     <LanguageContext.Provider value={{ lang, setLang, tr }}>
       <AppInner />

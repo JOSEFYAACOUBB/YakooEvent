@@ -1,3 +1,4 @@
+/** @jsxImportSource ./i18n */
 import { BarChart2, BookOpen, Box, CalendarCheck, CalendarDays, CircleHelp, ClipboardList, FileEdit, Images, LayoutDashboard, LogOut, Mail, MessageSquare, Package, Settings, Target, UserCog, Wallet, X, type LucideIcon } from "lucide-react";
 import logo from "../../photos/logo-crop.png";
 import { type Page, useLang } from "./shared";

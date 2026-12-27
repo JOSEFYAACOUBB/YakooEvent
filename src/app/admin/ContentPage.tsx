@@ -1,6 +1,7 @@
+/** @jsxImportSource ./i18n */
 import { useEffect, useState } from "react";
 import { Upload } from "lucide-react";
-import { toast } from "sonner";
+import { toast } from "./i18n/toast";
 import { SITE_DEFAULTS } from "../../lib/siteDefaults";
 import { uploadImage } from "../../lib/images";
 import { supabase } from "../../supabaseClient";
@@ -193,7 +194,7 @@ export default function ContentPage() {
             </div>
             <div>
               <label className="block text-xs font-semibold mb-1.5" style={{ color: "#56637F" }}>Photo</label>
-              {renderImageField("Photo qui s'ouvre en triangle, juste après la première section", heroImg, setHeroImg, "hero_img")}
+              {renderImageField("Photo du milieu, dans la section juste après la première", heroImg, setHeroImg, "hero_img")}
             </div>
             <button onClick={() => handleSaveKeys({
               hero_title: heroTitle,
@@ -215,7 +216,7 @@ export default function ContentPage() {
                 <div className="font-black uppercase" style={{ fontSize: 38, lineHeight: 0.9, letterSpacing: "-0.03em", overflowWrap: "anywhere" }}>{heroTitle}</div>
                 </div>
               <div className="flex-1 min-h-0 flex items-end justify-center" style={{ background: "linear-gradient(to top, #1B2A4A 30%, transparent 30%)" }}>
-                <img src={heroImg || SITE_DEFAULTS.hero_img} alt="" className="w-full h-full object-cover" style={{ clipPath: "polygon(50% 0, 88% 100%, 12% 100%)" }} />
+                <img src={heroImg || SITE_DEFAULTS.hero_img} alt="" className="w-full h-full object-cover" style={{ clipPath: "polygon(38% 0, 74% 0, 62% 100%, 26% 100%)" }} />
               </div>
               <div className="p-4 space-y-3 text-white" style={{ background: "#1B2A4A" }}>
                 <p className="text-xs font-medium">{heroSub}</p>

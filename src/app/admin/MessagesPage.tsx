@@ -1,6 +1,7 @@
+/** @jsxImportSource ./i18n */
 import { useEffect, useState } from "react";
 import { Check, Mail, Trash2 } from "lucide-react";
-import { toast } from "sonner";
+import { toast } from "./i18n/toast";
 import { supabase } from "../../supabaseClient";
 import { Card, ConfirmDialog } from "./shared";
 
@@ -52,7 +53,7 @@ export default function MessagesPage() {
             <div>
               <div className="flex items-center gap-2 text-sm font-semibold" style={{ color: "#1B2A4A" }}>
                 {m.status === "unread" && <span className="w-2 h-2 rounded-full" style={{ background: "#F5A623" }} title="Non lu" />}
-                {m.full_name}
+                <span translate="no">{m.full_name}</span>
               </div>
               <div className="text-xs mt-0.5" style={{ color: "#56637F" }}>{m.email} · {new Date(m.created_at).toLocaleString("fr-FR", { dateStyle: "medium", timeStyle: "short" })}{m.status === "replied" && " · Répondu"}</div>
             </div>
@@ -65,7 +66,7 @@ export default function MessagesPage() {
               <button onClick={() => setConfirmDelete(m.id)} aria-label="Supprimer" className="w-7 h-7 rounded-lg flex items-center justify-center hover:bg-red-50"><Trash2 size={13} style={{ color: "#C8321F" }} /></button>
             </div>
           </div>
-          <p className="text-sm whitespace-pre-wrap break-words" style={{ color: "#1B2A4A" }}>{m.message}</p>
+          <p translate="no" className="text-sm whitespace-pre-wrap break-words" style={{ color: "#1B2A4A" }}>{m.message}</p>
         </Card>
       ))}
       {confirmDelete && <ConfirmDialog message="Ce message sera supprimé définitivement." onConfirm={() => remove(confirmDelete)} onCancel={() => setConfirmDelete(null)} />}

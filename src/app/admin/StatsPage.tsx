@@ -1,13 +1,13 @@
+/** @jsxImportSource ./i18n */
 import { useEffect, useState } from "react";
 import { Download } from "lucide-react";
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import { toast } from "sonner";
+import { WEEK, YEAR, shortDay, shortMonth, tr } from "./i18n";
+import { toast } from "./i18n/toast";
 import { supabase } from "../../supabaseClient";
 import VisitorStats from "./VisitorStats";
 import { Card, downloadCsv, type Reservation } from "./shared";
 
-const MONTHS = ["Jan", "Fév", "Mar", "Avr", "Mai", "Jun", "Jul", "Aoû", "Sep", "Oct", "Nov", "Déc"];
-const DAYS = ["Lun", "Mar", "Mer", "Jeu", "Ven", "Sam", "Dim"];
 
 /** Les dates de réservation arrivent au format JJ/MM/AAAA. */
 function parseDate(value: string): Date | null {
@@ -25,7 +25,7 @@ function Chart({ title, data, name, color }: { title: string; data: { label: str
           <XAxis dataKey="label" tick={{ fontSize: 11, fill: "#56637F" }} axisLine={false} tickLine={false} />
           <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: "#56637F" }} axisLine={false} tickLine={false} />
           <Tooltip contentStyle={{ border: "1px solid rgba(27,42,74,0.1)", borderRadius: 8, fontSize: 12 }} />
-          <Bar dataKey="value" name={name} fill={color} radius={[4, 4, 0, 0]} />
+          <Bar dataKey="value" name={tr(name)} fill={color} radius={[4, 4, 0, 0]} />
         </BarChart>
       </ResponsiveContainer>
     </Card>
@@ -49,14 +49,14 @@ export default function StatsPage({ reservations }: { reservations: Reservation[
   const years = Array.from(new Set([new Date().getFullYear(), ...received.flatMap(r => r.at ? [r.at.getFullYear()] : [])])).sort((a, b) => b - a);
   const active = received.filter(r => r.at?.getFullYear() === year && r.status !== "Annulée");
 
-  const byMonth = MONTHS.map((label, i) => ({ label, value: active.filter(r => r.at!.getMonth() === i).length }));
-  const incomeByMonth = MONTHS.map((label, i) => ({
-    label,
+  const byMonth = YEAR.map(i => ({ label: shortMonth(i), value: active.filter(r => r.at!.getMonth() === i).length }));
+  const incomeByMonth = YEAR.map(i => ({
+    label: shortMonth(i),
     value: income.filter(t => { const d = new Date(t.created_at); return d.getFullYear() === year && d.getMonth() === i; })
       .reduce((sum, t) => sum + Number(t.amount), 0),
   }));
-  const byDay = DAYS.map((label, i) => ({
-    label,
+  const byDay = WEEK.map(i => ({
+    label: shortDay(i),
     value: active.filter(r => { const d = parseDate(r.date); return d !== null && (d.getDay() + 6) % 7 === i; }).length,
   }));
 
@@ -92,9 +92,9 @@ export default function StatsPage({ reservations }: { reservations: Reservation[
         <table className="w-full text-sm">
           <thead>
             <tr style={{ background: "#F8F9FB", color: "#56637F" }}>
-              <th className="px-4 py-3 text-left text-xs font-semibold">Activité</th>
-              <th className="px-4 py-3 text-right text-xs font-semibold">Réservations</th>
-              <th className="px-4 py-3 text-right text-xs font-semibold">Personnes</th>
+              <th className="px-4 py-3 text-start text-xs font-semibold">Activité</th>
+              <th className="px-4 py-3 text-end text-xs font-semibold">Réservations</th>
+              <th className="px-4 py-3 text-end text-xs font-semibold">Personnes</th>
             </tr>
           </thead>
           <tbody style={{ color: "#1B2A4A" }}>
@@ -102,8 +102,8 @@ export default function StatsPage({ reservations }: { reservations: Reservation[
             {rows.map(([name, r]) => (
               <tr key={name} className="border-t" style={{ borderColor: "rgba(27,42,74,0.06)" }}>
                 <td className="px-4 py-3 text-xs font-semibold">{name}</td>
-                <td className="px-4 py-3 text-xs text-right tabular-nums">{r.count}</td>
-                <td className="px-4 py-3 text-xs text-right tabular-nums">{r.people}</td>
+                <td className="px-4 py-3 text-xs text-end tabular-nums">{r.count}</td>
+                <td className="px-4 py-3 text-xs text-end tabular-nums">{r.people}</td>
               </tr>
             ))}
           </tbody>

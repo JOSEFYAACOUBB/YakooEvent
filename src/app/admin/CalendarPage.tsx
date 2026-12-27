@@ -1,6 +1,7 @@
+/** @jsxImportSource ./i18n */
 import { useEffect, useState } from "react";
 import { ChevronLeft as ChevLeft, ChevronRight as ChevRight, Clock as ClockIcon, MapPin, Pencil, Plus, X } from "lucide-react";
-import { toast } from "sonner";
+import { toast } from "./i18n/toast";
 import { supabase } from "../../supabaseClient";
 import { Card, type Reservation, confirmAction, isoDay, useLang } from "./shared";
 
@@ -8,7 +9,7 @@ interface CalEvent { id: number; bookingId?: string; title: string; date: string
 
 const MONTHS_FR = ["Janvier", "Février", "Mars", "Avril", "Mai", "Juin", "Juillet", "Août", "Septembre", "Octobre", "Novembre", "Décembre"];
 
-const MONTHS_AR = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"];
+const MONTHS_AR = ["جانفي", "فيفري", "مارس", "أفريل", "ماي", "جوان", "جويلية", "أوت", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"];
 
 const DAYS_FR = ["Lun", "Mar", "Mer", "Jeu", "Ven", "Sam", "Dim"];
 
@@ -232,14 +233,14 @@ export default function CalendarPage({ reservations, onOpenReservation }: { rese
                 
                 {/* Event Location */}
                 {ev.location && (
-                  <div className="text-[10px] font-medium flex items-center gap-1 pl-4" style={{ color: "#56637F" }}>
+                  <div className="text-[10px] font-medium flex items-center gap-1 ps-4" style={{ color: "#56637F" }}>
                     <MapPin size={10} /> {ev.location}
                   </div>
                 )}
                 
                 {/* Event Status */}
                 {ev.status && (
-                  <div className="pl-4">
+                  <div className="ps-4">
                     <span className={"text-[9px] font-bold px-1.5 py-0.5 rounded-full " + (
                       ev.status === "Confirmé" ? "bg-green-50 text-green-700 border border-green-200" :
                       ev.status === "En attente" ? "bg-amber-50 text-amber-700 border border-amber-200" :
@@ -252,7 +253,7 @@ export default function CalendarPage({ reservations, onOpenReservation }: { rese
 
                 {/* Assigned Materials */}
                 {ev.assignedMaterials && ev.assignedMaterials.length > 0 && (
-                  <div className="pl-4 mt-1 border-t pt-1" style={{ borderColor: "rgba(27,42,74,0.06)" }}>
+                  <div className="ps-4 mt-1 border-t pt-1" style={{ borderColor: "rgba(27,42,74,0.06)" }}>
                     <div className="text-[9px] font-bold uppercase tracking-wider mb-1" style={{ color: "#56637F" }}>
                       Matériels assignés:
                     </div>

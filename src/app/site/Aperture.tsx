@@ -1,41 +1,38 @@
-import { isPhone, wide } from "../../lib/photo";
+import { sized, wide } from "../../lib/photo";
 import { Move, useMotion } from "../../lib/scroll";
-import { NAVY } from "./scenery";
+import { usePastPhotos } from "./Gallery";
 import { useContent, useLang } from "./shared";
 
-// Triangle du logo : trois volets se touchent en laissant une ouverture, puis s'écartent
-const HALF = isPhone ? 40 : 20;
-const edge = (y: number) => ((y - 22) * HALF) / 56;
-const OPEN: [number, number] = [0.3, 0.85];
+const SPARE = [
+  "https://images.unsplash.com/photo-1480480565647-1c4385c7c0bf?w=900&h=1200&fit=crop&auto=format",
+  "https://images.unsplash.com/photo-1637511077877-3c6a00eb32ba?w=900&h=1200&fit=crop&auto=format",
+];
 
-const Shutter = ({ points, x, y }: { points: string; x?: [string, string]; y?: [string, string] }) => (
-  <Move className="shutter" x={x} y={y} at={OPEN}>
-    <svg viewBox="0 0 100 100" preserveAspectRatio="none" overflow="visible"><polygon points={points} fill={NAVY} /></svg>
-  </Move>
-);
-
-/** Le triangle du logo s'ouvre comme une tente, jusqu'à ce que la photo remplisse l'écran. */
+/** Trois photos taillées en biais comme le logo : elles glissent en place pendant qu'on défile. */
 export default function Aperture() {
   const text = useContent();
   const { t } = useLang();
   const on = useMotion();
+  const past = usePastPhotos();
+  const others = [...past.map((p) => sized(p.image, 900)), ...SPARE];
+  const strips = [others[0], wide(text("hero_img")), others[1]];
   return (
-    <div className={`aperture ${on ? "" : "is-still"}`} data-scroll="entry-crossing">
-      <div className="aperture-in">
-        <div className="aperture-photo">
-          <Move scale={[1.25, 1]} at={[0.3, 1]} img={{ src: wide(text("hero_img")), alt: t("Descente en tyrolienne"), decoding: "async" }} />
-        </div>
-        {on && <div aria-hidden="true">
-          <Shutter points={`-2,-2 ${50 - edge(-2)},-2 ${50 - edge(102)},102 -2,102`} x={["0%", "-72%"]} />
-          <Shutter points={`102,-2 ${50 + edge(-2)},-2 ${50 + edge(102)},102 102,102`} x={["0%", "72%"]} />
-          <Shutter points="-2,78 102,78 102,102 -2,102" y={["0%", "30%"]} />
-        </div>}
-        <p className="wrap" aria-label={t("Rien ne vous retient")}>
+    <section className={`aperture on-navy ${on ? "" : "is-still"}`} data-scroll="entry-crossing">
+      <div className="aperture-text">
+        <p aria-label={t("Rien ne vous retient")}>
           {t("Rien ne vous retient").split(" ").map((w, i) => (
-            <span key={i} className="word" aria-hidden="true"><Move y={["115%", "0%"]} at={[0.72 + i * 0.05, 0.82 + i * 0.05]}>{w}</Move></span>
+            <span key={i} className="word" aria-hidden="true"><Move y={["115%", "0%"]} at={[0.42 + i * 0.06, 0.56 + i * 0.06]}>{w}</Move></span>
           ))}
         </p>
+        {past.length > 0 && <a href="#photos" className="btn btn-amber">{t("Voir nos événements passés")}</a>}
       </div>
-    </div>
+      <div className="strips" aria-hidden="true">
+        {strips.map((src, i) => (
+          <div key={i} className="strip">
+            <Move className="strip-in" y={[i % 2 ? "-100%" : "100%", "0%"]} at={[0.12 + i * 0.08, 0.72 + i * 0.08]}><img src={src} alt="" decoding="async" /></Move>
+          </div>
+        ))}
+      </div>
+    </section>
   );
 }

@@ -1,7 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useState } from "react";
 import { ArrowUp } from "lucide-react";
-import "@fontsource-variable/archivo/wdth.css";
-import "@fontsource-variable/alexandria/wght.css";
+import "../../styles/type.css";
 import "../../styles/site.css";
 import { LANGS, type SiteLang, initialLang, lookup, parseCustom, rememberLang } from "../../lib/i18n";
 import { SITE_DEFAULTS } from "../../lib/siteDefaults";
@@ -30,7 +29,7 @@ export default function Shell({ path, page, title, description, whatsapp = "Bonj
   const home = path === "/";
   const [content, setContent] = useState<Record<string, string>>({});
   const [lang, setLangState] = useState<SiteLang>(initialLang);
-  const custom = useMemo(() => (lang === "fr" ? {} : parseCustom(content[`i18n_${lang}`])), [lang, content]);
+  const custom = useMemo(() => parseCustom(content[`i18n_${lang}`]), [lang, content]);
   const language = useMemo(() => ({ lang, custom, setLang: (next: SiteLang) => { rememberLang(next); setLangState(next); } }), [lang, custom]);
   const [showBackToTop, setShowBackToTop] = useState(false);
   const links = NAV_LINKS.filter((l) => hasEquipment || l.href !== "#equipements").map((l) => ({ ...l, href: home ? l.href : `/${l.href}` }));
@@ -132,7 +131,7 @@ export default function Shell({ path, page, title, description, whatsapp = "Bonj
         <div className="site" id="haut">
           <Navbar links={links} root={home ? "" : "/"} />
           <main>{children}</main>
-          <Footer links={links} />
+          <Footer links={links} root={home ? "" : "/"} />
           <WhatsAppButton message={whatsapp} />
           {showBackToTop && (
             <button type="button" className="to-top" aria-label={lookup(lang, "Revenir en haut")} onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}>

@@ -1,6 +1,7 @@
+/** @jsxImportSource ./i18n */
 import { useEffect, useState } from "react";
 import { AtSign, CheckCheck, ClipboardList, Copy, Globe, Layers, MapPin, Pencil, Phone, Save, Search, Smartphone, Trash2, UserPlus, Users, X } from "lucide-react";
-import { toast } from "sonner";
+import { toast } from "./i18n/toast";
 import { supabase } from "../../supabaseClient";
 import { Card, ConfirmDialog, avatarColor, initials } from "./shared";
 
@@ -155,9 +156,9 @@ export default function ContactsPage() {
       <Card className="p-4">
         <div className="flex flex-wrap gap-3 items-center">
           <div className="relative flex-1 min-w-48">
-            <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2" style={{ color: "#56637F" }} />
+            <Search size={14} className="absolute start-3 top-1/2 -translate-y-1/2" style={{ color: "#56637F" }} />
             <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Rechercher un contact..."
-              className="w-full pl-9 pr-4 py-2 text-sm rounded-lg outline-none" style={{ background: "#EDF0F5", border: "none", color: "#1B2A4A" }} />
+              className="w-full ps-9 pe-4 py-2 text-sm rounded-lg outline-none" style={{ background: "#EDF0F5", border: "none", color: "#1B2A4A" }} />
           </div>
           <div className="flex gap-1">
             {types.map(t => (
@@ -165,7 +166,7 @@ export default function ContactsPage() {
                 style={{ background: typeFilter === t ? "#1B2A4A" : "#EDF0F5", color: typeFilter === t ? "white" : "#56637F" }}>{t}</button>
             ))}
           </div>
-          <div className="flex gap-1 ml-auto">
+          <div className="flex gap-1 ms-auto">
             {(["grid", "table"] as const).map(v => (
               <button key={v} onClick={() => setView(v)} className="w-8 h-8 rounded-lg flex items-center justify-center transition-colors"
                 style={{ background: view === v ? "#1B2A4A" : "#EDF0F5" }}>
@@ -191,8 +192,8 @@ export default function ContactsPage() {
                   <div className="flex items-start gap-3 mb-3">
                     <div className="w-11 h-11 rounded-full flex items-center justify-center font-bold text-sm text-white flex-shrink-0" style={{ background: avatarColor(c.name) }}>{initials(c.name)}</div>
                     <div className="flex-1 min-w-0">
-                      <div className="font-semibold text-sm truncate" style={{ color: "#1B2A4A" }}>{c.name}</div>
-                      {c.role && <div className="text-xs truncate" style={{ color: "#56637F" }}>{c.role}</div>}
+                      <div translate="no" className="font-semibold text-sm truncate" style={{ color: "#1B2A4A" }}>{c.name}</div>
+                      {c.role && <div translate="no" className="text-xs truncate" style={{ color: "#56637F" }}>{c.role}</div>}
                       {c.company && <div className="text-xs font-medium truncate" style={{ color: "#8F5400" }}>{c.company}</div>}
                     </div>
                     <span className="px-2 py-0.5 rounded-full text-xs font-semibold flex-shrink-0" style={{ background: contactTypeColors[c.type].bg, color: contactTypeColors[c.type].text }}>{c.type}</span>
@@ -234,7 +235,7 @@ export default function ContactsPage() {
                   <thead>
                     <tr style={{ background: "#F8F9FB" }}>
                       {["Contact", "Type", "Téléphone", "Email", "Entreprise", "Dernier contact", "Actions"].map(h => (
-                        <th key={h} className="px-4 py-3 text-left text-xs font-semibold whitespace-nowrap" style={{ color: "#56637F" }}>{h}</th>
+                        <th key={h} className="px-4 py-3 text-start text-xs font-semibold whitespace-nowrap" style={{ color: "#56637F" }}>{h}</th>
                       ))}
                     </tr>
                   </thead>
@@ -244,7 +245,7 @@ export default function ContactsPage() {
                         <td className="px-4 py-3">
                           <div className="flex items-center gap-2">
                             <div className="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold text-white flex-shrink-0" style={{ background: avatarColor(c.name) }}>{initials(c.name)}</div>
-                            <div><div className="text-xs font-semibold" style={{ color: "#1B2A4A" }}>{c.name}</div>{c.role && <div className="text-xs" style={{ color: "#56637F" }}>{c.role}</div>}</div>
+                            <div><div translate="no" className="text-xs font-semibold" style={{ color: "#1B2A4A" }}>{c.name}</div>{c.role && <div translate="no" className="text-xs" style={{ color: "#56637F" }}>{c.role}</div>}</div>
                           </div>
                         </td>
                         <td className="px-4 py-3"><span className="px-2 py-0.5 rounded-full text-xs font-semibold" style={{ background: contactTypeColors[c.type].bg, color: contactTypeColors[c.type].text }}>{c.type}</span></td>
@@ -279,7 +280,7 @@ export default function ContactsPage() {
               {/* Avatar + name */}
               <div className="px-5 py-5 text-center border-b" style={{ borderColor: "rgba(27,42,74,0.08)" }}>
                 <div className="w-16 h-16 rounded-full flex items-center justify-center text-xl font-bold text-white mx-auto mb-3" style={{ background: avatarColor(selected.name) }}>{initials(selected.name)}</div>
-                <div className="font-bold text-base" style={{ color: "#1B2A4A" }}>{selected.name}</div>
+                <div translate="no" className="font-bold text-base" style={{ color: "#1B2A4A" }}>{selected.name}</div>
                 {selected.role && <div className="text-xs mt-0.5" style={{ color: "#56637F" }}>{selected.role}</div>}
                 {selected.company && <div className="text-xs font-semibold mt-1" style={{ color: "#8F5400" }}>{selected.company}</div>}
                 <span className="inline-block px-2.5 py-0.5 rounded-full text-xs font-semibold mt-2" style={{ background: contactTypeColors[selected.type].bg, color: contactTypeColors[selected.type].text }}>{selected.type}</span>
@@ -318,7 +319,7 @@ export default function ContactsPage() {
               {selected.notes && (
                 <div className="px-5 py-3 border-b" style={{ borderColor: "rgba(27,42,74,0.08)" }}>
                   <div className="text-xs font-semibold mb-1.5" style={{ color: "#69758F" }}>Notes</div>
-                  <p className="text-xs leading-relaxed" style={{ color: "#56637F" }}>{selected.notes}</p>
+                  <p translate="no" className="text-xs leading-relaxed" style={{ color: "#56637F" }}>{selected.notes}</p>
                 </div>
               )}
               {/* Actions */}

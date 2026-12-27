@@ -1,7 +1,9 @@
+/** @jsxImportSource ./i18n */
+import { toast } from "./i18n/toast";
+import { downloadReservationPdf } from "./reservationPdf";
 import { useEffect, useMemo, useState } from "react";
-import { ChevronLeft, ChevronRight, Download, MessageCircle, Phone, Plus, Printer, Search, Trash2, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, Download, MessageCircle, Phone, Plus, FileDown, Mail, Printer, Search, Trash2, X } from "lucide-react";
 import { supabase } from "../../supabaseClient";
-import { Mail } from "lucide-react";
 import { type Reservation, type ReservationInput, type ReservationStatus, StatusBadge, confirmAction, downloadCsv, isoDay, waLink } from "./shared";
 
 const STATUSES: ReservationStatus[] = ["En attente", "Confirmée", "Annulée"];
@@ -67,7 +69,7 @@ export default function ReservationsPage({ reservations, openId, onOpen, onDelet
             <tbody>
               {shown.slice((current - 1) * PER_PAGE, current * PER_PAGE).map(r => (
                 <tr key={r.id} onClick={() => onOpen(r.id)}>
-                  <td className="c-who"><button className="name">{r.client}</button><div className="muted" dir="ltr" style={{ textAlign: "start" }}>{r.phone}</div></td>
+                  <td className="c-who"><button className="name" translate="no">{r.client}</button><div className="muted" dir="ltr" style={{ textAlign: "start" }}>{r.phone}</div></td>
                   <td className="c-what"><span className="block max-w-[260px] truncate" title={r.activity}>{r.activity}</span></td>
                   <td className="c-when whitespace-nowrap"><span className={r.status === "En attente" && r.day < today ? "late" : ""}>{r.date}</span></td>
                   <td className="c-nb">{r.persons}</td>
@@ -113,6 +115,7 @@ function Sheet({ item, activities, packs, onClose, onSave, onDelete }: {
   const [form, setForm] = useState(start);
   const [tried, setTried] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [making, setMaking] = useState(false);
   const set = (fields: Partial<ReservationInput>) => setForm(f => ({ ...f, ...fields }));
   const changed = Object.fromEntries(Object.entries(form).filter(([k, v]) => v !== start[k as keyof ReservationInput])) as Partial<ReservationInput>;
   const dirty = Object.keys(changed).length > 0;
@@ -127,6 +130,11 @@ function Sheet({ item, activities, packs, onClose, onSave, onDelete }: {
     setSaving(false);
     if (ok) onClose();
   };
+  const pdf = async (r: Reservation) => {
+    setMaking(true);
+    try { await downloadReservationPdf(r); } catch { toast.error("Le PDF n'a pas pu être créé. Réessayez."); }
+    setMaking(false);
+  };
   const err = (k: keyof typeof errors) => tried && errors[k] ? <small>{errors[k]}</small> : null;
   const bad = (k: keyof typeof errors) => tried && !!errors[k];
 
@@ -139,11 +147,12 @@ function Sheet({ item, activities, packs, onClose, onSave, onDelete }: {
           <button onClick={close} aria-label="Fermer" className="a-btn btn-icon no-print"><X size={20} /></button>
         </div>
         <div className="sheet-main">
-          {item?.phone && (
+          {item && (
             <div className="flex flex-wrap gap-2 no-print">
-              <a className="a-btn a-btn-line" href={`tel:${item.phone.replace(/[^+\d]/g, "")}`}><Phone size={16} /> Appeler</a>
-              <a className="a-btn a-btn-line" href={waLink(item)} target="_blank" rel="noopener"><MessageCircle size={16} /> WhatsApp</a>
+              {item.phone && <a className="a-btn a-btn-line" href={`tel:${item.phone.replace(/[^+\d]/g, "")}`}><Phone size={16} /> Appeler</a>}
+              {item.phone && <a className="a-btn a-btn-line" href={waLink(item)} target="_blank" rel="noopener"><MessageCircle size={16} /> WhatsApp</a>}
               {item.email && <a className="a-btn a-btn-line" href={`mailto:${item.email}`} title="Reçoit un email à la confirmation"><Mail size={16} /> {item.email}</a>}
+              <button className="a-btn a-btn-line" disabled={making || dirty} title={dirty ? "Enregistrez d'abord vos modifications" : undefined} onClick={() => pdf(item)}><FileDown size={16} /> {making ? "Création du PDF..." : "Télécharger PDF"}</button>
               <button className="a-btn a-btn-line" onClick={() => window.print()}><Printer size={16} /> Imprimer</button>
             </div>
           )}

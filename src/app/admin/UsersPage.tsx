@@ -1,6 +1,7 @@
+/** @jsxImportSource ./i18n */
 import { useEffect, useState } from "react";
 import { Check, CheckCircle2, Pencil, Save, Search, Shield, ShieldCheck, ShieldOff, Trash2, UserCheck, UserPlus, UserX, Users, X } from "lucide-react";
-import { toast } from "sonner";
+import { toast } from "./i18n/toast";
 import { supabase } from "../../supabaseClient";
 import { Card, ConfirmDialog, avatarColor, initials } from "./shared";
 
@@ -184,9 +185,9 @@ export default function UsersPage() {
       <Card className="p-4">
         <div className="flex flex-wrap gap-3 items-center">
           <div className="relative flex-1 min-w-48">
-            <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2" style={{ color: "#56637F" }} />
+            <Search size={14} className="absolute start-3 top-1/2 -translate-y-1/2" style={{ color: "#56637F" }} />
             <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Nom ou email"
-              className="w-full pl-9 pr-4 py-2 text-sm rounded-lg outline-none" style={{ background: "#EDF0F5", border: "none", color: "#1B2A4A" }} />
+              className="w-full ps-9 pe-4 py-2 text-sm rounded-lg outline-none" style={{ background: "#EDF0F5", border: "none", color: "#1B2A4A" }} />
           </div>
           <select value={roleFilter} onChange={e => setRoleFilter(e.target.value)} className="px-3 py-2 text-sm rounded-lg outline-none" style={{ background: "#EDF0F5", border: "none", color: "#1B2A4A" }}>
             {["Tous", "Super Admin", "Admin", "Éditeur", "Modérateur", "Lecteur"].map(r => <option key={r}>{r}</option>)}
@@ -194,7 +195,7 @@ export default function UsersPage() {
           <select value={statusFilter} onChange={e => setStatusFilter(e.target.value)} className="px-3 py-2 text-sm rounded-lg outline-none" style={{ background: "#EDF0F5", border: "none", color: "#1B2A4A" }}>
             {["Tous", "Actif", "Suspendu", "Inactif"].map(s => <option key={s}>{s}</option>)}
           </select>
-          <button onClick={openAdd} className="flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-lg text-white ml-auto" style={{ background: "#F5A623", color: "#1B2A4A" }}>
+          <button onClick={openAdd} className="flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-lg text-white ms-auto" style={{ background: "#F5A623", color: "#1B2A4A" }}>
             <UserPlus size={15} /> Ajouter une personne
           </button>
         </div>
@@ -207,7 +208,7 @@ export default function UsersPage() {
             <thead>
               <tr style={{ background: "#F8F9FB" }}>
                 {["Utilisateur", "Email", "Téléphone", "Rôle", "Statut", "Créé le", "Actions"].map(h => (
-                  <th key={h} className="px-4 py-3 text-left text-xs font-semibold whitespace-nowrap" style={{ color: "#56637F" }}>{h}</th>
+                  <th key={h} className="px-4 py-3 text-start text-xs font-semibold whitespace-nowrap" style={{ color: "#56637F" }}>{h}</th>
                 ))}
               </tr>
             </thead>
@@ -220,7 +221,7 @@ export default function UsersPage() {
                     <div className="flex items-center gap-3">
                       <div className="w-9 h-9 rounded-full flex items-center justify-center text-sm font-bold text-white flex-shrink-0" style={{ background: avatarColor(u.name) }}>{initials(u.name)}</div>
                       <div>
-                        <div className="text-xs font-semibold" style={{ color: "#1B2A4A" }}>{u.name}</div>
+                        <div translate="no" className="text-xs font-semibold" style={{ color: "#1B2A4A" }}>{u.name}</div>
                         <div className="text-xs" style={{ color: "#56637F" }}>{isMe(u) ? "Vous" : ""}</div>
                       </div>
                     </div>
@@ -361,7 +362,7 @@ export default function UsersPage() {
                 <div className="grid grid-cols-2 gap-2">
                   {(Object.keys(roleColors) as UserRole[]).filter(r => r !== "Super Admin").map(r => (
                     <button key={r} onClick={() => setForm(f => ({ ...f, role: r }))}
-                      className="py-2 px-3 rounded-xl text-xs font-semibold text-left transition-all"
+                      className="py-2 px-3 rounded-xl text-xs font-semibold text-start transition-all"
                       style={{ background: form.role === r ? roleColors[r].bg : "#EDF0F5", color: form.role === r ? roleColors[r].text : "#56637F", border: form.role === r ? `1.5px solid ${roleColors[r].text}40` : "1.5px solid transparent" }}>
                       {r}
                     </button>

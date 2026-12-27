@@ -1,7 +1,9 @@
+/** @jsxImportSource ./i18n */
 import { useEffect, useState } from "react";
 import { ArrowDownLeft, ArrowUpRight, Check, CreditCard, Download, PiggyBank, Plus, Trash2, X } from "lucide-react";
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import { toast } from "sonner";
+import { YEAR, shortMonth, tr } from "./i18n";
+import { toast } from "./i18n/toast";
 import { supabase } from "../../supabaseClient";
 import { Card, ConfirmDialog, downloadCsv } from "./shared";
 
@@ -78,12 +80,12 @@ export default function FinancesPage() {
 
   // Mouvements payés de l'année en cours, selon leur date d'enregistrement
   const currentYear = new Date().getFullYear();
-  const dynamicFinanceMonthly = ["Jan", "Fév", "Mar", "Avr", "Mai", "Jun", "Jul", "Aoû", "Sep", "Oct", "Nov", "Déc"].map((month, i) => {
+  const dynamicFinanceMonthly = YEAR.map(i => {
     const sum = (type: string) => transactions
       .filter(t => t.type === type && t.status === "Payé")
       .filter(t => { const d = new Date(t.created_at); return d.getFullYear() === currentYear && d.getMonth() === i; })
       .reduce((s, t) => s + Number(t.amount), 0);
-    return { month, recettes: sum("recette"), depenses: sum("depense") };
+    return { month: shortMonth(i), recettes: sum("recette"), depenses: sum("depense") };
   });
 
   if (loading) return <div className="flex items-center justify-center py-20 text-sm" style={{ color: "#56637F" }}>Chargement des finances...</div>;
@@ -131,9 +133,9 @@ export default function FinancesPage() {
               <CartesianGrid strokeDasharray="3 3" stroke="rgba(27,42,74,0.05)" />
               <XAxis dataKey="month" tick={{ fontSize: 11, fill: "#56637F" }} axisLine={false} tickLine={false} />
               <YAxis tick={{ fontSize: 11, fill: "#56637F" }} axisLine={false} tickLine={false} />
-              <Tooltip contentStyle={{ background: "white", border: "1px solid rgba(27,42,74,0.1)", borderRadius: 8, fontSize: 12 }} formatter={(v: number) => [`${v.toLocaleString("fr-FR")} TND`]} />
-              <Bar dataKey="recettes" name="Revenus" fill="#2E8B57" radius={[4, 4, 0, 0]} />
-              <Bar dataKey="depenses" name="Dépenses" fill="#C8321F" radius={[4, 4, 0, 0]} />
+              <Tooltip contentStyle={{ background: "white", border: "1px solid rgba(27,42,74,0.1)", borderRadius: 8, fontSize: 12 }} formatter={(v: number) => [tr(`${v.toLocaleString("fr-FR")} TND`)]} />
+              <Bar dataKey="recettes" name={tr("Revenus")} fill="#2E8B57" radius={[4, 4, 0, 0]} />
+              <Bar dataKey="depenses" name={tr("Dépenses")} fill="#C8321F" radius={[4, 4, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>
         </Card>
@@ -197,7 +199,7 @@ export default function FinancesPage() {
             <thead>
               <tr style={{ background: "#F8F9FB" }}>
                 {["#", "Type", "Catégorie", "Libellé", "Montant", "Date", "Statut", "Actions"].map(h => (
-                  <th key={h} className="px-4 py-3 text-left text-xs font-semibold whitespace-nowrap" style={{ color: "#56637F" }}>{h}</th>
+                  <th key={h} className="px-4 py-3 text-start text-xs font-semibold whitespace-nowrap" style={{ color: "#56637F" }}>{h}</th>
                 ))}
               </tr>
             </thead>
@@ -311,8 +313,8 @@ export default function FinancesPage() {
               <div>
                 <label className="block text-xs font-semibold mb-1.5" style={{ color: "#1B2A4A" }}>Montant (TND) <span style={{ color: "#C8321F" }}>*</span></label>
                 <div className="relative">
-                  <input type="number" min={0} value={txForm.amount} onChange={e => setTxForm(f => ({ ...f, amount: e.target.value }))} className="w-full pl-3 pr-16 py-2.5 text-sm rounded-lg outline-none" placeholder="0.000" style={{ background: "#EDF0F5", border: "none", color: "#1B2A4A", }} />
-                  <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-semibold" style={{ color: "#56637F" }}>TND</span>
+                  <input type="number" min={0} value={txForm.amount} onChange={e => setTxForm(f => ({ ...f, amount: e.target.value }))} className="w-full ps-3 pe-16 py-2.5 text-sm rounded-lg outline-none" placeholder="0.000" style={{ background: "#EDF0F5", border: "none", color: "#1B2A4A", }} />
+                  <span className="absolute end-3 top-1/2 -translate-y-1/2 text-xs font-semibold" style={{ color: "#56637F" }}>TND</span>
                 </div>
               </div>
             </div>

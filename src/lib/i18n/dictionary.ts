@@ -325,6 +325,8 @@ TND || TND || د.ت
 par personne || per person || للشخص الواحد
 par groupe || per group || للمجموعة
 Prix sur demande || Price on request || السعر عند الطلب
+Nos événements passés || Our past events || فعالياتنا السابقة
+Voir nos événements passés || See our past events || شاهدوا فعالياتنا السابقة
 Nos sorties en photos || Our outings in photos || رحلاتنا بالصور
 De vrais groupes, de vraies journées chez Yakoo. || Real groups, real days out with Yakoo. || مجموعات حقيقية وأيام حقيقية مع ياكو.
 Voir plus de photos || See more photos || المزيد من الصور
@@ -449,4 +451,86 @@ Votre aventure commence ici. || Your adventure starts here. || مغامرتكم 
 # personne || # person || شخص واحد
 Ajouter autre chose || Add something else || إضافة شيء آخر
 Voir tout || See all || عرض الكل
+Vous hésitez ? || Not sure? || محتارون؟
+Trois questions, trois idées pour votre groupe. || Three questions, three ideas for your group. || ثلاثة أسئلة وثلاث أفكار لمجموعتكم.
+Trouver mon aventure || Find my adventure || اعثر على مغامرتي
+Avec qui venez-vous ? || Who are you coming with? || مع من ستأتون؟
+Entre amis || With friends || مع الأصدقاء
+En famille || With family || مع العائلة
+Entre collègues || With colleagues || مع زملاء العمل
+Avec une école ou un club || With a school or club || مع مدرسة أو ناد
+Quel âge a le plus jeune ? || How old is the youngest? || كم عمر أصغركم؟
+Moins de 6 ans || Under 6 || أقل من 6 سنوات
+6 à 9 ans || 6 to 9 || من 6 إلى 9 سنوات
+10 à 13 ans || 10 to 13 || من 10 إلى 13 سنة
+14 ans et plus || 14 and over || 14 سنة فأكثر
+De quoi avez-vous envie ? || What are you in the mood for? || ماذا ترغبون؟
+Jouer tranquillement || Easygoing games || اللعب بهدوء
+Relever des défis || Taking on challenges || خوض التحديات
+Avoir des frissons || Feeling a thrill || الشعور بالإثارة
+Dormir dans la nature || Sleeping in nature || النوم في الطبيعة
+Votre cap est trouvé ! || You've found your direction! || وجدتم وجهتكم!
+Tout choisir et réserver || Choose all and book || اختيار الكل والحجز
+Recommencer || Start again || البدء من جديد
+Ensemble, on va plus loin. || Together, we go further. || معا نمضي أبعد.
+STAGE ADRÉNALINE ! || Adrenaline camp! || معسكر الأدرينالين!
+Voir nos activités || See our activities || اكتشف أنشطتنا
+Yakoo Events est une agence événementielle spécialisée dans les activités de plein air, le team building et les aventures en nature. || Yakoo Events is an events agency specialising in outdoor activities, team building and nature adventures. || Yakoo Events وكالة فعاليات متخصصة في أنشطة الهواء الطلق وبناء روح الفريق والمغامرات في الطبيعة.
+"Créer des expériences qui transcendent le quotidien et forgent des liens durables." || "Creating experiences that rise above the everyday and build lasting bonds." || «نصنع تجارب تتجاوز المألوف وتبني روابط دائمة.»
+Vivez l'aventure, forgez les souvenirs. || Live the adventure, make the memories. || عيشوا المغامرة واصنعوا الذكريات.
+Yakoo Events — Agence Événementielle Aventure Tunisie || Yakoo Events — Adventure Events Agency in Tunisia || Yakoo Events — وكالة فعاليات ومغامرات في تونس
+Vivez des aventures inoubliables avec Yakoo Events. Accrobranche, kayak, paintball, team building et hébergement en Tunisie. Réservez dès maintenant ! || Enjoy unforgettable adventures with Yakoo Events. Treetop trail, kayak, paintball, team building and accommodation in Tunisia. Book now! || عيشوا مغامرات لا تُنسى مع Yakoo Events. مسار بين الأشجار وكاياك وكرات الطلاء وبناء روح الفريق وإقامة في تونس. احجزوا الآن!
+Fantous || Fantous || فانتوس
+Billard japonais || Japanese billiards || البلياردو الياباني
+Le pêcheur || The fishing game || لعبة الصياد
+Jeu du ballon || Ball game || لعبة الكرة
+Jenga géant || Giant Jenga || جينغا عملاقة
+Jenga game || Jenga || لعبة جينغا
+Domino géant || Giant dominoes || دومينو عملاق
+Dominou geant || Giant dominoes || دومينو عملاق
+Dama géant || Giant draughts || دامة عملاقة
+Dama geant || Giant draughts || دامة عملاقة
+# minute || # minutes || # دقائق^# دقيقة
+# minutes || # minutes || # دقائق^# دقيقة
+Jeux d'equlibre ballon || Ball balance game || لعبة التوازن بالكرة
+Jeux d'équilibre || Balance games || ألعاب التوازن
+Le pecheur || The fishing game || لعبة الصياد
+Jeux darts || Darts || رمي السهام الصغيرة
+Tir à l'arc pro || Pro archery || الرماية بالقوس للمحترفين
+Tir à l'arc professionnel || Professional archery || الرماية بالقوس الاحترافية
+Tir à l'arc fantouse || Fantous archery || الرماية بالقوس فانتوس
+Tapis twister || Twister mat || بساط تويستر
+Tapis twister géant || Giant Twister mat || بساط تويستر عملاق
+Tente de camping 2 personnes || 2-person camping tent || خيمة تخييم لشخصين
+Tentes 2 personnes || 2-person tents || خيام لشخصين
+Equipement de cuisine camping || Camp cooking equipment || معدات طبخ للتخييم
+Equipment de cuisine camping || Camp cooking equipment || معدات طبخ للتخييم
+Jeux d'écrous || Nuts and bolts game || لعبة الصواميل
+X O géant || Giant noughts and crosses || لعبة إكس أو عملاقة
+Water River Game || Water River Game || لعبة النهر المائي
+Jeux collectifs & animation || Group games & entertainment || ألعاب جماعية وتنشيط
+Jeux de challenge en équipe || Team challenge games || ألعاب تحد جماعية
+Animation et encadrement professionnel || Professional hosts and supervision || تنشيط وتأطير احترافي
+TEAM BUILDING FUN Une journée de cohésion & de challenge || Team building fun: a day of bonding and challenges || بناء الفريق بمرح: يوم من التلاحم والتحدي
+Hébergement : Capacité : 18 femmes + 20 hommes || Accommodation: sleeps 18 women and 20 men || الإقامة: 18 امرأة و20 رجلا
+Renforcer l'esprit d'équipe, la communication et la compétition positive || Strengthen team spirit, communication and healthy competition || تعزيز روح الفريق والتواصل والمنافسة الإيجابية
+ADVENTURE CHALLENGE Une expérience pleine d'adrénaline || Adventure challenge: an adrenaline-filled experience || تحدي المغامرة: تجربة مليئة بالأدرينالين
+Développer le leadership, le dépassement de soi et la confiance entre collaborateurs. || Build leadership, self-improvement and trust between colleagues. || تنمية القيادة وتجاوز الذات والثقة بين الزملاء.
+CAMP & CORPORATE EXPERIENCE Un séjour professionnel au cœur de l'aventure || Camp & corporate experience: a work retreat in the heart of adventure || مخيم وتجربة للشركات: إقامة مهنية في قلب المغامرة
+Créer une expérience complète entre travail, détente et cohésion. || Create a complete experience of work, relaxation and bonding. || تجربة متكاملة تجمع بين العمل والاسترخاء والتلاحم.
+Quelles sont les heures d'ouvertures ? || What are the opening hours? || ما هي أوقات العمل؟
+Horaires || Opening hours || أوقات العمل
+Restauration || Food || المأكولات
+Vous pouvez réserver directement via notre formulaire en ligne, par téléphone au +216 71 790 501, ou par email à promoscout.contact@gmail.com. Un acompte de 30% est requis pour confirmer la réservation. || You can book directly with our online form, by phone on +216 71 790 501, or by email at promoscout.contact@gmail.com. A 30% deposit is required to confirm the booking. || يمكنكم الحجز مباشرة عبر النموذج على الموقع، أو بالهاتف على الرقم ⁦+216 71 790 501⁩، أو بالبريد الإلكتروني promoscout.contact@gmail.com. يُطلب دفع عربون بنسبة 30% لتأكيد الحجز.
+Réservation || Booking || الحجز
+Équipement || Equipment || المعدات
+Âge & Accès || Age & access || العمر والدخول
+Accès || Getting here || الوصول
+Tableau blanc + Kit animation || Whiteboard + workshop kit || سبورة بيضاء مع لوازم التنشيط
+Tableau blanc magnétique 120×90cm, kit complet de 120 marqueurs, aimants et gomme. Idéal séminaires et team building. || Magnetic whiteboard, 120×90 cm, with a full kit of 120 markers, magnets and eraser. Ideal for seminars and team building. || سبورة بيضاء مغناطيسية 120×90 سم مع مجموعة كاملة من 120 قلما ومغناطيس وممحاة. مثالية للندوات وبناء الفريق.
+Salle de réunion || Meeting room || قاعة اجتماعات
+Lit de camp || Camp bed || سرير تخييم
+Table de camping pilante 4 tabourets || Folding camping table with 4 stools || طاولة تخييم قابلة للطي مع 4 مقاعد
+# photos || # photos || # صور^# صورة
+1 photo || 1 photo || صورة واحدة
 `;

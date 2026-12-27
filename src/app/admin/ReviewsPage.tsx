@@ -1,6 +1,7 @@
+/** @jsxImportSource ./i18n */
 import { useEffect, useState } from "react";
 import { Eye, Star, Trash2, X } from "lucide-react";
-import { toast } from "sonner";
+import { toast } from "./i18n/toast";
 import { supabase } from "../../supabaseClient";
 import { Card, ConfirmDialog, avatarColor, initials } from "./shared";
 
@@ -71,7 +72,7 @@ export default function ReviewsPage() {
             <thead>
               <tr style={{ background: "#F8F9FB" }}>
                 {["Client", "Activité", "Avis", "Note", "Statut", "Date", "Actions"].map(h => (
-                  <th key={h} className="px-4 py-3 text-left text-xs font-semibold" style={{ color: "#56637F" }}>{h}</th>
+                  <th key={h} className="px-4 py-3 text-start text-xs font-semibold" style={{ color: "#56637F" }}>{h}</th>
                 ))}
               </tr>
             </thead>
@@ -82,11 +83,11 @@ export default function ReviewsPage() {
                   <td className="px-4 py-3">
                     <div className="flex items-center gap-2">
                       <div className="w-8 h-8 rounded-full flex items-center justify-center text-xs font-semibold text-white flex-shrink-0" style={{ background: avatarColor(r.name) }}>{initials(r.name)}</div>
-                      <span className="text-xs font-medium whitespace-nowrap" style={{ color: "#1B2A4A" }}>{r.name}</span>
+                      <span translate="no" className="text-xs font-medium whitespace-nowrap" style={{ color: "#1B2A4A" }}>{r.name}</span>
                     </div>
                   </td>
                   <td data-label="Activité" className="px-4 py-3 text-xs" style={{ color: "#56637F" }}>{r.job}</td>
-                  <td data-label="Avis" className="px-4 py-3 text-xs max-w-xs truncate" style={{ color: "#56637F" }}>{r.review}</td>
+                  <td data-label="Avis" className="px-4 py-3 text-xs max-w-xs truncate" style={{ color: "#56637F" }}><span translate="no">{r.review}</span></td>
                   <td data-label="Note" className="px-4 py-3"><div className="flex gap-0.5">{Array.from({ length: 5 }).map((_, i) => <Star key={i} size={12} fill={i < r.rating ? "#F5A623" : "#E8EBF0"} color={i < r.rating ? "#F5A623" : "#E8EBF0"} />)}</div></td>
                   <td data-label="Statut" className="px-4 py-3">
                     <span className={`px-2.5 py-1 rounded-full text-xs font-medium ${r.status === "Publié" ? "bg-green-50 text-green-700 border border-green-200" : "bg-amber-50 text-amber-700 border border-amber-200"}`}>{r.status}</span>

@@ -140,6 +140,9 @@ const Grille = ({ x, y }: { x: number; y: number }) => <g transform={`translate(
 export function SidiBouSaid() {
   return (
     <g transform="translate(0 176)">
+      {/* La colline, puis les rochers du rivage : le village est posé sur la terre, pas sur l'eau */}
+      <path d="M470 40 Q560 4 640 -22 Q720 -84 850 -96 Q1000 -106 1080 -46 Q1150 -14 1270 40 Z" fill="#F6D596" />
+      <path d="M850 -96 Q1000 -106 1080 -46 Q1150 -14 1270 40 H1120 Q1040 -60 850 -96 Z" fill="#EFC67B" />
       <Palm x={640} y={2} h={82} lean={-1} />
       <House x={776} w={74} h={104} /><Grille x={798} y={-88} />
       <House x={690} w={96} h={66} door={32} dome />
@@ -147,6 +150,8 @@ export function SidiBouSaid() {
       <House x={840} w={104} h={78} door={16} /><Grille x={900} y={-58} />
       <House x={966} w={92} h={58} door={30} dome />
       <Palm x={1086} y={4} h={70} />
+      <path d="M560 40 L588 8 L622 2 L650 -6 L690 0 H1060 L1096 -4 L1130 6 L1172 40 Z" fill="#DDA552" /><path d="M650 -6 L690 0 H1060 L1096 -4 L1070 12 H700 Z" fill="#F0C27A" />
+      <path d="M352 14 q26 12 60 0 l-8 14 h-42 Z" fill={NAVY} /><path d="M380 10 V-44 L346 6 Z" fill="#fff" /><path d="M385 8 V-38 L412 6 Z" fill="#DDE2EC" />
     </g>
   );
 }

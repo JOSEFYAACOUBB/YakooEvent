@@ -1,14 +1,16 @@
-import { MotionToggle } from "./MotionBar";
 import { Facebook, Instagram, Youtube } from "lucide-react";
-import logo from "../../photos/logo-light.png";
+import logo from "../../photos/logo-crop.png";
 import { LEGAL } from "../../lib/legal-paths";
 import { SITE_DEFAULTS } from "../../lib/siteDefaults";
+import { usePastPhotos } from "./Gallery";
+import { MotionToggle } from "./MotionBar";
 import { Flag } from "./tunisia";
 import { useContent, useLang } from "./shared";
 
-export default function Footer({ links }: { links: { label: string; href: string }[] }) {
+export default function Footer({ links, root }: { links: { label: string; href: string }[]; root: string }) {
   const text = useContent();
   const { t } = useLang();
+  const past = usePastPhotos();
   const phone = text("footer_phone");
   const email = text("footer_email");
   const address = text("footer_address");
@@ -23,42 +25,41 @@ export default function Footer({ links }: { links: { label: string; href: string
   ];
 
   return (
-    <footer className="foot on-navy" style={{ background: "var(--navy-deep)" }}>
-      <div className="wrap">
-        <div className="foot-grid">
-          <div>
-            <img src={logo} alt="Yakoo Events" className="foot-logo" />
-            <p style={{ maxWidth: "38ch" }}>{text("footer_tagline")}</p>
-            <div className="foot-soc">
-              {socials.map(({ Icon, href, label }) => (
-                <a key={label} href={href} target="_blank" rel="noopener noreferrer" aria-label={label}><Icon size={20} /></a>
-              ))}
-            </div>
-          </div>
-          <div>
-            <h3>{t("Navigation")}</h3>
-            <ul>{links.map((l) => <li key={l.href}><a href={l.href}>{t(l.label)}</a></li>)}
-              <li><a href="/entreprises">{t("Entreprises")}</a></li>
-              <li><a href="/ecoles">{t("Écoles et clubs")}</a></li>
-            </ul>
-          </div>
-          <div>
-            <h3>{t("Contact")}</h3>
-            <ul>
-              <li><a href={`tel:${phone.replace(/\s+/g, "")}`}><bdi dir="ltr">{phone}</bdi></a></li>
-              <li><a href={`mailto:${email}`}><bdi dir="ltr">{email}</bdi></a></li>
-              <li><a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`} target="_blank" rel="noopener noreferrer">{address}</a></li>
-              <li style={{ paddingBlock: 6 }}>{t("Mar–Dim : 08h–18h")}</li>
-            </ul>
+    <footer className="foot on-navy">
+      <div className="wrap foot-top">
+        <div>
+          <p className="foot-say">{text("footer_tagline")}</p>
+          <a href={`${root}#reservation`} className="btn btn-amber">{t("Réserver")}</a>
+        </div>
+        <address>
+          <a className="foot-tel" href={`tel:${phone.replace(/\s+/g, "")}`}><bdi dir="ltr">{phone}</bdi></a>
+          <a href={`mailto:${email}`}><bdi dir="ltr">{email}</bdi></a>
+          <a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`} target="_blank" rel="noopener noreferrer">{address}</a>
+          <span>{t("Mar–Dim : 08h–18h")}</span>
+        </address>
+      </div>
+      <div className="zellige" aria-hidden="true" />
+      <div className="foot-bar">
+        <div className="wrap">
+          <a href={root || "#accueil"} className="foot-brand"><img src={logo} alt={t("Yakoo Events, accueil")} /></a>
+          <nav aria-label={t("Navigation")}>
+            {links.map((l) => <a key={l.href} href={l.href}>{t(l.label)}</a>)}
+            {past.length > 0 && <a href={`${root}#photos`}>{t("Nos événements passés")}</a>}
+            <a href="/entreprises">{t("Entreprises")}</a>
+            <a href="/ecoles">{t("Écoles et clubs")}</a>
+          </nav>
+          <div className="foot-soc">
+            {socials.map(({ Icon, href, label }) => (
+              <a key={label} href={href} target="_blank" rel="noopener noreferrer" aria-label={label}><Icon size={20} /></a>
+            ))}
           </div>
         </div>
-        <div className="zellige" aria-hidden="true" />
-        <div className="foot-end">
-          <span>Yakoo Events {new Date().getFullYear()}</span>
-          <span className="proud"><Flag label={t("Drapeau tunisien")} />{t("Fièrement tunisien")}</span>
-          <span>{t("Conçu par")} <a href="https://www.linkedin.com/in/youssef-ben-yaacoub-a390b8338/" target="_blank" rel="noopener noreferrer" style={{ textDecoration: "underline" }}>Youssef Ben Yaacoub</a></span>
-          <div>{Object.values(LEGAL).map(({ path, title }) => <a key={path} href={path}>{t(title)}</a>)}<MotionToggle /></div>
-        </div>
+      </div>
+      <div className="wrap foot-end">
+        <span>Yakoo Events {new Date().getFullYear()}</span>
+        <span className="proud"><Flag label={t("Drapeau tunisien")} />{t("Fièrement tunisien")}</span>
+        <span>{t("Conçu par")} <a href="https://www.linkedin.com/in/youssef-ben-yaacoub-a390b8338/" target="_blank" rel="noopener noreferrer" style={{ textDecoration: "underline" }}>Youssef Ben Yaacoub</a></span>
+        <div>{Object.values(LEGAL).map(({ path, title }) => <a key={path} href={path}>{t(title)}</a>)}<MotionToggle /></div>
       </div>
     </footer>
   );

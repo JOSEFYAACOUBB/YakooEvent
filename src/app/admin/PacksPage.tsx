@@ -1,6 +1,7 @@
+/** @jsxImportSource ./i18n */
 import { useEffect, useState } from "react";
 import { Plus, Trash2, X } from "lucide-react";
-import { toast } from "sonner";
+import { toast } from "./i18n/toast";
 import { SiteSetting } from "./SiteSetting";
 import { supabase } from "../../supabaseClient";
 import { confirmAction } from "./shared";

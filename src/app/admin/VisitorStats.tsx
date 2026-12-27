@@ -1,3 +1,5 @@
+/** @jsxImportSource ./i18n */
+import { tr } from "./i18n";
 import { useEffect, useState } from "react";
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { supabase } from "../../supabaseClient";
@@ -78,7 +80,7 @@ export default function VisitorStats({ received }: { received: (string | undefin
             <XAxis dataKey="label" tick={{ fontSize: 12, fill: "#56637F" }} axisLine={false} tickLine={false} minTickGap={24} />
             <YAxis allowDecimals={false} width={36} tick={{ fontSize: 12, fill: "#56637F" }} axisLine={false} tickLine={false} />
             <Tooltip cursor={{ fill: "rgba(27,42,74,0.05)" }} contentStyle={{ border: "1px solid rgba(27,42,74,0.14)", borderRadius: 4 }} />
-            <Bar dataKey="value" name="Visites" fill="#1B2A4A" radius={[3, 3, 0, 0]} />
+            <Bar dataKey="value" name={tr("Visites")} fill="#1B2A4A" radius={[3, 3, 0, 0]} />
           </BarChart>
         </ResponsiveContainer>
       </Card>

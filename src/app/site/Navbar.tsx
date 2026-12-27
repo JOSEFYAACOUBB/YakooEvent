@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Menu, X } from "lucide-react";
-import { ScrollRider } from "./scenery";
+import { LangFlag } from "./LangFlag";
+import { ScrollSun } from "./scenery";
 import { LANGS } from "../../lib/i18n";
 import { useLang } from "./shared";
 import logo from "../../photos/logo-crop.png";
@@ -9,7 +10,7 @@ function LangSwitch() {
   const { lang, setLang, t } = useLang();
   return (
     <div className="langs" role="group" aria-label={t("Langue")}>
-      {LANGS.map((l) => <button type="button" key={l.code} lang={l.code} aria-label={l.name} title={l.name} aria-pressed={lang === l.code} onClick={() => setLang(l.code)}>{l.short}</button>)}
+      {LANGS.map((l) => <button type="button" key={l.code} lang={l.code} aria-label={l.name} title={l.name} aria-pressed={lang === l.code} onClick={() => setLang(l.code)}><LangFlag code={l.code} /><span>{l.short}</span></button>)}
     </div>
   );
 }
@@ -17,6 +18,18 @@ function LangSwitch() {
 export default function Navbar({ links, root }: { links: { label: string; href: string }[]; root: string }) {
   const { t } = useLang();
   const [open, setOpen] = useState(false);
+  const [here, setHere] = useState("");
+
+  // La section qui passe au milieu de l'écran est soulignée dans le menu
+  useEffect(() => {
+    const ids = links.filter((l) => l.href.startsWith("#")).map((l) => l.href.slice(1)).join();
+    const watch = new IntersectionObserver((entries) => entries.forEach((e) => {
+      if (e.isIntersecting) setHere(`#${e.target.id}`);
+      else setHere((now) => (now === `#${e.target.id}` ? "" : now));
+    }), { rootMargin: "-45% 0px -54% 0px" });
+    ids.split(",").forEach((id) => { const el = id && document.getElementById(id); if (el) watch.observe(el); });
+    return () => watch.disconnect();
+  }, [links.map((l) => l.href).join()]);
 
   useEffect(() => {
     document.body.style.overflow = open ? "hidden" : "";
@@ -38,15 +51,15 @@ export default function Navbar({ links, root }: { links: { label: string; href: 
         <div className="wrap head-in">
           <a href={root || "#accueil"} className="head-logo" onClick={() => setOpen(false)}><img src={logo} alt={t("Yakoo Events, accueil")} /></a>
           <nav aria-label={t("Navigation principale")}>
-            {links.map((l) => <a key={l.href} href={l.href}>{t(l.label)}</a>)}
+            {links.map((l) => <a key={l.href} href={l.href} aria-current={here === l.href ? "location" : undefined}>{t(l.label)}</a>)}
           </nav>
           <LangSwitch />
-          <a href={`${root}#reservation`} className="btn btn-amber">{t("Réserver")}</a>
+          <a href={`${root}#reservation`} className="head-cta">{t("Réserver")}</a>
           <button type="button" className="menu-btn" onClick={() => setOpen(!open)} aria-expanded={open} aria-label={t(open ? "Fermer le menu" : "Ouvrir le menu")}>
             {open ? <X size={28} /> : <Menu size={28} />}
           </button>
         </div>
-        <ScrollRider />
+        <ScrollSun />
       </header>
       {open && (
         <nav className="menu" aria-label={t("Menu")}>

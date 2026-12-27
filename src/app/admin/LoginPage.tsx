@@ -1,3 +1,4 @@
+/** @jsxImportSource ./i18n */
 import { useState } from "react";
 import { Eye, EyeOff } from "lucide-react";
 import { supabase } from "../../supabaseClient";
@@ -70,7 +71,7 @@ export default function LoginPage({ onLogin }: { onLogin: () => void }) {
         </label>
         {error && <p role="alert" className="late">{error}</p>}
         <button type="submit" disabled={loading} className="a-btn a-btn-amber">{loading ? "Connexion..." : tr("Se connecter")}</button>
-        <button type="button" className="muted underline self-start" onClick={() => setLang(lang === "fr" ? "ar" : "fr")}>{lang === "fr" ? "العربية" : "Français"}</button>
+        <button type="button" className="muted underline self-start" translate="no" onClick={() => setLang(lang === "fr" ? "ar" : "fr")}>{lang === "fr" ? "العربية" : "Français"}</button>
       </form>
     </div>
   );

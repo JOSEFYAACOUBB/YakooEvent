@@ -1,5 +1,6 @@
+/** @jsxImportSource ./i18n */
 import { useEffect, useState } from "react";
-import { toast } from "sonner";
+import { toast } from "./i18n/toast";
 import { LANGS, type SiteLang } from "../../lib/i18n";
 import { LEGAL, LEGAL_FIELDS, LEGAL_TEXTS, type LegalPage } from "../../lib/legal";
 import { supabase } from "../../supabaseClient";

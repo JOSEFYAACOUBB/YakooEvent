@@ -18,7 +18,7 @@ function split(words: string[], count: number): string[] {
 }
 
 // Largeur estimée d'une ligne, en em, avant la mesure exacte
-const guess = (lines: string[]) => Math.max(...lines.map((l) => l.length)) * 0.84;
+const guess = (lines: string[]) => Math.max(...lines.map((l) => l.length)) * 0.5;
 
 export default function Hero() {
   const text = useContent();
@@ -26,7 +26,7 @@ export default function Hero() {
   const title = text("hero_title").trim();
   const words = title.split(/\s+/);
   const large = split(words, 2);
-  const small = split(words, 4);
+  const small = split(words, words.length > 4 ? 3 : 2);
 
   // Mesure le texte réel pour que le titre remplisse la largeur sans jamais dépasser
   const heading = useRef<HTMLHeadingElement>(null);

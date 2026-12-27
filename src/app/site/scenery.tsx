@@ -155,7 +155,7 @@ export function River({ from, to }: { from: string; to: string }) {
 export function Forest({ from, dusk }: { from: string; dusk?: boolean }) {
   return (
     <div className={`scene forest ${dusk ? "dusk" : ""}`} data-scroll="cover" style={dusk ? undefined : { background: from }} aria-hidden="true">
-      {dusk && <Move className="layer" y={[60, -30]}><Svg h={240}><circle cx="1080" cy="70" r="30" fill="#fff" /></Svg></Move>}
+      {dusk && <Move className="layer" y={["-4%", "40%"]}><Svg h={240}><circle cx="860" cy="96" r="50" fill={CREAM} /></Svg></Move>}
       <Move className="layer" y={[110, 0]} at={[0, 0.7]}><Svg h={240}><path d={FOREST.back} fill={FAR} /></Svg></Move>
       <Move className="layer" y={[170, 0]} at={[0, 0.7]}><Svg h={240}><path d={FOREST.front} fill={NAVY} /></Svg></Move>
       <div className="ground" />
@@ -169,7 +169,7 @@ const CRESTS = [ridge(101, 20, 80, 7, 130), ridge(137, 14, 84, 5, 130), ridge(17
 export function Crest({ to, back, shape = 0 }: { to: string; back: string; shape?: number }) {
   return (
     <div className="crest" data-scroll="cover" aria-hidden="true">
-      <Move className="layer" y={[70, 0]} at={[0, 0.8]}><Svg h={130}><path d={CRESTS[(shape + 1) % 3]} fill={back} transform="translate(0 -14)" /></Svg></Move>
+      <Move className="layer" y={["42%", "-7%"]} at={[0, 0.65]}><Svg h={130}><path d={CRESTS[(shape + 1) % 3]} fill={back} transform="translate(0 -10)" /></Svg></Move>
       <div className="layer"><Svg h={130}><path d={CRESTS[shape]} fill={to} /><rect x="-40" y="126" width="1560" height="20" fill={to} /></Svg></div>
     </div>
   );
@@ -179,7 +179,7 @@ export function Crest({ to, back, shape = 0 }: { to: string; back: string; shape
 export function Dunes({ from }: { from: string }) {
   return (
     <div className="scene dunes" data-scroll="cover" style={{ background: from }} aria-hidden="true">
-      <Move className="layer" y={[-50, 60]}><Svg h={240}><circle cx="700" cy="70" r="60" fill={AMBER} /></Svg></Move>
+      <Move className="layer" y={["0%", "34%"]}><Svg h={240}><circle cx="700" cy="70" r="60" fill={AMBER} /></Svg></Move>
       <Move className="layer" x={[-90, 90]}><Svg h={240} className="wide"><path d="M-200 240 V170 C60 150 230 20 430 34 C560 42 640 150 860 140 C1080 130 1190 60 1330 66 C1480 72 1560 130 1700 130 V240 Z" fill="#FFD588" /><path d="M430 34 C560 42 640 150 860 140 C700 190 480 160 430 34 Z" fill="#F8BE58" /><Ksar /></Svg></Move>
       <Move className="layer" x={[80, -80]}><Stage h={240} className="wide"><Caravan /></Stage><Svg h={240} className="wide"><path d="M-200 270 V120 C-20 90 120 190 380 196 C640 200 820 84 1040 92 C1240 100 1380 200 1700 176 V270 Z" fill={AMBER} /><path d="M1040 92 C1240 100 1380 200 1700 176 C1500 236 1160 232 1040 92 Z" fill="#E5941B" /></Svg></Move>
     </div>
@@ -240,45 +240,21 @@ export function Summit({ level }: { level: number }) {
   );
 }
 
-/** Le bord de l'en-tête est un câble : on y glisse à mesure qu'on descend la page. */
-export function ScrollRider() {
-  const on = useMotion();
-  const wide = useMedia("(min-width: 1100px)");
+/** Le soleil avance sur le bord de l'en-tête, du matin (haut de page) au soir. */
+export function ScrollSun() {
   const track = useRef<HTMLDivElement>(null);
-  const active = on && wide;
-  usePageTrack(track, active);
-  // Visible seulement pendant le défilement, pour ne jamais cacher un texte qu'on lit
-  useEffect(() => {
-    if (!active) return;
-    let timer = 0;
-    const show = () => {
-      track.current?.classList.toggle("on", window.scrollY > window.innerHeight);
-      window.clearTimeout(timer);
-      timer = window.setTimeout(() => track.current?.classList.remove("on"), 450);
-    };
-    window.addEventListener("scroll", show, { passive: true });
-    return () => { window.clearTimeout(timer); window.removeEventListener("scroll", show); };
-  }, [active]);
-  if (!active) return null;
-  return <div className="head-ride" aria-hidden="true"><div ref={track} className="head-track"><div><Rider halo /></div></div></div>;
+  const on = useMotion();
+  usePageTrack(track, on);
+  if (!on) return null;
+  return <div className="head-sun" aria-hidden="true"><div ref={track}><i /></div></div>;
 }
 
-function useMedia(query: string) {
-  const [match, setMatch] = useState(() => window.matchMedia(query).matches);
-  useEffect(() => {
-    const media = window.matchMedia(query), change = () => setMatch(media.matches);
-    media.addEventListener("change", change);
-    return () => media.removeEventListener("change", change);
-  }, [query]);
-  return match;
-}
-
-/** Fait entrer un bloc quand il arrive à l'écran. */
+/** Fait entrer un bloc quand il arrive à l'écran. Ce qu'un saut a dépassé est déjà en place si l'on remonte. */
 export function Reveal({ children, as: Tag = "div", kind = "up", delay = 0, className = "" }: { children: React.ReactNode; as?: "div" | "li" | "article"; kind?: "up" | "cut"; delay?: number; className?: string }) {
   const ref = useRef<any>(null);
   const [seen, setSeen] = useState(false);
   useEffect(() => {
-    const o = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setSeen(true); o.disconnect(); } }, { rootMargin: "0px 0px -8% 0px" });
+    const o = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setSeen(true); o.disconnect(); } }, { rootMargin: "99999px 0px 0px 0px" });
     o.observe(ref.current);
     return () => o.disconnect();
   }, []);

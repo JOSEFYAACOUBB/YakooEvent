@@ -1,6 +1,7 @@
+/** @jsxImportSource ./i18n */
 import { useEffect, useState } from "react";
 import { AlertCircle, Clock, Pencil, Plus, Trash2, UserRound, Users, X } from "lucide-react";
-import { toast } from "sonner";
+import { toast } from "./i18n/toast";
 import { uploadImage } from "../../lib/images";
 import { supabase } from "../../supabaseClient";
 import { Card, ConfirmDialog } from "./shared";
@@ -150,7 +151,7 @@ export default function ActivitiesPage() {
             <Card key={act.id} className="overflow-hidden">
               <div className="relative h-44 bg-gray-100">
                 <img src={act.image_url || "https://images.unsplash.com/photo-1504280390367-361c6d9f38f4?w=400&h=176&fit=crop"} alt={act.title} className="w-full h-full object-cover" />
-                <div className="absolute top-3 left-3 px-2 py-1 rounded-full text-xs font-semibold" style={{ background: "#1B2A4A", color: "white" }}>{act.category}</div>
+                <div className="absolute top-3 start-3 px-2 py-1 rounded-full text-xs font-semibold" style={{ background: "#1B2A4A", color: "white" }}>{act.category}</div>
               </div>
               <div className="p-4">
                 <h4 className="font-semibold text-sm mb-1" style={{ color: "#1B2A4A" }}>{act.title}</h4>
@@ -162,7 +163,7 @@ export default function ActivitiesPage() {
                 </div>
                 <div className="flex items-center gap-2">
                   <button onClick={() => openEdit(act)} className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg border transition-colors hover:bg-gray-50"><Pencil size={12} /> Modifier</button>
-                  <button aria-label={`Supprimer ${act.title}`} onClick={() => setConfirmDelete(act.id)} className="ml-auto w-7 h-7 rounded-lg flex items-center justify-center hover:bg-red-50 transition-colors"><Trash2 size={13} style={{ color: "#C8321F" }} /></button>
+                  <button aria-label={`Supprimer ${act.title}`} onClick={() => setConfirmDelete(act.id)} className="ms-auto w-7 h-7 rounded-lg flex items-center justify-center hover:bg-red-50 transition-colors"><Trash2 size={13} style={{ color: "#C8321F" }} /></button>
                 </div>
               </div>
             </Card>

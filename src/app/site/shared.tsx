@@ -37,6 +37,13 @@ export const NAV_LINKS = [
 
 export const today = () => new Date().toISOString().slice(0, 10);
 
+/** « DOMINO GÉANT » → « Domino géant » : un nom tout en capitales crie et se lit mal. */
+export const calm = (title: string) => {
+  const s = title.trim().replace(/\s+/g, " ");
+  const rest = s.length > 4 && s === s.toUpperCase() ? s.slice(1).toLowerCase() : s.slice(1);
+  return s.charAt(0).toUpperCase() + rest;
+};
+
 export function Modal({ onClose, label, wide, photo, children }: { onClose: () => void; label: string; wide?: boolean; photo?: boolean; children: React.ReactNode }) {
   const { t } = useLang();
   const box = useRef<HTMLDivElement>(null);

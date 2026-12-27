@@ -17,11 +17,23 @@ for (const line of DICTIONARY.trim().split("\n")) {
   base.ar[norm(fr)] = ar;
 }
 
+// Sens inverse : un texte écrit en arabe ou en anglais dans l'admin retrouve son original français
+const source: Record<string, string> = {};
+for (const line of DICTIONARY.trim().split("\n")) {
+  const [fr, en, ar] = line.split(" || ");
+  if (/[#^{]/.test(line)) continue;
+  // Un seul mot anglais peut vouloir dire autre chose en français (« Location ») : on ne le devine pas
+  for (const [text, sure] of [[ar, true], [en, en.trim().includes(" ")]] as [string, boolean][]) {
+    const key = norm(text);
+    if (sure && !(key in base.en) && !(key in source)) source[key] = fr;
+  }
+}
+
 const NUMBER = /\d+(?:[.,]\d+)?(?:\s?[–-]\s?\d+)?/g;
 /** Garde un numéro ou une plage dans le bon ordre au milieu d'un texte arabe. */
 export const ltr = (s: string) => `\u2066${s}\u2069`;
 
-/** Traductions ajoutées dans l'admin, enregistrées dans site_content (i18n_en, i18n_ar). */
+/** Traductions ajoutées dans l'admin, enregistrées dans site_content (i18n_fr, i18n_en, i18n_ar). */
 export function parseCustom(json?: string): Record<string, string> {
   try {
     const value = JSON.parse(json || "{}");
@@ -31,9 +43,11 @@ export function parseCustom(json?: string): Record<string, string> {
 
 /** Traduction d'un texte français, ou undefined s'il n'y en a pas. */
 export function lookup(lang: SiteLang, text: string, custom: Record<string, string> = {}): string | undefined {
-  if (lang === "fr") return text;
+  const original = source[norm(text)];
+  if (lang === "fr") return custom[norm(text)] || original || (/\p{Script=Arabic}/u.test(text) ? undefined : text);
+  if (lang === "ar" && /\p{Script=Arabic}/u.test(text)) return custom[norm(text)] || text;
   const key = norm(text);
-  const exact = custom[key] || base[lang][key];
+  const exact = custom[key] || base[lang][key] || (original && base[lang][norm(original)]);
   if (exact) return exact;
   const numbers = key.match(NUMBER);
   if (!numbers) return undefined;

@@ -1,5 +1,7 @@
+/** @jsxImportSource ./i18n */
+import { tr } from "./i18n";
 import { useEffect, useState } from "react";
-import { toast } from "sonner";
+import { toast } from "./i18n/toast";
 import { lookup, norm, parseCustom } from "../../lib/i18n";
 import { SITE_DEFAULTS } from "../../lib/siteDefaults";
 import { supabase } from "../../supabaseClient";
@@ -8,9 +10,10 @@ import { Card } from "./shared";
 type Texts = Record<string, string>;
 const CONTENT_KEYS = ["hero_title", "hero_subtitle", "hero_cta1_text", "hero_cta2_text", "about_mission", "about_vision", "footer_tagline", "footer_address", "seo_title", "seo_description"];
 
-/** Anglais et arabe des textes que l'équipe écrit en français dans l'admin. */
+/** Anglais et arabe des textes que l'équipe que l'équipe écrit dans l'admin, en français, en anglais ou en arabe. */
 export default function TranslationsTab() {
   const [texts, setTexts] = useState<string[]>([]);
+  const [fr, setFr] = useState<Texts>({});
   const [en, setEn] = useState<Texts>({});
   const [ar, setAr] = useState<Texts>({});
   const [ready, setReady] = useState(false);
@@ -27,7 +30,7 @@ export default function TranslationsTab() {
       supabase.from("booking_options").select("category,name"),
       supabase.from("faq").select("*"),
       supabase.from("materiels").select("*"),
-      supabase.from("gallery").select("caption,category"),
+      supabase.from("gallery").select("*"),
     ]);
     // Sans les traductions déjà enregistrées, un enregistrement les effacerait
     if (content.error) { setFailed(true); setReady(true); return; }
@@ -38,13 +41,13 @@ export default function TranslationsTab() {
     for (const o of (options.data || []) as any[]) found.push(o.category, o.name);
     for (const f of (faq.data || []) as any[]) found.push(f.question, f.answer);
     for (const m of (gear.data || []) as any[]) found.push(m.name, m.category, m.description, m.condition, m.location);
-    for (const g of (gallery.data || []) as any[]) found.push(g.caption, g.category);
+    for (const g of (gallery.data || []) as any[]) found.push(g.outing, g.caption, g.category);
     const unique = new Map<string, string>();
     for (const t of found) if (typeof t === "string" && /\p{L}/u.test(t) && !unique.has(norm(t))) unique.set(norm(t), t.trim());
     const list = [...unique.values()];
-    const cEn = parseCustom(saved.i18n_en), cAr = parseCustom(saved.i18n_ar);
-    setEn(cEn); setAr(cAr); setTexts(list);
-    setMissing(new Set(list.filter((t) => !lookup("en", t, cEn) || !lookup("ar", t, cAr)).map(norm)));
+    const cFr = parseCustom(saved.i18n_fr), cEn = parseCustom(saved.i18n_en), cAr = parseCustom(saved.i18n_ar);
+    setFr(cFr); setEn(cEn); setAr(cAr); setTexts(list);
+    setMissing(new Set(list.filter((t) => !lookup("fr", t, cFr) || !lookup("en", t, cEn) || !lookup("ar", t, cAr)).map(norm)));
     setFailed(false); setReady(true);
   };
   useEffect(() => { load(); }, []);
@@ -53,6 +56,7 @@ export default function TranslationsTab() {
     setSaving(true);
     const clean = (m: Texts) => JSON.stringify(Object.fromEntries(Object.entries(m).filter(([, v]) => v.trim()).map(([k, v]) => [k, v.trim()])));
     const { error } = await supabase.from("site_content").upsert([
+      { key_name: "i18n_fr", content_value: clean(fr), description: "Traductions françaises" },
       { key_name: "i18n_en", content_value: clean(en), description: "Traductions anglaises" },
       { key_name: "i18n_ar", content_value: clean(ar), description: "Traductions arabes" },
     ], { onConflict: "key_name" });
@@ -72,9 +76,9 @@ export default function TranslationsTab() {
     <Card className="p-5 space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h3 className="font-semibold text-sm" style={{ color: "#1B2A4A" }}>Anglais et arabe</h3>
+          <h3 className="font-semibold text-sm" style={{ color: "#1B2A4A" }}>Français, anglais et arabe</h3>
           <p className="text-xs mt-1" style={{ color: "#56637F" }}>
-            {missing.size ? `${missing.size} texte${missing.size > 1 ? "s" : ""} à traduire. Sans traduction, le site affiche le français.` : "Tout est traduit."}
+            {missing.size ? `${missing.size} texte${missing.size > 1 ? "s" : ""} à traduire. Sans traduction, le site affiche le texte tel que vous l'avez écrit.` : "Tout est traduit."}
           </p>
         </div>
         <label className="flex items-center gap-2 text-sm" style={{ color: "#1B2A4A" }}>
@@ -85,10 +89,11 @@ export default function TranslationsTab() {
         const k = norm(t);
         const rows = t.length > 70 ? 4 : 1;
         return (
-          <div key={k} className="grid gap-2 md:grid-cols-3 py-3 border-t" style={{ borderColor: "rgba(27,42,74,0.1)" }}>
-            <p className="text-sm" style={{ color: "#1B2A4A" }}>{t}</p>
-            <textarea aria-label={`Anglais : ${t}`} rows={rows} className={field} style={look} placeholder={lookup("en", t) || "Anglais"} value={en[k] || ""} onChange={(e) => setEn({ ...en, [k]: e.target.value })} />
-            <textarea aria-label={`Arabe : ${t}`} rows={rows} dir="rtl" className={field} style={look} placeholder={lookup("ar", t) || "العربية"} value={ar[k] || ""} onChange={(e) => setAr({ ...ar, [k]: e.target.value })} />
+          <div key={k} className="grid gap-2 md:grid-cols-4 py-3 border-t" style={{ borderColor: "rgba(27,42,74,0.1)" }}>
+            <p translate="no" className="text-sm" style={{ color: "#1B2A4A" }}>{t}</p>
+            <textarea translate="no" aria-label={tr(`Français : ${t}`)} rows={rows} className={field} style={look} placeholder={tr(lookup("fr", t) ? "Déjà en français" : "Français")} value={fr[k] || ""} onChange={(e) => setFr({ ...fr, [k]: e.target.value })} />
+            <textarea translate="no" aria-label={tr(`Anglais : ${t}`)} rows={rows} className={field} style={look} placeholder={lookup("en", t) || tr("Anglais")} value={en[k] || ""} onChange={(e) => setEn({ ...en, [k]: e.target.value })} />
+            <textarea translate="no" aria-label={tr(`Arabe : ${t}`)} rows={rows} dir="rtl" className={field} style={look} placeholder={lookup("ar", t) || "العربية"} value={ar[k] || ""} onChange={(e) => setAr({ ...ar, [k]: e.target.value })} />
           </div>
         );
       })}

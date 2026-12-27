@@ -16,7 +16,7 @@ export function Tale({ hour, children }: { hour: number | "nuit"; children: stri
           ? <path d="M4 -29 A9 9 0 1 0 8 -15 A8 8 0 0 1 4 -29 Z" className="tale-sun" />
           : <circle cx={22 * Math.cos(a)} cy={-22 * Math.sin(a)} r="7.5" className="tale-sun" />}
       </svg>
-      <span>{t(children)}</span>
+      <span>{t(children).replace(/ ([:;!?])/g, "\u00a0$1")}</span>
     </p>
   );
 }

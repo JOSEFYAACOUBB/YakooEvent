@@ -1,3 +1,4 @@
+/** @jsxImportSource ./i18n */
 import { waUrl } from "../../lib/whatsapp";
 import { createContext, useContext, useEffect, useState } from "react";
 

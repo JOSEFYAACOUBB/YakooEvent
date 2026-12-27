@@ -1,3 +1,5 @@
+/** @jsxImportSource ./i18n */
+import { tr } from "./i18n";
 import { useState } from "react";
 import { MessageCircle, Phone } from "lucide-react";
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
@@ -63,7 +65,7 @@ export default function DashboardPage({ reservations, unread, pendingReviews, on
           {waiting.slice(0, 6).map(r => (
             <div key={r.id} className="row flex-wrap wait-row">
               <Day day={r.day} late={r.day < today} />
-              <button className="grow text-start" onClick={() => onOpen(r.id)}><b>{r.client}</b><span className="muted">{r.activity || "Activité non précisée"}, {r.persons} pers.</span></button>
+              <button className="grow text-start" onClick={() => onOpen(r.id)}><b translate="no">{r.client}</b><span className="muted">{r.activity || "Activité non précisée"}, {r.persons} pers.</span></button>
               <span className="flex gap-1.5">
                 {r.phone && <a className="a-btn a-btn-line btn-icon" href={`tel:${r.phone.replace(/[^+\d]/g, "")}`} aria-label={`Appeler ${r.client}`} title="Appeler"><Phone size={16} /></a>}
                 {r.phone && <a className="a-btn a-btn-line btn-icon" href={waLink(r)} target="_blank" rel="noopener" aria-label={`Écrire à ${r.client} sur WhatsApp`} title="WhatsApp"><MessageCircle size={16} /></a>}
@@ -95,9 +97,9 @@ export default function DashboardPage({ reservations, unread, pendingReviews, on
             <ResponsiveContainer width="100%" height={230}>
               <BarChart data={chart}>
                 <CartesianGrid stroke="rgba(27,42,74,0.1)" vertical={false} />
-                <XAxis dataKey="label" tick={{ fontSize: 13, fill: "#56637F" }} axisLine={false} tickLine={false} minTickGap={8} />
+                <XAxis dataKey="label" tickFormatter={tr} tick={{ fontSize: 13, fill: "#56637F" }} axisLine={false} tickLine={false} minTickGap={8} />
                 <YAxis allowDecimals={false} width={38} tick={{ fontSize: 13, fill: "#56637F" }} axisLine={false} tickLine={false} />
-                <Tooltip cursor={{ fill: "rgba(27,42,74,0.05)" }} formatter={(v: number) => [v, "Demandes"]} />
+                <Tooltip cursor={{ fill: "rgba(27,42,74,0.05)" }} formatter={(v: number) => [v, tr("Demandes")]} />
                 <Bar dataKey="n" fill="#F5A623" maxBarSize={38} isAnimationActive={false} />
               </BarChart>
             </ResponsiveContainer>

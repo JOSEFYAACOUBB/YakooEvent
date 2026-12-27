@@ -1,0 +1,35 @@
+/*
+ * Polices, une par rôle. Le navigateur prend la première pour le français et l'anglais, la seconde pour l'arabe.
+ *   --title  : titres            Tanker             / El Messiri
+ *   --text   : textes, boutons   Plus Jakarta Sans  / IBM Plex Sans Arabic
+ *   --note   : citations, notes  Caveat             / Amiri
+ *   --mono   : prix, durées      Space Mono         / IBM Plex Sans Arabic
+ */
+@import "@fontsource-variable/plus-jakarta-sans/wght.css";
+@import "@fontsource-variable/caveat/wght.css";
+@import "@fontsource/space-mono/400.css";
+@import "@fontsource/space-mono/700.css";
+@import "@fontsource-variable/el-messiri/wght.css";
+@import "@fontsource/ibm-plex-sans-arabic/arabic-400.css";
+@import "@fontsource/ibm-plex-sans-arabic/arabic-500.css";
+@import "@fontsource/ibm-plex-sans-arabic/arabic-600.css";
+@import "@fontsource/ibm-plex-sans-arabic/arabic-700.css";
+@import "@fontsource/amiri/arabic-700.css";
+
+/*
+ * Tanker (Indian Type Foundry, licence gratuite Fontshare) vient de l'adresse officielle de Fontshare :
+ * sa licence interdit de mettre le fichier dans un dépôt public. Même adresse préchargée dans index.html.
+ * Une seule graisse, déclarée pour toutes : sinon le navigateur l'épaissit artificiellement.
+ */
+@font-face {
+  font-family: "Tanker"; font-style: normal; font-weight: 1 1000; font-display: swap; size-adjust: 108%;
+  src: url("https://cdn.fontshare.com/wf/ATKS7EHYU4PKFTXRA4UFAHPY7XS75QMY/OYTCFLQCR7FVKK7FIO7TCJPY4YG22I3S/GKSURDSYOFIC3Y6F5SMWSENDSAB2YMKC.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+2000-206F, U+20AC, U+2122, U+2212;
+}
+
+:root {
+  --title: "Tanker", "El Messiri Variable", Impact, sans-serif;
+  --text: "Plus Jakarta Sans Variable", "IBM Plex Sans Arabic", system-ui, sans-serif;
+  --note: "Caveat Variable", "Amiri", cursive;
+  --mono: "Space Mono", "IBM Plex Sans Arabic", monospace;
+}
