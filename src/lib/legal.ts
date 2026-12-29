@@ -71,12 +71,12 @@ If you appear in a photo and want it removed, or if something here is wrong, wri
     fr: `Cette page explique quelles informations nous recevons quand vous utilisez ce site, et ce que nous en faisons. Vos données sont protégées par la loi tunisienne n° 2004-63 du 27 juillet 2004.
 
 ## Ce que vous nous donnez
-Réservation : votre nom, votre téléphone, votre email si vous le souhaitez, la date, le nombre de personnes, vos choix et votre message.
+Réservation : votre nom, votre téléphone, votre email, la date, le nombre de personnes, vos choix et votre message.
 Contact et devis : votre nom, votre email, votre téléphone si vous l'indiquez, et votre message.
 Avis : votre nom, l'activité, votre note et votre texte. Le nom et le texte sont publiés sur le site après validation.
 
 ## Pourquoi nous les utilisons
-Pour répondre à votre demande, organiser votre journée et vous confirmer votre réservation. Si vous laissez votre email, vous recevez aussi un rappel la veille et une seule demande d'avis après la sortie. Nous ne vendons pas vos données et nous ne les utilisons pas pour de la publicité.
+Pour répondre à votre demande, organiser votre journée et vous envoyer par email la confirmation de votre réservation, ou son annulation. Vous recevez aussi un rappel la veille et une seule demande d'avis après la sortie. Nous ne vendons pas vos données et nous ne les utilisons pas pour de la publicité.
 
 ## Qui peut les voir
 Notre équipe, et les prestataires techniques qui font fonctionner le site (hébergement, données, emails, photos). Leurs serveurs peuvent se trouver hors de Tunisie. Si vous nous écrivez sur WhatsApp, les règles de WhatsApp s'appliquent aussi.
@@ -95,12 +95,12 @@ Si notre réponse ne vous convient pas, vous pouvez contacter l'Instance nationa
     en: `This page explains what information we receive when you use this website and what we do with it. Your data is protected by Tunisian law no. 2004-63 of 27 July 2004.
 
 ## What you give us
-Booking: your name, your phone number, your email if you wish, the date, the number of people, your choices and your message.
+Booking: your name, your phone number, your email, the date, the number of people, your choices and your message.
 Contact and quotes: your name, your email, your phone number if you add it, and your message.
 Reviews: your name, the activity, your rating and your text. The name and text are published on the website once approved.
 
 ## Why we use it
-To answer your request, organise your day and confirm your booking. If you leave your email, you also get a reminder the day before and a single review request after the outing. We do not sell your data or use it for advertising.
+To answer your request, organise your day and email you when your booking is confirmed or cancelled. You also get a reminder the day before and a single review request after the outing. We do not sell your data or use it for advertising.
 
 ## Who can see it
 Our team, and the technical providers that run the website (hosting, data, emails, photos). Their servers may be outside Tunisia. If you write to us on WhatsApp, WhatsApp's own rules also apply.
@@ -119,12 +119,12 @@ If our answer does not satisfy you, you can contact Tunisia's data protection au
     ar: `توضح هذه الصفحة المعلومات التي نتلقاها عند استعمالكم هذا الموقع وما نفعله بها. بياناتكم محمية بالقانون التونسي عدد 63 لسنة 2004 المؤرخ في 27 جويلية 2004.
 
 ## ما تقدمونه لنا
-الحجز: الاسم والهاتف والبريد الإلكتروني إن رغبتم، والتاريخ وعدد الأشخاص واختياراتكم ورسالتكم.
+الحجز: الاسم والهاتف والبريد الإلكتروني والتاريخ وعدد الأشخاص واختياراتكم ورسالتكم.
 الاتصال وطلب عرض السعر: الاسم والبريد الإلكتروني والهاتف إن ذكرتموه ورسالتكم.
 الآراء: الاسم والنشاط والتقييم والنص. يُنشر الاسم والنص على الموقع بعد الموافقة عليهما.
 
 ## لماذا نستعملها
-للرد على طلبكم وتنظيم يومكم وتأكيد حجزكم. إذا تركتم بريدكم الإلكتروني، تصلكم أيضا رسالة تذكير قبل يوم وطلب رأي واحد بعد الخرجة. لا نبيع بياناتكم ولا نستعملها للإعلانات.
+للرد على طلبكم وتنظيم يومكم وإعلامكم بالبريد الإلكتروني بتأكيد حجزكم أو إلغائه. تصلكم أيضا رسالة تذكير قبل يوم وطلب رأي واحد بعد الخرجة. لا نبيع بياناتكم ولا نستعملها للإعلانات.
 
 ## من يمكنه الاطلاع عليها
 فريقنا ومزودو الخدمات التقنية الذين يشغّلون الموقع (الاستضافة والبيانات والبريد الإلكتروني والصور). قد توجد خوادمها خارج تونس. وإذا راسلتمونا على واتساب فتنطبق أيضا قواعد واتساب.

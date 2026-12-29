@@ -32,7 +32,7 @@ const SITE_URL = `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL || 'yakoo-
 
 /** Adresse du site dans index.html, robots.txt et sitemap.xml. */
 function searchFiles(): Plugin {
-  const paths = ['/', '/entreprises', '/ecoles', '/preparer', '/mentions-legales', '/confidentialite', '/cgv']
+  const paths = ['/', '/entreprises', '/ecoles', '/preparer', '/repas', '/mentions-legales', '/confidentialite', '/cgv']
   const langs = [['fr', ''], ['en', '?lang=en'], ['ar', '?lang=ar']]
   const alternates = (path: string) => [...langs, ['x-default', '']]
     .map(([lang, query]) => `    <xhtml:link rel="alternate" hreflang="${lang}" href="${SITE_URL}${path}${query}"/>`)

@@ -39,3 +39,6 @@ export function usePublicForm(table: "reservations" | "contacts" | "reviews", fa
   };
   return { trap, send };
 }
+
+/** Même règle que la base, qui n'écrit qu'aux adresses de cette forme. */
+export const isEmail = (x: string) => /^[^@\s,;<>"]+@[^@\s,;<>"]+\.[^@\s,;<>"]+$/.test(x.trim());

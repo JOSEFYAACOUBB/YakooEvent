@@ -1,18 +1,23 @@
 /** @jsxImportSource ./i18n */
 import { tr } from "./i18n";
 import { useState } from "react";
-import { MessageCircle, Phone } from "lucide-react";
+import { BarChart2, CalendarPlus, ImagePlus, MessageCircle, Phone, Tag, Type, Wallet } from "lucide-react";
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { FAR, MID, NAVY, pines, ridge } from "../site/scenery";
 import { FlagPole } from "../site/tunisia";
+import { CreditNotice } from "./Credits";
 import { type Page, type Reservation, StatusBadge, isoDay, waLink } from "./shared";
 
 const ART = { far: ridge(11, 10, 90, 7, 200), mid: ridge(29, 50, 90, 6, 200), trees: pines(7, 180, 22, 50, 15, 200) };
+const QUICK: [typeof Tag, string, Page, string?][] = [
+  [CalendarPlus, "Ajouter une réservation", "reservations", "nouvelle"], [Wallet, "Noter une dépense", "finances", "depense"], [ImagePlus, "Ajouter des photos", "gallery"],
+  [Tag, "Changer un prix", "packs"], [Type, "Modifier les textes du site", "content"], [BarChart2, "Voir les graphiques", "stats"],
+];
 const plural = (n: number, one: string, many = one + "s") => `${n} ${n > 1 ? many : one}`;
 
 export default function DashboardPage({ reservations, unread, pendingReviews, onNavigate, onOpen, onConfirm }: {
   reservations: Reservation[]; unread: number; pendingReviews: number;
-  onNavigate: (p: Page) => void; onOpen: (id: string) => void; onConfirm: (id: string) => void;
+  onNavigate: (p: Page, part?: string) => void; onOpen: (id: string) => void; onConfirm: (id: string) => void;
 }) {
   const [period, setPeriod] = useState<"jours" | "mois">("mois");
   const now = new Date(), today = isoDay(now);
@@ -51,11 +56,20 @@ export default function DashboardPage({ reservations, unread, pendingReviews, on
         </svg>
       </section>
 
+      <CreditNotice onOpen={() => onNavigate("finances")} />
+
       <section className="todo" aria-label="À traiter">
         <button onClick={() => onNavigate("reservations")}><strong>{waiting.length}</strong><span>À confirmer</span></button>
         <button onClick={() => onNavigate("messages")}><strong>{unread}</strong><span>{unread > 1 ? "Messages non lus" : "Message non lu"}</span></button>
         <button onClick={() => onNavigate("reviews")}><strong>{pendingReviews}</strong><span>Avis à valider</span></button>
         <button onClick={() => onNavigate("calendar")}><strong>{week.reduce((n, r) => n + r.persons, 0)}</strong><span>Personnes attendues sous 7 jours</span></button>
+      </section>
+
+      <section aria-labelledby="quick">
+        <h2 id="quick" className="text-lg font-semibold mb-3">Que voulez-vous faire ?</h2>
+        <div className="quick">
+          {QUICK.map(([Icon, label, page, part]) => <button key={label} onClick={() => onNavigate(page, part)}><Icon size={22} aria-hidden="true" /><span>{label}</span></button>)}
+        </div>
       </section>
 
       <div className="dash">

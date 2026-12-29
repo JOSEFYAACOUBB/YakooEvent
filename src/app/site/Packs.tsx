@@ -3,7 +3,7 @@ import TrackLink from "./TrackLink";
 import { useContext, useEffect, useState } from "react";
 import { Check, Minus } from "lucide-react";
 import { supabase } from "../../supabaseClient";
-import { usePublicForm } from "../../lib/forms";
+import { isEmail, usePublicForm } from "../../lib/forms";
 import { Reveal, Summit } from "./scenery";
 import { track } from "../../lib/track";
 import { PrivacyNote } from "./PrivacyNote";
@@ -128,6 +128,8 @@ export default function Packs() {
       return;
     }
 
+    if (!isEmail(email)) { alert(t("Indiquez une adresse email valide, par exemple nom@exemple.com.")); return; }
+
     const full = problem(date, people);
     if (full) { alert(full); return; }
 
@@ -142,7 +144,7 @@ export default function Packs() {
       contact_name: name,
       contact_phone: phone,
       notes: dbNotes,
-      booking_details: { pack: selectedPack.tier, activities: selectedPack.description, lang, track, ...(email.trim() ? { email: email.trim() } : {}) },
+      booking_details: { pack: selectedPack.tier, activities: selectedPack.description, lang, track, email: email.trim() },
       status: 'pending'
     });
 
@@ -219,9 +221,9 @@ export default function Packs() {
                 <input id="pack-phone" className="inp" type="tel" autoComplete="tel" required placeholder="+216 XX XXX XXX" value={phone} onChange={e => setPhone(e.target.value)} />
               </div>
               <div className="field">
-                <label htmlFor="pack-email">{t("Email (optionnel)")}</label>
-                <input id="pack-email" className="inp" type="email" autoComplete="email" maxLength={254} value={email} onChange={e => setEmail(e.target.value)} />
-                <span className="note">{t("Pour recevoir la confirmation par email.")}</span>
+                <label htmlFor="pack-email">{t("Email")}</label>
+                <input id="pack-email" className="inp" type="email" autoComplete="email" maxLength={254} required value={email} onChange={e => setEmail(e.target.value)} />
+                <span className="note">{t("Pour recevoir la confirmation, ou être prévenu en cas d'annulation.")}</span>
               </div>
               <div className="form-2">
                 <div className="field">

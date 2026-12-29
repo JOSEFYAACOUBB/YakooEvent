@@ -339,8 +339,8 @@ Familles et amis || Family and friends || العائلة والأصدقاء
 Cette date est complète. Choisissez un autre jour. || This date is fully booked. Please choose another day. || هذا التاريخ مكتمل. اختر يوما آخر.
 Places restantes ce jour-là : #. Choisissez un autre jour, réduisez le groupe ou appelez-nous. || Places left that day: #. Choose another day, reduce the group or call us. || الأماكن المتبقية في ذلك اليوم: #. اختر يوما آخر أو قلل عدد المجموعة أو اتصل بنا.
 Il ne reste plus assez de places ce jour-là. Choisissez une autre date, ou appelez-nous. || There are not enough places left that day. Choose another date, or call us. || لم تعد هناك أماكن كافية في ذلك اليوم. اختر تاريخا آخر أو اتصل بنا.
-Email (optionnel) || Email (optional) || البريد الإلكتروني (اختياري)
-Pour recevoir la confirmation par email. || To receive your confirmation by email. || لتلقي التأكيد عبر البريد الإلكتروني.
+Indiquez une adresse email valide, par exemple nom@exemple.com. || Enter a valid email address, for example name@example.com. || أدخل بريدا إلكترونيا صحيحا، مثل name@example.com.
+Pour recevoir la confirmation, ou être prévenu en cas d'annulation. || To receive your confirmation, or be told if the booking is cancelled. || لتلقي التأكيد، أو لإعلامكم في حال الإلغاء.
 Vous recevrez aussi un email dès que la réservation sera confirmée. || You will also receive an email once the booking is confirmed. || ستصلكم أيضا رسالة إلكترونية عند تأكيد الحجز.
 Vos informations servent seulement à traiter votre demande. || Your information is only used to handle your request. || تُستعمل معلوماتكم فقط لمعالجة طلبكم.
 Conditions de vente || Terms of sale || شروط البيع
@@ -594,4 +594,30 @@ Chargement... || Loading... || جار التحميل...
 Voir l'itinéraire || Get directions || عرض الطريق
 Ce lien est privé : ne le partagez qu'avec votre groupe. La page se met à jour toute seule. || This link is private: only share it with your group. The page updates by itself. || هذا الرابط خاص: لا تشاركوه إلا مع مجموعتكم. تتحدث الصفحة تلقائيا.
 Oublier sur cet appareil || Forget on this device || حذف من هذا الجهاز
+Ça creuse, l'aventure. À table ! || Adventure makes you hungry. Lunch is ready! || المغامرة تفتح الشهية. هيا إلى المائدة!
+Chez Yakoo, on joue. Et on mange ! || At Yakoo, we play. And we eat! || في ياكو نلعب، ونأكل أيضا!
+Choisissez vos activités, puis la formule repas qui va avec. Nous préparons tout, vous n'avez qu'à vous asseoir. || Choose your activities, then the meal to go with them. We prepare everything, you just take a seat. || اختاروا أنشطتكم، ثم الوجبة التي تناسبها. نحن نجهز كل شيء، وما عليكم إلا الجلوس.
+La carte des repas || The meal menu || قائمة الوجبات
+Carte des repas || Meal menu || قائمة الوجبات
+Voir la carte des repas || See the meal menu || اكتشفوا قائمة الوجبات
+Quatre formules pour votre groupe, du petit-déjeuner au repas de fin de journée. || Four options for your group, from breakfast to the end-of-day meal. || أربع صيغ لمجموعتكم، من فطور الصباح إلى وجبة آخر النهار.
+Télécharger la carte en PDF || Download the menu (PDF) || تحميل القائمة بصيغة PDF
+Préparation... || Preparing... || جار التحضير...
+Le PDF n'a pas pu être créé. Réessayez. || The PDF could not be created. Please try again. || تعذر إنشاء الملف. حاولوا مرة أخرى.
+Menu sur demande || Menu on request || القائمة عند الطلب
+Dès # personnes || From # people || ابتداء من # أشخاص
+On met la table ? || Shall we set the table? || هل نجهز المائدة؟
+Bonjour Yakoo Events, je voudrais une formule repas pour mon groupe. || Hello Yakoo Events, I would like a meal for my group. || مرحبا Yakoo Events، أريد وجبة لمجموعتي.
+Petit-déjeuner, pause-café, déjeuner et repas de groupe : les formules repas de Yakoo Events. || Breakfast, coffee break, lunch and group meals: the Yakoo Events meal options. || فطور الصباح واستراحة القهوة والغداء والوجبة الجماعية: صيغ الأكل لدى Yakoo Events.
+Demander une formule repas || Ask about meals || اطلبوا عرض الوجبات
+Petit-déjeuner || Breakfast || فطور الصباح
+Pour bien démarrer, avant la première activité. || A good start before the first activity. || لبداية جيدة قبل أول نشاط.
+Pause-café || Coffee break || استراحة قهوة
+Entre deux activités, ou pendant votre réunion. || Between two activities, or during your meeting. || بين نشاطين، أو أثناء اجتماعكم.
+Déjeuner || Lunch || الغداء
+On pose le matériel et on recharge les batteries. || Put the gear down and recharge. || نضع المعدات جانبا ونستعيد طاقتنا.
+Repas de groupe || Group meal || وجبة جماعية
+Tout le monde autour de la même table, à la fin de la journée. || Everyone around the same table at the end of the day. || الجميع حول مائدة واحدة في نهاية اليوم.
+À table avec nos groupes || At the table with our groups || على المائدة مع مجموعاتنا
+Repas || Meals || الأكل
 `;

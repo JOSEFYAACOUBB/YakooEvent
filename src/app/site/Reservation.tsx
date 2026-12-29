@@ -2,7 +2,7 @@ import { newTrack } from "../../lib/tracking";
 import { useEffect, useRef, useState } from "react";
 import { Check, Minus, Plus } from "lucide-react";
 import { supabase } from "../../supabaseClient";
-import { usePublicForm } from "../../lib/forms";
+import { isEmail, usePublicForm } from "../../lib/forms";
 import { BOOK, clearDay, declare, inDay, isGear, toggleDay, useDay } from "../../lib/day";
 import BookingDone, { type Sent } from "./BookingDone";
 import { ltr } from "../../lib/i18n";
@@ -67,6 +67,7 @@ export default function Reservation() {
   const { lang, t } = useLang();
   const problem = useDays();
   const [email, setEmail]             = useState("");
+  const [emailLeft, setEmailLeft]     = useState(false);
   const [step, setStep]               = useState(0);
   // Partagé avec les boutons « Ajouter » des activités
   const selectedItems = useDay();
@@ -151,7 +152,7 @@ export default function Reservation() {
 
   // Une location seule ne prend pas de place ; pour le reste, on compte le plus grand groupe du jour
   const dayProblem = (item: string) => isRental(item) ? null : problem(dateOf(item), qtyOf(item));
-  const emailOk = !email.trim() || /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email.trim());
+  const emailOk = isEmail(email);
 
   const canNext = [
     selectedItems.length > 0,
@@ -200,7 +201,7 @@ export default function Reservation() {
       notes: dbNotes,
       booking_details: { quantities: Object.fromEntries(selectedItems.map((i) => [i, qtyOf(i)])), dates: Object.fromEntries(selectedItems.map((i) => [i, dateOf(i)])),
         locations: Object.fromEntries(selectedItems.filter(isEvent).map((i) => [i, eventLocations[i] || ""])), lang, track,
-        ...(maxActivityPeople === 0 ? { rental_only: true } : {}), ...(email.trim() ? { email: email.trim() } : {}) },
+        ...(maxActivityPeople === 0 ? { rental_only: true } : {}), email: email.trim() },
       status: 'pending'
     });
     
@@ -375,9 +376,9 @@ export default function Reservation() {
                     <input id="res-phone" className="inp" type="tel" autoComplete="tel" placeholder="+216 XX XXX XXX" value={phone} onChange={(e) => setPhone(e.target.value)} />
                   </div>
                   <div className="field">
-                    <label htmlFor="res-email">{t("Email (optionnel)")}</label>
-                    <input id="res-email" className="inp" type="email" autoComplete="email" maxLength={254} aria-invalid={!emailOk} value={email} onChange={(e) => setEmail(e.target.value)} />
-                    <span className="note">{t("Pour recevoir la confirmation par email.")}</span>
+                    <label htmlFor="res-email">{t("Email")}</label>
+                    <input id="res-email" className="inp" type="email" autoComplete="email" maxLength={254} required aria-invalid={!!email.trim() && !emailOk} value={email} onChange={(e) => setEmail(e.target.value)} onBlur={() => setEmailLeft(true)} />
+                    {emailLeft && email.trim() && !emailOk ? <span role="alert" className="err">{t("Indiquez une adresse email valide, par exemple nom@exemple.com.")}</span> : <span className="note">{t("Pour recevoir la confirmation, ou être prévenu en cas d'annulation.")}</span>}
                   </div>
                   <div className="field">
                     <label htmlFor="res-msg">{t("Message (optionnel)")}</label>

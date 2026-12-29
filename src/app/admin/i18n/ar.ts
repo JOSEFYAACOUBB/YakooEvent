@@ -482,6 +482,7 @@ Nom de la rencontre || اسم اللقاء
 Ex. : Journée du lycée Carnot || مثال: يوم معهد كارنو
 Type de groupe || نوع المجموعة
 Ajouter des photos || إضافة صور
+Ajouter une photo || إضافة صورة
 Donnez un nom à la rencontre pour réunir ses photos dans un album. Sans nom, les photos s'affichent seules. || أعط اسما للقاء لجمع صوره في ألبوم. دون اسم، تظهر الصور منفردة.
 Pour classer les photos par rencontre, || لترتيب الصور حسب اللقاء،
 exécutez gallery_outings.sql dans Supabase, puis rechargez cette page. || شغّل gallery_outings.sql في Supabase ثم أعد تحميل الصفحة.
@@ -736,6 +737,107 @@ Ordinateur || حاسوب
 Tablette || لوحة
 Direct || دخول مباشر
 Autre site || موقع آخر
+Repas || الأكل
+Carte des repas || قائمة الوجبات
+Messages et avis || الرسائل والآراء
+Mon site || موقعي
+Matériel et contacts || المعدات وجهات الاتصال
+Réglages || الإعدادات
+Résultats || النتائج
+Que voulez-vous faire ? || ماذا تريدون أن تفعلوا؟
+Que voulez-vous faire ? Un prix, une photo, un client... || ماذا تريدون أن تفعلوا؟ سعر، صورة، حريف...
+Rien trouvé. Essayez un mot plus simple, comme « prix » ou « photo ». || لا توجد نتائج. جربوا كلمة أبسط، مثل « سعر » أو « صورة ».
+Ajouter une réservation || إضافة حجز
+Noter une dépense || تسجيل مصروف
+Changer un prix || تغيير سعر
+Modifier les textes du site || تعديل نصوص الموقع
+Voir les graphiques || عرض الرسوم البيانية
+Confirmer ou annuler une réservation || تأكيد حجز أو إلغاؤه
+Télécharger la liste des réservations || تحميل قائمة الحجوزات
+Voir le calendrier || عرض الرزنامة
+Lire les messages || قراءة الرسائل
+Publier un avis client || نشر رأي حريف
+Ajouter une dépense ou un crédit || إضافة مصروف أو دين
+Voir mes crédits à payer || عرض الديون التي يجب دفعها
+Ajouter ou modifier une activité || إضافة نشاط أو تعديله
+Changer un prix ou un pack || تغيير سعر أو باقة
+Ajouter des photos de sorties || إضافة صور الرحلات
+Remplir la carte des repas || ملء قائمة الوجبات
+Changer le téléphone, l'adresse ou l'email || تغيير الهاتف أو العنوان أو البريد الإلكتروني
+Changer la première photo ou le slogan || تغيير الصورة الأولى أو الشعار
+Changer les photos du site || تغيير صور الموقع
+Traduire un texte || ترجمة نص
+Modifier la page « Préparez votre journée » || تعديل صفحة « حضروا يومكم »
+Modifier les pages légales || تعديل الصفحات القانونية
+Limiter le nombre de personnes par jour || تحديد عدد الأشخاص في اليوم
+Modifier les questions fréquentes || تعديل الأسئلة الشائعة
+Gérer le matériel || إدارة المعدات
+Trouver un contact || البحث عن جهة اتصال
+Gérer l'équipe et les accès || إدارة الفريق وصلاحيات الدخول
+Changer mon mot de passe || تغيير كلمة السر
+Haut de la page || أعلى الصفحة
+Téléphone et adresse || الهاتف والعنوان
+Téléphone, adresse et réseaux sociaux || الهاتف والعنوان وشبكات التواصل
+Votre site sur Google || موقعكم على Google
+Phrase du pied de page || جملة أسفل الصفحة
+Télécharger en PDF || تحميل بصيغة PDF
+Télécharger pour Excel || تحميل لبرنامج Excel
+Argent || المال
+Argent {} || المال {}
+Réservations {} || الحجوزات {}
+Pas encore de données pour cette année. || لا توجد بيانات لهذه السنة بعد.
+Personnes attendues || الأشخاص المنتظرون
+Personnes attendues par mois de sortie || الأشخاص المنتظرون حسب شهر الرحلة
+Dépenses payées || المصاريف المدفوعة
+Revenus et dépenses par mois (TND) || المداخيل والمصاريف حسب الشهر (د.ت)
+Bénéfice par mois (TND) || الربح حسب الشهر (د.ت)
+Bénéfice || الربح
+Dépenses par catégorie || المصاريف حسب الصنف
+Revenus par catégorie || المداخيل حسب الصنف
+Les réservations annulées ne sont pas comptées dans les graphiques. || الحجوزات الملغاة غير محتسبة في الرسوم البيانية.
+Seuls les montants marqués « Payé » dans Finances sont comptés, à la date où ils ont été ajoutés. || تُحتسب فقط المبالغ المسجلة « مدفوع » في المالية، حسب تاريخ إضافتها.
+Petit-déjeuner || فطور الصباح
+Pause-café || استراحة قهوة
+Déjeuner || الغداء
+Repas de groupe || وجبة جماعية
+Plats et boissons || الأطباق والمشروبات
+Prix par personne (TND) || السعر للشخص الواحد (د.ت)
+Minimum de personnes || الحد الأدنى للأشخاص
+Un plat par ligne. Dès qu'une formule a ses plats, vos clients peuvent télécharger la carte en PDF. Ajoutez la traduction des plats dans l'onglet Traductions. || طبق في كل سطر. ما إن تضيفوا أطباق إحدى الصيغ حتى يتمكن حرفاؤكم من تحميل القائمة بصيغة PDF. أضيفوا ترجمة الأطباق في قسم الترجمات.
+Sans prix, le site affiche « Prix sur demande ». || دون سعر، يعرض الموقع « السعر عند الطلب ».
+Carte des repas enregistrée || حُفظت قائمة الوجبات
+Crédits à payer || ديون يجب دفعها
+Ajouter un crédit || إضافة دين
+Aucun crédit en cours. || لا توجد ديون حاليا.
+Sans date limite || دون تاريخ محدد
+En retard de {} jours || متأخر بـ {} أيام
+En retard d'un jour || متأخر بيوم واحد
+À payer aujourd'hui || يُدفع اليوم
+À payer demain || يُدفع غدا
+Dans {} jours || خلال {} أيام
+Date limite || آخر أجل
+Date limite de paiement || آخر أجل للدفع
+C'est payé || تم الدفع
+Vous recevez un email de rappel chaque semaine, puis chaque jour à partir de 3 jours avant la date limite, jusqu'au paiement. || تصلكم رسالة تذكير كل أسبوع، ثم كل يوم ابتداء من 3 أيام قبل آخر أجل، إلى أن يتم الدفع.
+Tant que ce crédit n'est pas payé, un rappel vous est envoyé par email. || ما دام هذا الدين غير مدفوع، يصلكم تذكير بالبريد الإلكتروني.
+Date limite enregistrée || حُفظ آخر أجل
+Pour utiliser les dates limites, lancez d'abord email_design.sql dans Supabase. || لاستعمال آخر أجل، شغّل أولا email_design.sql في Supabase.
+{} crédits à payer || {} ديون يجب دفعها
+1 crédit à payer || دين واحد يجب دفعه
+Voir mes crédits || عرض ديوني
+Choisissez « Repas » pour les photos où l'on mange : elles apparaissent aussi dans la section repas du site. || اختر «الأكل» لصور الطعام: تظهر أيضا في قسم الأكل على الموقع.
 Appel || اتصال
 Anglais || الإنجليزية
+Motif de l'annulation || سبب الإلغاء
+Motifs courants || أسباب شائعة
+Météo || الطقس
+Date complète || التاريخ محجوز بالكامل
+Activité indisponible || النشاط غير متاح
+Demande du client || بطلب من الحريف
+Expliquez au client pourquoi la réservation est annulée. || اشرح للحريف سبب إلغاء الحجز.
+Ce motif sera envoyé à {} quand vous enregistrez. || سيُرسل هذا السبب إلى {} عند الحفظ.
+La date est passée : aucun email ne sera envoyé. || التاريخ انقضى: لن تُرسل أي رسالة.
+Ce client n'a pas laissé d'email. Prévenez-le par téléphone ou WhatsApp. || لم يترك هذا الحريف بريدا إلكترونيا. أعلمه عبر الهاتف أو واتساب.
+Reçoit un email à la confirmation ou à l'annulation || تصله رسالة عند التأكيد أو الإلغاء
+Annulation non enregistrée : lancez d'abord email_design.sql dans Supabase. || لم يُحفظ الإلغاء: شغّل أولا email_design.sql في Supabase.
 `;

@@ -8,8 +8,8 @@ import { supabase } from "../../supabaseClient";
 import { Card, confirmAction, must } from "./shared";
 
 type Photo = { id: number; image: string; caption: string; category: string; display_order: number; outing?: string; outing_date?: string | null };
-// « Team building » et « Écoles » alimentent aussi les pages Entreprises et Écoles
-const CATEGORIES = ["Team building", "Écoles", "Familles et amis", "Camping"];
+// « Team building » et « Écoles » alimentent aussi les pages Entreprises et Écoles ; « Repas », la section repas
+const CATEGORIES = ["Team building", "Écoles", "Familles et amis", "Camping", "Repas"];
 
 export default function GalleryPage() {
   const [photos, setPhotos] = useState<Photo[]>([]);
@@ -96,6 +96,7 @@ export default function GalleryPage() {
         {canGroup
           ? <p className="muted mt-3">Donnez un nom à la rencontre pour réunir ses photos dans un album. Sans nom, les photos s'affichent seules.</p>
           : <p className="mt-3"><strong>Pour classer les photos par rencontre,</strong> exécutez gallery_outings.sql dans Supabase, puis rechargez cette page.</p>}
+        <p className="muted mt-3">Choisissez « Repas » pour les photos où l'on mange : elles apparaissent aussi dans la section repas du site.</p>
         <p className="muted mt-3">Publiez seulement les photos de personnes qui ont donné leur accord. Pour les enfants, il faut celui des parents.</p>
       </Card>
       {photos.length === 0 && <Card className="p-8 text-center"><p>Aucune photo. La section apparaîtra sur le site dès la première.</p></Card>}

@@ -8,7 +8,8 @@ import { Card, isoDay } from "./shared";
 type Row = { day: string; kind: string; label: string; total: number };
 const LANG: Record<string, string> = { fr: "Français", en: "Anglais", ar: "Arabe" };
 
-function Top({ title, rows, empty = "Rien pour le moment." }: { title: string; rows: [string, number][]; empty?: string }) {
+/** Classement : le plus grand en premier. */
+export function Top({ title, rows, empty = "Rien pour le moment.", show = String }: { title: string; rows: [string, number][]; empty?: string; show?: (n: number) => string }) {
   const max = Math.max(1, ...rows.map(r => r[1]));
   return (
     <Card className="p-5">
@@ -17,7 +18,7 @@ function Top({ title, rows, empty = "Rien pour le moment." }: { title: string; r
       <ul className="space-y-3">
         {rows.slice(0, 8).map(([label, n]) => (
           <li key={label}>
-            <div className="flex justify-between gap-3"><span>{label}</span><strong className="tabular-nums">{n}</strong></div>
+            <div className="flex justify-between gap-3"><span>{label}</span><strong className="tabular-nums whitespace-nowrap">{show(n)}</strong></div>
             <div style={{ height: 6, marginTop: 4, borderRadius: 3, background: "#EDF0F5" }}><div style={{ height: 6, borderRadius: 3, width: `${(n / max) * 100}%`, background: "#F5A623" }} /></div>
           </li>
         ))}

@@ -3,6 +3,7 @@ import { tr } from "./i18n";
 import { useEffect, useState } from "react";
 import { toast } from "./i18n/toast";
 import { lookup, norm, parseCustom } from "../../lib/i18n";
+import { MEALS_KEY, dishesOf, parseMeals } from "../../lib/meals";
 import { SITE_DEFAULTS } from "../../lib/siteDefaults";
 import { supabase } from "../../supabaseClient";
 import { Card } from "./shared";
@@ -36,6 +37,7 @@ export default function TranslationsTab() {
     if (content.error) { setFailed(true); setReady(true); return; }
     const saved: Texts = Object.fromEntries((content.data || []).map((r: any) => [r.key_name, r.content_value]));
     const found: unknown[] = CONTENT_KEYS.flatMap((k) => { const v = saved[k] || SITE_DEFAULTS[k as keyof typeof SITE_DEFAULTS]; return k.startsWith("prep_") ? v.split("\n") : v; });
+    for (const m of parseMeals(saved[MEALS_KEY])) found.push(...dishesOf(m));
     for (const a of (activities.data || []) as any[]) found.push(a.title, a.category, a.description, a.duration, a.min_age, ...(a.highlights || []));
     for (const p of (packs.data || []) as any[]) found.push(p.tier, p.tagline, p.badge, ...(p.description || "").split(" + "), ...(Array.isArray(p.features) ? p.features.map((f: any) => f.label) : []));
     for (const o of (options.data || []) as any[]) found.push(o.category, o.name);

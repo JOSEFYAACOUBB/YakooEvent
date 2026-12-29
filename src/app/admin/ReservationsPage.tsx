@@ -1,15 +1,26 @@
 /** @jsxImportSource ./i18n */
+import { tr } from "./i18n";
 import { toast } from "./i18n/toast";
 import { trackPath } from "../../lib/tracking";
 import { downloadReservationPdf } from "./reservationPdf";
 import { useEffect, useMemo, useState } from "react";
-import { ChevronLeft, ChevronRight, Download, MessageCircle, Phone, Plus, FileDown, Link2, Mail, Printer, Search, Trash2, X } from "lucide-react";
+import { ExportButtons } from "./ExportButtons";
+import { ChevronLeft, ChevronRight, MessageCircle, Phone, Plus, FileDown, Link2, Mail, Printer, Search, Trash2, X } from "lucide-react";
 import { supabase } from "../../supabaseClient";
 import { type Reservation, type ReservationInput, type ReservationStatus, StatusBadge, confirmAction, downloadCsv, isoDay, waLink } from "./shared";
 
 const STATUSES: ReservationStatus[] = ["En attente", "Confirmée", "Annulée"];
 const PER_PAGE = 12;
-const empty: ReservationInput = { client: "", phone: "", activity: "", day: "", persons: 1, pack: "", status: "En attente", internalNote: "", arrival: "" };
+const empty: ReservationInput = { client: "", phone: "", activity: "", day: "", persons: 1, pack: "", status: "En attente", internalNote: "", arrival: "", cancelReason: "" };
+
+/** Motifs courants, écrits dans la langue du client. */
+const REASONS: { label: string; fr: string; en: string; ar: string }[] = [
+  { label: "Météo", fr: "La météo annoncée ne permet pas de faire cette sortie en toute sécurité.", en: "The weather forecast does not allow us to run this outing safely.", ar: "حالة الطقس المتوقعة لا تسمح بتنظيم هذه الخرجة في ظروف آمنة." },
+  { label: "Date complète", fr: "Nous sommes complets à cette date. Nous serions heureux de vous accueillir un autre jour.", en: "We are fully booked on this date. We would be happy to welcome you on another day.", ar: "كل الأماكن محجوزة في هذا التاريخ. يسعدنا استقبالكم في يوم آخر." },
+  { label: "Activité indisponible", fr: "L'activité choisie n'est pas disponible à cette date.", en: "The activity you chose is not available on this date.", ar: "النشاط الذي اخترتموه غير متاح في هذا التاريخ." },
+  { label: "Demande du client", fr: "Votre réservation a été annulée à votre demande.", en: "Your booking has been cancelled at your request.", ar: "تم إلغاء حجزكم بطلب منكم." },
+];
+const clientLang = (notes: string) => /Langue du client : arabe/.test(notes) ? "ar" : /Langue du client : anglais/.test(notes) ? "en" : "fr";
 
 export default function ReservationsPage({ reservations, openId, onOpen, onDelete, onAdd, onUpdate }: {
   reservations: Reservation[]; openId: string | null;
@@ -24,7 +35,8 @@ export default function ReservationsPage({ reservations, openId, onOpen, onDelet
   const [when, setWhen] = useState<"tout" | "avenir" | "passe">("tout");
   const [sort, setSort] = useState<"recu" | "date">("recu");
   const [page, setPage] = useState(1);
-  const [adding, setAdding] = useState(false);
+  // « /reservations/nouvelle » ouvre directement la fiche vide
+  const adding = openId === "nouvelle", setAdding = (on: boolean) => onOpen(on ? "nouvelle" : null);
   const [activities, setActivities] = useState<string[]>([]);
   const [packs, setPacks] = useState<string[]>([]);
 
@@ -60,8 +72,12 @@ export default function ReservationsPage({ reservations, openId, onOpen, onDelet
           <select aria-label="Activité" value={activity} onChange={e => filter(() => setActivity(e.target.value))}><option value="">Toutes les activités</option>{booked.map(a => <option key={a}>{a}</option>)}</select>
           <select aria-label="Période" value={when} onChange={e => filter(() => setWhen(e.target.value as typeof when))}><option value="tout">Toutes les dates</option><option value="avenir">À venir</option><option value="passe">Passées</option></select>
           <select aria-label="Trier" value={sort} onChange={e => filter(() => setSort(e.target.value as typeof sort))}><option value="recu">Dernières reçues</option><option value="date">Par date de sortie</option></select>
-          <button className="a-btn a-btn-line" disabled={!shown.length} onClick={() => downloadCsv("reservations", ["Client", "Téléphone", "Email", "Activité", "Date", "Personnes", "Détails", "Statut", "Reçu le", "Note interne", "ID"],
-            shown.map(r => [r.client, r.phone, r.email, r.activity, r.date, r.persons, r.pack, r.status, r.received, r.internalNote, r.id]))}><Download size={16} /> Exporter</button>
+          <ExportButtons disabled={!shown.length} pdf={() => ({
+            name: "reservations", title: "Réservations", note: status === "Toutes" ? undefined : status,
+            totals: [["Réservations", shown.length], ["Confirmées", shown.filter(r => r.status === "Confirmée").length], ["En attente", shown.filter(r => r.status === "En attente").length], ["Personnes", shown.filter(r => r.status !== "Annulée").reduce((n, r) => n + r.persons, 0)]],
+            tables: [{ columns: [{ label: "Client", width: 22 }, { label: "Téléphone", width: 17 }, { label: "Activité", width: 29 }, { label: "Date", width: 12 }, { label: "Pers.", width: 7, end: true }, { label: "Statut", width: 13 }], rows: shown.map(r => [r.client, r.phone, r.activity, r.date, r.persons, tr(r.status)]) }],
+          })} excel={() => downloadCsv("reservations", ["Client", "Téléphone", "Email", "Activité", "Date", "Personnes", "Détails", "Statut", "Reçu le", "Note interne", "ID"],
+            shown.map(r => [r.client, r.phone, r.email, r.activity, r.date, r.persons, r.pack, r.status, r.received, r.internalNote, r.id]))} />
           <button className="a-btn a-btn-amber" onClick={() => setAdding(true)}><Plus size={17} /> Ajouter</button>
         </div>
         {shown.length === 0 ? <p className="empty">{reservations.length ? "Aucune réservation ne correspond à ces filtres." : "Les demandes envoyées depuis le site arriveront ici."}</p> : (
@@ -112,7 +128,7 @@ function Sheet({ item, activities, packs, onClose, onSave, onDelete }: {
   item?: Reservation; activities: string[]; packs: string[]; onClose: () => void;
   onSave: (fields: Partial<ReservationInput>) => Promise<boolean>; onDelete?: () => void;
 }) {
-  const start = useMemo<ReservationInput>(() => item ? { client: item.client, phone: item.phone, activity: item.activity, day: item.day, persons: item.persons, pack: item.pack, status: item.status, internalNote: item.internalNote, arrival: item.arrival } : empty, [item]);
+  const start = useMemo<ReservationInput>(() => item ? { client: item.client, phone: item.phone, activity: item.activity, day: item.day, persons: item.persons, pack: item.pack, status: item.status, internalNote: item.internalNote, arrival: item.arrival, cancelReason: item.cancelReason } : empty, [item]);
   const [form, setForm] = useState(start);
   const [tried, setTried] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -120,19 +136,24 @@ function Sheet({ item, activities, packs, onClose, onSave, onDelete }: {
   const set = (fields: Partial<ReservationInput>) => setForm(f => ({ ...f, ...fields }));
   const changed = Object.fromEntries(Object.entries(form).filter(([k, v]) => v !== start[k as keyof ReservationInput])) as Partial<ReservationInput>;
   const dirty = Object.keys(changed).length > 0;
-  const errors = { client: !form.client.trim() && "Indiquez un nom.", phone: !form.phone.trim() && "Indiquez un téléphone.", day: !form.day && "Choisissez une date.", persons: !(form.persons >= 1) && "Au moins 1 personne." };
+  // Le client reçoit le motif par email, sauf si la sortie est déjà passée
+  const cancelling = !!item && form.status === "Annulée" && item.status !== "Annulée";
+  const willMail = cancelling && !!item.email && form.day >= isoDay(new Date());
+  const errors = { cancelReason: willMail && !form.cancelReason.trim() && "Expliquez au client pourquoi la réservation est annulée.", client: !form.client.trim() && "Indiquez un nom.", phone: !form.phone.trim() && "Indiquez un téléphone.", day: !form.day && "Choisissez une date.", persons: !(form.persons >= 1) && "Au moins 1 personne." };
   const close = async () => { if (!dirty || await confirmAction("Fermer sans enregistrer vos modifications ?", "Fermer sans enregistrer")) onClose(); };
 
   const save = async () => {
     setTried(true);
     if (Object.values(errors).some(Boolean)) return;
     setSaving(true);
-    const ok = await onSave(item ? changed : { ...form, arrival: form.arrival || undefined });
+    // Réservation rouverte : l'ancien motif ne compte plus
+    if (item?.cancelReason && form.status !== "Annulée") changed.cancelReason = "";
+    const ok = await onSave(item ? changed : { ...form, arrival: form.arrival || undefined, cancelReason: undefined });
     setSaving(false);
     if (ok) onClose();
   };
   const copyTrack = async (r: Reservation) => {
-    const lang = /Langue du client : arabe/.test(r.pack) ? "ar" : /Langue du client : anglais/.test(r.pack) ? "en" : "fr";
+    const lang = clientLang(r.pack);
     try { await navigator.clipboard.writeText(__SITE_URL__ + trackPath(r.track, lang)); toast.success("Lien de suivi copié"); } catch { toast.error("Copie impossible sur ce navigateur"); }
   };
   const pdf = async (r: Reservation) => {
@@ -156,7 +177,7 @@ function Sheet({ item, activities, packs, onClose, onSave, onDelete }: {
             <div className="flex flex-wrap gap-2 no-print">
               {item.phone && <a className="a-btn a-btn-line" href={`tel:${item.phone.replace(/[^+\d]/g, "")}`}><Phone size={16} /> Appeler</a>}
               {item.phone && <a className="a-btn a-btn-line" href={waLink(item)} target="_blank" rel="noopener"><MessageCircle size={16} /> WhatsApp</a>}
-              {item.email && <a className="a-btn a-btn-line" href={`mailto:${item.email}`} title="Reçoit un email à la confirmation"><Mail size={16} /> {item.email}</a>}
+              {item.email && <a className="a-btn a-btn-line" href={`mailto:${item.email}`} title="Reçoit un email à la confirmation ou à l'annulation"><Mail size={16} /> {item.email}</a>}
               <button className="a-btn a-btn-line" disabled={making || dirty} title={dirty ? "Enregistrez d'abord vos modifications" : undefined} onClick={() => pdf(item)}><FileDown size={16} /> {making ? "Création du PDF..." : "Télécharger PDF"}</button>
               {item.track && <button className="a-btn a-btn-line" onClick={() => copyTrack(item)}><Link2 size={16} /> Copier le lien de suivi</button>}
               <button className="a-btn a-btn-line" onClick={() => window.print()}><Printer size={16} /> Imprimer</button>
@@ -165,6 +186,16 @@ function Sheet({ item, activities, packs, onClose, onSave, onDelete }: {
           <div className="a-field">Statut
             <div className="choice">{STATUSES.map(s => <button key={s} type="button" aria-pressed={form.status === s} onClick={() => set({ status: s })}>{s}</button>)}</div>
           </div>
+          {cancelling && (
+            <div className="cancel-box">
+              <label className="a-field">Motif de l'annulation<textarea rows={3} maxLength={600} dir="auto" value={form.cancelReason} aria-invalid={bad("cancelReason")} onChange={e => set({ cancelReason: e.target.value })} />{err("cancelReason")}</label>
+              <div className="flex flex-wrap gap-2" role="group" aria-label="Motifs courants">
+                {REASONS.map(x => <button key={x.label} type="button" className="a-btn a-btn-line btn-sm" onClick={() => set({ cancelReason: x[clientLang(item.pack)] })}>{x.label}</button>)}
+              </div>
+              <p className="muted">{willMail ? `Ce motif sera envoyé à ${item.email} quand vous enregistrez.` : item.email ? "La date est passée : aucun email ne sera envoyé." : "Ce client n'a pas laissé d'email. Prévenez-le par téléphone ou WhatsApp."}</p>
+            </div>
+          )}
+          {item?.status === "Annulée" && form.status === "Annulée" && item.cancelReason && <div className="cancel-box"><b>Motif de l'annulation</b><p dir="auto" translate="no" style={{ whiteSpace: "pre-line" }}>{item.cancelReason}</p></div>}
           <label className="a-field">Nom du client<input value={form.client} aria-invalid={bad("client")} onChange={e => set({ client: e.target.value })} />{err("client")}</label>
           <label className="a-field">Téléphone<input type="tel" value={form.phone} aria-invalid={bad("phone")} onChange={e => set({ phone: e.target.value })} />{err("phone")}</label>
           <label className="a-field">Activité<input value={form.activity} list="res-activities" placeholder="Choisir ou écrire" onChange={e => set({ activity: e.target.value })} /></label>

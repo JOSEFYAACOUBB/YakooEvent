@@ -347,6 +347,35 @@ html:has(.site) { scroll-behavior: smooth; overflow-x: clip; } /* jamais de barr
 .gear .price span { display: block; font-weight: 500; font-size: .9375rem; color: var(--slate); }
 
 /* Événements */
+.food { background: #FFF1D6; padding-top: clamp(40px, 5vw, 72px); position: relative; }
+.food-top { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: clamp(28px, 6vw, 96px); align-items: center; }
+.food-say { display: grid; gap: 20px; justify-items: start; }
+.food-go { display: flex; flex-wrap: wrap; gap: 12px; }
+.carte { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: clamp(36px, 5vw, 72px) clamp(32px, 6vw, 96px); }
+.carte article { padding-top: 24px; border-top: 4px solid var(--navy); overflow-wrap: anywhere; }
+.carte-photo { aspect-ratio: 16 / 9; margin-bottom: 20px; overflow: hidden; border-radius: var(--r); background: var(--amber); display: grid; place-items: center; }
+.carte-photo img { width: 100%; height: 100%; object-fit: cover; }
+.carte-photo svg { width: 78%; }
+.carte h2 { font-size: clamp(1.875rem, 3vw, 2.625rem); }
+.carte h2 + p { margin-top: 6px; }
+.carte-price { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin-block: 18px 14px; }
+.carte-price strong { font-size: 1.5rem; }
+.carte-price > span { margin-inline-start: auto; font-weight: 600; }
+.carte ul { list-style: none; padding: 0; }
+.carte li { padding-block: 10px; border-top: 1px solid rgba(27, 42, 74, .2); font-size: 1.0625rem; }
+.meals li { padding-block: 16px; border-top: 1px solid rgba(27, 42, 74, .2); }
+.meals li:first-child { border-top: 0; }
+.meals h3 { font-size: clamp(1.375rem, 2vw, 1.75rem); }
+.meals p { margin-top: 4px; }
+.food-photos { margin-top: clamp(36px, 4vw, 60px); }
+.food-photos h3 { margin-bottom: 18px; font-size: clamp(1.5rem, 2.4vw, 2.125rem); }
+.feast { position: relative; z-index: 1; display: block; width: 100%; height: max(320px, 29.17vw); background: linear-gradient(transparent 92.5%, var(--paper) 92.5%); margin-top: clamp(20px, 3vw, 44px); overflow: hidden; }
+.steam { opacity: .75; }
+.cheers { transform-box: fill-box; transform-origin: 50% 100%; }
+:where(html.anim) .steam { animation: steam 2.8s ease-in-out infinite; }
+:where(html.anim) .cheers { animation: cheers 1.6s ease-in-out infinite alternate; }
+@keyframes steam { from { opacity: 0; transform: translateY(8px); } 40% { opacity: .85; } to { opacity: 0; transform: translateY(-16px); } }
+@keyframes cheers { from { transform: rotate(-4deg); } to { transform: rotate(4deg) translateY(-3px); } }
 .events { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(32px, 6vw, 96px); }
 .events-side { align-self: start; position: sticky; top: calc(var(--header) + 40px); display: grid; gap: 24px; justify-items: start; }
 .events li .art { width: 100%; height: auto; border-radius: var(--r); }
@@ -669,7 +698,7 @@ html:has(.site) { scroll-behavior: smooth; overflow-x: clip; } /* jamais de barr
 @media (max-width: 1023px) {
   .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .acts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .events, .book-grid, .faq, .contact { grid-template-columns: 1fr; }
+  .events, .food-top, .book-grid, .faq, .contact { grid-template-columns: 1fr; }
   .events-side, .book-side { position: static; }
   .faq-side img, .climb { display: none; }
 }

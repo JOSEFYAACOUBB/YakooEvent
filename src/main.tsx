@@ -10,6 +10,7 @@ const Admin = lazy(() => import("./app/Admin.tsx"));
 // Pages secondaires : téléchargées seulement quand on les ouvre
 const GroupPage = lazy(() => import("./app/site/GroupPage.tsx"));
 const PreparePage = lazy(() => import("./app/site/PreparePage.tsx"));
+const MealsPage = lazy(() => import("./app/site/MealsPage.tsx"));
 const TrackPage = lazy(() => import("./app/site/TrackPage.tsx"));
 const LegalPage = lazy(() => import("./app/site/LegalPage.tsx"));
 
@@ -21,6 +22,7 @@ createRoot(document.getElementById("root")!).render(
       <Route path="/entreprises" element={<GroupPage key="company" kind="company" />} />
       <Route path="/ecoles" element={<GroupPage key="school" kind="school" />} />
       <Route path="/preparer" element={<PreparePage />} />
+      <Route path="/repas" element={<MealsPage />} />
       <Route path="/suivi" element={<TrackPage />} />
       <Route path="/mentions-legales" element={<LegalPage id="mentions" />} />
       <Route path="/confidentialite" element={<LegalPage id="privacy" />} />

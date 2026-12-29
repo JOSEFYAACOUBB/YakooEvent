@@ -28,7 +28,8 @@ import PlaceholderPage from "./admin/PlaceholderPage";
 import ReservationsPage from "./admin/ReservationsPage";
 import ReviewsPage from "./admin/ReviewsPage";
 import ServicesPage from "./admin/ServicesPage";
-import Sidebar from "./admin/Sidebar";
+import Sidebar, { SectionTabs } from "./admin/Sidebar";
+import Finder from "./admin/Finder";
 import SocialPage from "./admin/SocialPage";
 import SponsorsPage from "./admin/SponsorsPage";
 import TasksPage from "./admin/TasksPage";
@@ -63,10 +64,10 @@ function AppInner() {
   const known = useRef<Set<string> | null>(null);
 
   // La page est dans l'adresse : /benyaacoub/reservations/ID. Actualiser ou « Précédent » ne fait rien perdre.
-  const navigate = useNavigate();
-  const [, section = "", id = null] = decodeURIComponent(useLocation().pathname).replace(/^\/benyaacoub/, "").split("/");
+  const navigate = useNavigate(), location = useLocation();
+  const [, section = "", id = null] = decodeURIComponent(location.pathname).replace(/^\/benyaacoub/, "").split("/");
   const page: Page = section in pageTitles ? section as Page : "dashboard";
-  const setPage = (p: Page) => { navigate(`/benyaacoub/${p}`); window.scrollTo(0, 0); };
+  const setPage = (p: Page, part?: string) => { navigate(`/benyaacoub/${p}${part ? "/" + encodeURIComponent(part) : ""}`); window.scrollTo(0, 0); };
   const openReservation = (r: string | null) => navigate(`/benyaacoub/reservations${r ? "/" + encodeURIComponent(r) : ""}`);
 
   const load = useCallback(async (quiet = false) => {
@@ -132,6 +133,7 @@ function AppInner() {
       if (limit && total > limit && !await confirmAction(`Il y aurait ${total} personnes le ${next.day.split("-").reverse().join("/")}, pour une limite de ${limit}. Confirmer quand même ?`, "Confirmer")) return false;
     }
     const { data, error } = await supabase.from("reservations").update(toRow(fields)).eq("id", rid).select();
+    if (error && /cancel_reason/.test(error.message)) { toast.error("Annulation non enregistrée : lancez d'abord email_design.sql dans Supabase."); return false; }
     if (error || !data?.length) { toast.error("Modification non enregistrée : " + (error?.message ?? "réservation introuvable ou accès refusé.")); return false; }
     setReservations(prev => prev.map(r => r.id === rid ? toReservation(data[0]) : r));
     toast.success(Object.keys(fields).length === 1 && fields.status ? `Réservation : ${fields.status.toLowerCase()}` : "Réservation enregistrée");
@@ -169,14 +171,14 @@ function AppInner() {
     switch (page) {
       case "dashboard": return <DashboardPage reservations={reservations} unread={unread} pendingReviews={pendingReviews} onNavigate={setPage} onOpen={openReservation} onConfirm={rid => updateReservation(rid, { status: "Confirmée" })} />;
       case "reservations": return <ReservationsPage reservations={reservations} openId={id} onOpen={openReservation} onDelete={deleteReservation} onAdd={addReservation} onUpdate={updateReservation} />;
-      case "finances": return <FinancesPage />;
+      case "finances": return <FinancesPage key={location.key} adding={id === "depense"} />;
       case "activities": return <ActivitiesPage />;
       case "packs": return <PacksPage />;
       case "gallery": return <GalleryPage />;
       case "booking": return <BookingOptionsPage />;
       case "reviews": return <ReviewsPage />;
       case "faq": return <FAQPage />;
-      case "content": return <ContentPage />;
+      case "content": return <ContentPage part={id} />;
       case "sponsors": return <SponsorsPage />;
       case "calendar": return <CalendarPage reservations={reservations} onOpenReservation={openReservation} />;
       case "tasks": return <TasksPage />;
@@ -194,13 +196,17 @@ function AppInner() {
     }
   };
 
+  const counts = { reservations: reservations.filter(r => r.status === "En attente").length, messages: unread, reviews: pendingReviews };
   return (
     <div className="adm" dir={lang === "ar" ? "rtl" : "ltr"}>
       <Toaster position={lang === "ar" ? "bottom-left" : "bottom-right"} dir={lang === "ar" ? "rtl" : "ltr"} richColors containerAriaLabel={tr("Notifications")} />
-      <Sidebar activePage={page} counts={{ reservations: reservations.filter(r => r.status === "En attente").length, messages: unread, reviews: pendingReviews }}
-        onNavigate={setPage} onLogout={handleLogout} isOpen={isSidebarOpen} onClose={() => setIsSidebarOpen(false)} />
+      <Sidebar activePage={page} counts={counts}
+        onNavigate={p => setPage(p)} onLogout={handleLogout} isOpen={isSidebarOpen} onClose={() => setIsSidebarOpen(false)} />
       <div className="adm-body">
-        <Header page={page} refreshing={refreshing} onRefresh={refresh} onToggleSidebar={() => setIsSidebarOpen(true)} />
+        <Header page={page} refreshing={refreshing} onRefresh={refresh} onToggleSidebar={() => setIsSidebarOpen(true)}>
+          <Finder reservations={reservations} onNavigate={setPage} onOpen={openReservation} />
+        </Header>
+        <SectionTabs page={page} counts={counts} onNavigate={p => setPage(p)} />
         <main className="adm-main" key={version}>{renderPage()}</main>
       </div>
       <ConfirmHost />

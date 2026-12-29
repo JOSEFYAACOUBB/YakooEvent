@@ -7,10 +7,14 @@ import { uploadImage } from "../../lib/images";
 import { supabase } from "../../supabaseClient";
 import { Card } from "./shared";
 import LegalTab from "./LegalTab";
+import MealsTab from "./MealsTab";
 import PrepareTab from "./PrepareTab";
 import TranslationsTab from "./TranslationsTab";
 
-export default function ContentPage() {
+/** Noms simples des onglets ; les autres se comprennent déjà. */
+const TAB_NAMES: Record<string, string> = { Hero: "Haut de la page", Footer: "Téléphone et adresse", SEO: "Google" };
+
+export default function ContentPage({ part }: { part?: string | null }) {
   const [tab, setTab] = useState("Hero");
   const [loading, setLoading] = useState(true);
   const [heroTitle, setHeroTitle] = useState(SITE_DEFAULTS.hero_title);
@@ -46,7 +50,9 @@ export default function ContentPage() {
 
   const [isUploadingImage, setIsUploadingImage] = useState<string | null>(null);
 
-  const tabs = ["Hero", "À propos", "Images du site", "Footer", "SEO", "Préparer sa journée", "Traductions", "Pages légales"];
+  const tabs = ["Hero", "À propos", "Images du site", "Footer", "SEO", "Préparer sa journée", "Carte des repas", "Traductions", "Pages légales"];
+
+  useEffect(() => { if (part && tabs.includes(part)) setTab(part); }, [part]);
 
   useEffect(() => {
     fetchContent();
@@ -177,7 +183,7 @@ export default function ContentPage() {
       <div className="flex gap-1 flex-wrap">
         {tabs.map(t => (
           <button key={t} onClick={() => setTab(t)} className="px-4 py-2 text-sm font-medium rounded-lg transition-colors"
-            style={{ background: tab === t ? "#1B2A4A" : "white", color: tab === t ? "white" : "#56637F", boxShadow: tab === t ? "none" : "0 0 0 1px rgba(27,42,74,0.16)" }}>{t}</button>
+            style={{ background: tab === t ? "#1B2A4A" : "white", color: tab === t ? "white" : "#56637F", boxShadow: tab === t ? "none" : "0 0 0 1px rgba(27,42,74,0.16)" }}>{TAB_NAMES[t] ?? t}</button>
         ))}
       </div>
 
@@ -231,11 +237,12 @@ export default function ContentPage() {
 
       {tab === "Traductions" && <TranslationsTab />}
       {tab === "Préparer sa journée" && <PrepareTab />}
+      {tab === "Carte des repas" && <MealsTab />}
       {tab === "Pages légales" && <LegalTab />}
 
       {tab === "SEO" && (
         <Card className="p-5 max-w-2xl space-y-4">
-          <h3 className="font-semibold text-sm" style={{ color: "#1B2A4A" }}>Paramètres SEO</h3>
+          <h3 className="font-semibold text-sm" style={{ color: "#1B2A4A" }}>Votre site sur Google</h3>
           <div><label className="block text-xs font-semibold mb-1.5" style={{ color: "#56637F" }}>Titre de la page (Google)</label><input value={seoTitle} onChange={e => setSeoTitle(e.target.value)} className="w-full px-3 py-2.5 text-sm rounded-lg outline-none" style={{ background: "#EDF0F5", border: "none", color: "#1B2A4A" }} /></div>
           <div>
             <label className="block text-xs font-semibold mb-1.5" style={{ color: "#56637F" }}>Meta description <span style={{ color: seoDescription.length > 160 ? "#C8321F" : "#56637F" }}>({seoDescription.length}/160)</span></label>
@@ -246,15 +253,15 @@ export default function ContentPage() {
             seo_description: seoDescription
           })}
             className="px-5 py-2.5 text-sm font-semibold rounded-lg text-white" style={{ background: "#F5A623", color: "#1B2A4A" }}>
-            Enregistrer SEO
+            Enregistrer
           </button>
         </Card>
       )}
 
       {tab === "Footer" && (
         <Card className="p-5 max-w-2xl space-y-4">
-          <h3 className="font-semibold text-sm" style={{ color: "#1B2A4A" }}>Éditeur Footer</h3>
-          <div><label className="block text-xs font-semibold mb-1.5" style={{ color: "#56637F" }}>Tagline</label><input value={footerTagline} onChange={e => setFooterTagline(e.target.value)} className="w-full px-3 py-2.5 text-sm rounded-lg outline-none" style={{ background: "#EDF0F5", border: "none", color: "#1B2A4A" }} /></div>
+          <h3 className="font-semibold text-sm" style={{ color: "#1B2A4A" }}>Téléphone, adresse et réseaux sociaux</h3>
+          <div><label className="block text-xs font-semibold mb-1.5" style={{ color: "#56637F" }}>Phrase du pied de page</label><input value={footerTagline} onChange={e => setFooterTagline(e.target.value)} className="w-full px-3 py-2.5 text-sm rounded-lg outline-none" style={{ background: "#EDF0F5", border: "none", color: "#1B2A4A" }} /></div>
           <div><label className="block text-xs font-semibold mb-1.5" style={{ color: "#56637F" }}>Téléphone</label><input value={footerPhone} onChange={e => setFooterPhone(e.target.value)} className="w-full px-3 py-2.5 text-sm rounded-lg outline-none" style={{ background: "#EDF0F5", border: "none", color: "#1B2A4A" }} /></div>
           <div><label className="block text-xs font-semibold mb-1.5" style={{ color: "#56637F" }}>Email</label><input value={footerEmail} onChange={e => setFooterEmail(e.target.value)} className="w-full px-3 py-2.5 text-sm rounded-lg outline-none" style={{ background: "#EDF0F5", border: "none", color: "#1B2A4A" }} /></div>
           <div><label className="block text-xs font-semibold mb-1.5" style={{ color: "#56637F" }}>Adresse</label><input value={footerAddress} onChange={e => setFooterAddress(e.target.value)} className="w-full px-3 py-2.5 text-sm rounded-lg outline-none" style={{ background: "#EDF0F5", border: "none", color: "#1B2A4A" }} /></div>
@@ -273,7 +280,7 @@ export default function ContentPage() {
             footer_youtube: footerYoutube
           })}
             className="px-5 py-2.5 text-sm font-semibold rounded-lg text-white" style={{ background: "#F5A623", color: "#1B2A4A" }}>
-            Enregistrer Footer
+            Enregistrer
           </button>
         </Card>
       )}

@@ -36,8 +36,10 @@ export interface Reservation {
   arrival: string;
   /** Code du lien de suivi privé ; vide pour une ancienne réservation. */
   track: string;
+  /** Motif envoyé au client quand la réservation est annulée. */
+  cancelReason: string;
 }
-export type ReservationInput = Pick<Reservation, "client" | "phone" | "activity" | "day" | "persons" | "pack" | "status" | "internalNote" | "arrival">;
+export type ReservationInput = Pick<Reservation, "client" | "phone" | "activity" | "day" | "persons" | "pack" | "status" | "internalNote" | "arrival" | "cancelReason">;
 
 const DB_STATUS: Record<ReservationStatus, string> = { "Confirmée": "confirmed", "Annulée": "cancelled", "En attente": "pending" };
 export const isoDay = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
@@ -54,6 +56,7 @@ export function toReservation(r: any): Reservation {
     email: typeof r.booking_details?.email === "string" ? r.booking_details.email : "",
     rentalOnly: r.booking_details?.rental_only === true,
     arrival: String(r.reservation_time ?? "").slice(0, 5),
+    cancelReason: r.cancel_reason || "",
     track: isTrack(String(r.booking_details?.track ?? "")) ? r.booking_details.track : "",
   };
 }
@@ -68,6 +71,7 @@ export function toRow(r: Partial<ReservationInput>) {
   if (r.pack !== undefined) row.notes = r.pack;
   if (r.internalNote !== undefined) row.internal_note = r.internalNote;
   if (r.arrival !== undefined) row.reservation_time = r.arrival || null;
+  if (r.cancelReason !== undefined) row.cancel_reason = r.cancelReason.trim() || null;
   if (r.status !== undefined) row.status = DB_STATUS[r.status];
   return row;
 }
@@ -83,7 +87,8 @@ export function waLink(r: Reservation) {
       : { "Confirmée": `Bonjour ${r.client}, votre réservation Yakoo Events${what} du ${r.date} pour ${r.persons} personnes est confirmée.`, "En attente": `Bonjour ${r.client}, nous avons bien reçu votre demande de réservation Yakoo Events${what} du ${r.date} pour ${r.persons} personnes.`, "Annulée": `Bonjour ${r.client}, votre réservation Yakoo Events${what} du ${r.date} est annulée.` }[r.status];
   const code = lang === "arabe" ? "ar" : lang === "anglais" ? "en" : "fr";
   const follow = r.track && { fr: "Suivre la réservation :", en: "Follow your booking:", ar: "متابعة الحجز:" }[code] + ` ${__SITE_URL__}${trackPath(r.track, code)}`;
-  return waUrl(r.phone, follow ? `${text}\n${follow}` : text);
+  const why = r.status === "Annulée" ? r.cancelReason : "";
+  return waUrl(r.phone, [text, why, follow].filter(Boolean).join("\n"));
 }
 
 /** Transforme une erreur Supabase en exception (le client ne le fait pas). */
@@ -156,7 +161,7 @@ export function ConfirmHost() {
 }
 
 export const pageTitles: Record<Page, string> = {
-  dashboard: "Tableau de bord", reservations: "Réservations",
+  dashboard: "Accueil", reservations: "Réservations",
   activities: "Activités", packs: "Packs & Tarifs",
   reviews: "Avis clients", faq: "Questions fréquentes", content: "Contenu du site",
   sponsors: "Sponsors", stats: "Statistiques", users: "Équipe",

@@ -7,6 +7,7 @@ import DayBar from "./site/DayBar";
 import EquipmentShowcaseSection from "./site/EquipmentShowcaseSection";
 import EventManagementSection from "./site/EventManagementSection";
 import FAQ from "./site/FAQ";
+import Food from "./site/Food";
 import Gallery from "./site/Gallery";
 import Hero from "./site/Hero";
 import { MotionBar } from "./site/MotionBar";
@@ -34,7 +35,8 @@ export default function App() {
       <EquipmentShowcaseSection onLoaded={(n) => setHasEquipment(n > 0)} />
       <Forest from="#fff" />
       <EventManagementSection />
-      <Crest to="#F8F8F8" back="#6C7BA0" shape={1} />
+      <Crest to="#FFF1D6" back="#6C7BA0" shape={1} />
+      <Food />
       <Packs />
       <Dunes from="#F8F8F8" />
       <Reservation />

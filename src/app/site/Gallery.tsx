@@ -33,7 +33,9 @@ const TAKEN_OUTSIDE = [
 ];
 let past: Promise<Photo[]> | undefined;
 const loadPast = () => (past ??= loadGallery().then(async (photos) => {
-  if (photos.length) return photos;
+  // Les photos de repas ont leur propre section, sauf dans l'album d'une rencontre
+  const shown = photos.filter((p) => p.category !== "Repas" || p.outing);
+  if (shown.length) return shown;
   const { data } = await supabase.from("activities").select("id,title,image_url").in("id", TAKEN_OUTSIDE);
   return TAKEN_OUTSIDE.flatMap((id, i) => {
     const found = data?.find((a: any) => a.id === id && a.image_url);

@@ -1,19 +1,23 @@
 /** @jsxImportSource ./i18n */
 import { useEffect, useState } from "react";
-import { ArrowDownLeft, ArrowUpRight, Check, CreditCard, Download, PiggyBank, Plus, Trash2, X } from "lucide-react";
+import { ArrowDownLeft, ArrowUpRight, Check, CreditCard, PiggyBank, Plus, Trash2, X } from "lucide-react";
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { YEAR, shortMonth, tr } from "./i18n";
 import { toast } from "./i18n/toast";
 import { supabase } from "../../supabaseClient";
+import { ExportButtons } from "./ExportButtons";
+import { CreditList, isCredit } from "./Credits";
 import { Card, ConfirmDialog, downloadCsv } from "./shared";
 
-export default function FinancesPage() {
+const NEED_SQL = "Pour utiliser les dates limites, lancez d'abord email_design.sql dans Supabase.";
+
+export default function FinancesPage({ adding = false }: { adding?: boolean }) {
   const [transactions, setTransactions] = useState<any[]>([]);
   const [typeFilter, setTypeFilter] = useState("Tous");
   const [statusFilter, setStatusFilter] = useState("Tous");
-  const [showAddTx, setShowAddTx] = useState(false);
+  const [showAddTx, setShowAddTx] = useState(adding);
   const [confirmDelete, setConfirmDelete] = useState<string | null>(null);
-  const [txForm, setTxForm] = useState({ type: "recette" as "recette" | "depense", category: "Réservation", label: "", amount: "", status: "Payé" as "Payé" | "En attente" | "Annulé" });
+  const [txForm, setTxForm] = useState({ type: (adding ? "depense" : "recette") as "recette" | "depense", category: adding ? "Autre" : "Réservation", label: "", amount: "", status: (adding ? "En attente" : "Payé") as "Payé" | "En attente" | "Annulé", due: "" });
   const [loading, setLoading] = useState(true);
 
   useEffect(() => { fetchTransactions(); }, []);
@@ -45,16 +49,26 @@ export default function FinancesPage() {
       amount: Number(txForm.amount),
       date: new Date().toLocaleDateString("fr-FR", { day: "2-digit", month: "short", year: "numeric" }),
       status: txForm.status,
+      ...(isCredit(txForm) && txForm.due ? { due_date: txForm.due } : {}),
     };
     const { data, error } = await supabase.from('transactions').insert([newTx]).select();
     if (!error && data) {
       setTransactions(prev => [data[0], ...prev]);
-      setTxForm({ type: "recette", category: "Réservation", label: "", amount: "", status: "Payé" });
+      setTxForm({ type: "recette", category: "Réservation", label: "", amount: "", status: "Payé", due: "" });
       setShowAddTx(false);
       toast.success("Transaction enregistrée !");
+    } else if (/due_date/.test(error?.message ?? "")) {
+      toast.error(NEED_SQL);
     } else {
       toast.error("Erreur: " + error?.message);
     }
+  };
+
+  const setDue = async (id: string, due: string) => {
+    const { error } = await supabase.from('transactions').update({ due_date: due || null }).eq('id', id);
+    if (error) { toast.error(/due_date/.test(error.message) ? NEED_SQL : "Erreur: " + error.message); return; }
+    setTransactions(prev => prev.map(t => t.id === id ? { ...t, due_date: due || null } : t));
+    toast.success("Date limite enregistrée");
   };
 
   const deleteTx = async (id: string) => {
@@ -117,6 +131,9 @@ export default function FinancesPage() {
           </Card>
         ))}
       </div>
+
+      <CreditList credits={transactions.filter(isCredit)} onPaid={markPaid} onDue={setDue}
+        onAdd={() => { setTxForm({ type: "depense", category: "Autre", label: "", amount: "", status: "En attente", due: "" }); setShowAddTx(true); }} />
 
       {/* Revenue vs Expenses chart */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
@@ -186,9 +203,15 @@ export default function FinancesPage() {
             <select value={statusFilter} onChange={e => setStatusFilter(e.target.value)} className="px-3 py-1.5 text-xs rounded-lg outline-none" style={{ background: "#EDF0F5", border: "none", color: "#1B2A4A" }}>
               {["Tous", "Payé", "En attente", "Annulé"].map(s => <option key={s}>{s}</option>)}
             </select>
-            <button onClick={() => downloadCsv("finances", ["Type", "Catégorie", "Libellé", "Montant (TND)", "Date", "Statut"], filtered.map(t => [t.type, t.category, t.label, t.amount, t.date, t.status]))} className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg border" style={{ borderColor: "#F5A623", color: "#8F5400" }}>
-              <Download size={12} /> Export
-            </button>
+            <ExportButtons disabled={!filtered.length} excel={() => downloadCsv("finances", ["Type", "Catégorie", "Libellé", "Montant (TND)", "Date", "Statut"], filtered.map(t => [t.type, t.category, t.label, t.amount, t.date, t.status]))} pdf={() => {
+              const sum = (type: string) => filtered.filter(t => t.type === type && t.status === "Payé").reduce((n, t) => n + Number(t.amount), 0);
+              return {
+                name: "finances", title: "Finances",
+                totals: [["Revenus encaissés", `${sum("recette").toLocaleString("fr-FR")} TND`], ["Dépenses payées", `${sum("depense").toLocaleString("fr-FR")} TND`], ["Bénéfice net", `${(sum("recette") - sum("depense")).toLocaleString("fr-FR")} TND`]],
+                tables: [{ columns: [{ label: "Date", width: 15 }, { label: "Type", width: 12 }, { label: "Catégorie", width: 16 }, { label: "Libellé", width: 28 }, { label: "Montant (TND)", width: 16, end: true }, { label: "Statut", width: 13 }],
+                  rows: filtered.map(t => [tr(t.date), tr(t.type === "recette" ? "Recette" : "Dépense"), tr(t.category), t.label, (t.type === "recette" ? 1 : -1) * Number(t.amount), tr(t.status)]) }],
+              };
+            }} />
             <button onClick={() => setShowAddTx(true)} className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg text-white" style={{ background: "#F5A623", color: "#1B2A4A" }}>
               <Plus size={12} /> Ajouter
             </button>
@@ -317,6 +340,9 @@ export default function FinancesPage() {
                   <span className="absolute end-3 top-1/2 -translate-y-1/2 text-xs font-semibold" style={{ color: "#56637F" }}>TND</span>
                 </div>
               </div>
+              {isCredit(txForm) && (
+                <label className="a-field">Date limite de paiement<input type="date" value={txForm.due} onChange={e => setTxForm(f => ({ ...f, due: e.target.value }))} /><span className="muted">Tant que ce crédit n'est pas payé, un rappel vous est envoyé par email.</span></label>
+              )}
             </div>
             <div className="px-6 py-4 border-t flex gap-3 justify-end" style={{ borderColor: "rgba(27,42,74,0.08)" }}>
               <button onClick={() => setShowAddTx(false)} className="px-5 py-2.5 text-sm font-medium rounded-lg" style={{ background: "#EDF0F5", color: "#1B2A4A" }}>Annuler</button>
