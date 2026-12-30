@@ -17,6 +17,7 @@
 html:has(.site) { scroll-behavior: smooth; overflow-x: clip; } /* jamais de barre horizontale */
 .site { overflow-x: clip; position: relative; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+html.top:not(.ready) .hero ~ * { content-visibility: auto; contain-intrinsic-size: auto 900px; }
 html.wait #root { visibility: hidden; } /* autre langue que celle de la page : on attend la traduction */
 .site ::selection { background: var(--navy); color: var(--amber); }
 .site :focus-visible { outline: 3px solid var(--navy); outline-offset: 3px; border-radius: 2px; }
@@ -234,7 +235,7 @@ html.wait #root { visibility: hidden; } /* autre langue que celle de la page : o
 .night { height: clamp(260px, 30vw, 460px); background: var(--navy); }
 
 /* Animations : classe posée sur <html> par lib/scroll.tsx */
-:where(html.anim:not(.ready)) .hero h1 span { animation: rise .9s calc(var(--i) * 90ms) cubic-bezier(.2, .9, .2, 1) backwards; }
+:where(html.anim:not(.ready)) .hero h1 span { animation: title-in .9s calc(var(--i) * 90ms) cubic-bezier(.2, .9, .2, 1) backwards; }
 :where(html.anim) .ride-in { animation: zip 2.4s .35s cubic-bezier(.16, .8, .24, 1) backwards; }
 :where(html.anim) .ride-man { animation: swing 3.2s ease-in-out infinite; }
 :where(html.anim) .bob { animation: bob 3s ease-in-out infinite; }
@@ -262,6 +263,8 @@ html.wait #root { visibility: hidden; } /* autre langue que celle de la page : o
 :where(html.anim) .rv-up:not(.in) { opacity: 0; transform: translateY(44px); }
 :where(html.anim) .rv-cut { clip-path: polygon(-2% -2%, 130% -2%, 102% 102%, -2% 102%); }
 :where(html.anim) .rv-cut:not(.in) { clip-path: polygon(-2% -2%, 0% -2%, -28% 102%, -2% 102%); }
+/* Sans fondu : le titre se lit dès le premier affichage */
+@keyframes title-in { from { transform: translateY(45%); } }
 @keyframes rise { from { transform: translateY(70%); opacity: 0; } }
 @keyframes zip { from { transform: translate(-14%, -14%); } }
 @keyframes swing { 0%, 100% { transform: rotate(7deg); } 50% { transform: rotate(-4deg); } }
@@ -730,7 +733,7 @@ html:not(.anim) .site *, html:not(.anim) .site *::before { transition: none !imp
 [dir="rtl"] .site :is(h1, h2, h3), [dir="rtl"] .aperture p { letter-spacing: 0; }
 [dir="rtl"] .site h2 { line-height: 1.3; font-size: clamp(1.875rem, 3.8vw, 3.125rem); }
 [dir="rtl"] .site h3 { line-height: 1.45; }
-[dir="rtl"] .site .hero h1 { line-height: 1.34; letter-spacing: 0; font-size: min(calc(100cqw / var(--fit-lg)), 13svh); }
+[dir="rtl"] .site .hero h1 { font-family: "Titre arabe", "IBM Plex Sans Arabic", sans-serif; line-height: 1.34; letter-spacing: 0; font-size: min(calc(100cqw / var(--fit-lg)), 13svh); }
 
 [dir="rtl"] .aperture p { line-height: 1.35; font-size: clamp(3.25rem, 7.4vw, 7.25rem); }
 [dir="rtl"] :is(.scene, .hero-scene, .head-sun, .done-ride, .climb, .trail-art) { transform: scaleX(-1); }

@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useRef } from "react";
 import { X } from "lucide-react";
 import { createPortal } from "react-dom";
-import { type SiteLang, localPath, lookup } from "../../lib/i18n";
+import { brand, type SiteLang, localPath, lookup } from "../../lib/i18n";
 import { SITE_DEFAULTS, type SiteKey } from "../../lib/siteDefaults";
 
 export const ContentContext = createContext<Record<string, string>>({});
@@ -13,7 +13,7 @@ export const LangContext = createContext<LangValue>({ lang: "fr", setLang: () =>
 export function useLang() {
   const { lang, setLang, custom } = useContext(LangContext);
   const t = useCallback((text: string, vars?: { x: string }) => {
-    const out = lookup(lang, text, custom) ?? text;
+    const out = lookup(lang, text, custom) ?? brand(text);
     return vars ? out.replace("{x}", () => vars.x) : out;
   }, [lang, custom]);
   /** Lien vers une page du site, dans la langue du visiteur. */

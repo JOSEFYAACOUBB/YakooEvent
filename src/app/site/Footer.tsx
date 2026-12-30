@@ -41,7 +41,7 @@ export default function Footer({ links, root }: { links: { label: string; href: 
       <div className="zellige" aria-hidden="true" />
       <div className="foot-bar">
         <div className="wrap">
-          <a href={root || "#accueil"} className="foot-brand"><img src={logo} alt={t("Yakoo Events, accueil")} width={362} height={142} loading="lazy" /></a>
+          <a href={root || "#accueil"} className="foot-brand"><img src={logo} alt={t("Yakoo Event, accueil")} width={362} height={142} loading="lazy" /></a>
           <nav aria-label={t("Navigation")}>
             {links.map((l) => <a key={l.href} href={l.href}>{t(l.label)}</a>)}
             {past.length > 0 && <a href={`${root}#photos`}>{t("Nos événements passés")}</a>}
@@ -58,7 +58,7 @@ export default function Footer({ links, root }: { links: { label: string; href: 
         </div>
       </div>
       <div className="wrap foot-end">
-        <span>Yakoo Events {new Date().getFullYear()}</span>
+        <span>Yakoo Event {new Date().getFullYear()}</span>
         <span className="proud"><Flag label={t("Drapeau tunisien")} />{t("Fièrement tunisien")}</span>
         <span>{t("Conçu par")} <a href="https://www.linkedin.com/in/youssef-ben-yaacoub-a390b8338/" target="_blank" rel="noopener noreferrer" style={{ textDecoration: "underline" }}>Youssef Ben Yaacoub</a></span>
         <div>{Object.values(LEGAL).map(({ path, title }) => <a key={path} href={to(path)}>{t(title)}</a>)}<MotionToggle /></div>

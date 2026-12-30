@@ -81,10 +81,10 @@ export function waLink(r: Reservation) {
   const lang = /Langue du client : (arabe|anglais)/.exec(r.pack)?.[1];
   const what = r.activity ? ` (${r.activity})` : "";
   const text = lang === "arabe"
-    ? { "Confirmée": `مرحبا ${r.client}، تم تأكيد حجزكم لدى Yakoo Events${what} يوم ${r.date} لعدد ${r.persons} من الأشخاص.`, "En attente": `مرحبا ${r.client}، وصلنا طلب حجزكم لدى Yakoo Events${what} يوم ${r.date} لعدد ${r.persons} من الأشخاص.`, "Annulée": `مرحبا ${r.client}، تم إلغاء حجزكم لدى Yakoo Events${what} يوم ${r.date}.` }[r.status]
+    ? { "Confirmée": `مرحبا ${r.client}، تم تأكيد حجزكم لدى Yakoo Event${what} يوم ${r.date} لعدد ${r.persons} من الأشخاص.`, "En attente": `مرحبا ${r.client}، وصلنا طلب حجزكم لدى Yakoo Event${what} يوم ${r.date} لعدد ${r.persons} من الأشخاص.`, "Annulée": `مرحبا ${r.client}، تم إلغاء حجزكم لدى Yakoo Event${what} يوم ${r.date}.` }[r.status]
     : lang === "anglais"
-      ? { "Confirmée": `Hello ${r.client}, your Yakoo Events booking${what} on ${r.date} for ${r.persons} people is confirmed.`, "En attente": `Hello ${r.client}, we have received your Yakoo Events booking request${what} for ${r.date}, ${r.persons} people.`, "Annulée": `Hello ${r.client}, your Yakoo Events booking${what} on ${r.date} has been cancelled.` }[r.status]
-      : { "Confirmée": `Bonjour ${r.client}, votre réservation Yakoo Events${what} du ${r.date} pour ${r.persons} personnes est confirmée.`, "En attente": `Bonjour ${r.client}, nous avons bien reçu votre demande de réservation Yakoo Events${what} du ${r.date} pour ${r.persons} personnes.`, "Annulée": `Bonjour ${r.client}, votre réservation Yakoo Events${what} du ${r.date} est annulée.` }[r.status];
+      ? { "Confirmée": `Hello ${r.client}, your Yakoo Event booking${what} on ${r.date} for ${r.persons} people is confirmed.`, "En attente": `Hello ${r.client}, we have received your Yakoo Event booking request${what} for ${r.date}, ${r.persons} people.`, "Annulée": `Hello ${r.client}, your Yakoo Event booking${what} on ${r.date} has been cancelled.` }[r.status]
+      : { "Confirmée": `Bonjour ${r.client}, votre réservation Yakoo Event${what} du ${r.date} pour ${r.persons} personnes est confirmée.`, "En attente": `Bonjour ${r.client}, nous avons bien reçu votre demande de réservation Yakoo Event${what} du ${r.date} pour ${r.persons} personnes.`, "Annulée": `Bonjour ${r.client}, votre réservation Yakoo Event${what} du ${r.date} est annulée.` }[r.status];
   const code = lang === "arabe" ? "ar" : lang === "anglais" ? "en" : "fr";
   const follow = r.track && { fr: "Suivre la réservation :", en: "Follow your booking:", ar: "متابعة الحجز:" }[code] + ` ${__SITE_URL__}${trackPath(r.track, code)}`;
   const why = r.status === "Annulée" ? r.cancelReason : "";

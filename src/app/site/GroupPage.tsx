@@ -36,7 +36,7 @@ const GROUPS: Record<"company" | "school", Info> = {
       ["17:00", "Bilan et photo d'équipe", "On compte les points, puis tout le monde sur la photo."],
     ],
     list: "Ce que nous organisons", items: ["Team building", "Séminaires au vert", "Journées de cohésion", "Fêtes d'entreprise"],
-    org: "Entreprise", subject: "Demande de devis entreprise", whatsapp: "Bonjour Yakoo Events, je voudrais organiser un team building.",
+    org: "Entreprise", subject: "Demande de devis entreprise", whatsapp: "Bonjour Yakoo Event, je voudrais organiser un team building.",
   },
   school: {
     path: "/ecoles", page: "Écoles", gallery: "Écoles",
@@ -58,7 +58,7 @@ const GROUPS: Record<"company" | "school", Info> = {
       ["15:30", "Photo de groupe et retour", "Tout le monde sur la photo, puis au bus."],
     ],
     list: "Pour qui", items: ["Écoles et collèges", "Lycées", "Clubs et associations", "Scouts et colonies"],
-    org: "École ou club", subject: "Demande de devis école", whatsapp: "Bonjour Yakoo Events, je voudrais organiser une sortie scolaire.",
+    org: "École ou club", subject: "Demande de devis école", whatsapp: "Bonjour Yakoo Event, je voudrais organiser une sortie scolaire.",
   },
 };
 

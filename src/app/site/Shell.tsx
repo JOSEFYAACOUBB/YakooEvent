@@ -27,7 +27,7 @@ type Props = {
 };
 
 /** Cadre commun à toutes les pages du site : langue, contenus, menu, pied de page. */
-export default function Shell({ path, page, title, description, whatsapp = "Bonjour Yakoo Events, j'ai une question sur vos activités.", hasEquipment = false, children }: Props) {
+export default function Shell({ path, page, title, description, whatsapp = "Bonjour Yakoo Event, j'ai une question sur vos activités.", hasEquipment = false, children }: Props) {
   const home = path === "/";
   const [content, setContent] = useState<Record<string, string>>(() => contentOf(published("site_content")));
   const [lang, setLangState] = useState<SiteLang>(initialLang);

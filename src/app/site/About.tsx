@@ -28,7 +28,7 @@ export default function About() {
         <div className="about">
           <Reveal className="about-text">
             <p className="marhba"><Flag />{t("Marhbe bikom ! On vous attendait.")}</p>
-            <h2>{t("Qu'est-ce que Yakoo Events ?")}</h2>
+            <h2>{t("Qu'est-ce que Yakoo Event ?")}</h2>
             <p className="lead">{text("about_mission")}</p>
             <p className="about-vision">{text("about_vision")}</p>
           </Reveal>

@@ -49,7 +49,7 @@ function Body() {
 
   const phone = text("footer_phone");
   const ask = (
-    <a className="btn btn-line" href={waUrl(phone, t("Bonjour Yakoo Events, j'ai une question sur ma réservation."))} target="_blank" rel="noopener noreferrer"><WhatsAppIcon size={22} />{t("Écrivez-nous sur WhatsApp")}</a>
+    <a className="btn btn-line" href={waUrl(phone, t("Bonjour Yakoo Event, j'ai une question sur ma réservation."))} target="_blank" rel="noopener noreferrer"><WhatsAppIcon size={22} />{t("Écrivez-nous sur WhatsApp")}</a>
   );
   const call = <a className="btn btn-line" href={`tel:${phone.replace(/\s+/g, "")}`}>{t("Appeler")} <bdi dir="ltr">{phone}</bdi></a>;
 
@@ -113,5 +113,5 @@ function Body() {
 }
 
 export default function TrackPage() {
-  return <Shell path="/suivi" page="Suivi" title="Votre réservation" whatsapp="Bonjour Yakoo Events, j'ai une question sur ma réservation."><Body /></Shell>;
+  return <Shell path="/suivi" page="Suivi" title="Votre réservation" whatsapp="Bonjour Yakoo Event, j'ai une question sur ma réservation."><Body /></Shell>;
 }

@@ -124,7 +124,7 @@ export async function downloadListPdf(doc: PdfDoc) {
   for (const [i, canvas] of sheets.entries()) {
     c = canvas.getContext("2d")!;
     box(SIDE, H - 70, W - SIDE * 2, 1.5, LINE);
-    font(16); write("Yakoo Events", SIDE, H - 38, SLATE); write(`\u2066${i + 1} / ${sheets.length}\u2069`, W - SIDE, H - 38, SLATE, "end");
+    font(16); write("Yakoo Event", SIDE, H - 38, SLATE); write(`\u2066${i + 1} / ${sheets.length}\u2069`, W - SIDE, H - 38, SLATE, "end");
     pages.push(await jpegOf(canvas));
   }
   savePages(pages, `${doc.name}-${new Date().toISOString().slice(0, 10)}.pdf`);

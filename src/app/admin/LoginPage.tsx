@@ -44,7 +44,7 @@ export default function LoginPage({ onLogin }: { onLogin: () => void }) {
   return (
     <div className="login">
       <div className="login-art" aria-hidden="true">
-        <p>Yakoo<br />Events</p>
+        <p>Yakoo<br />Event</p>
         <svg viewBox="0 0 1440 600" preserveAspectRatio="xMidYMax slice">
           <circle cx="900" cy="190" r="150" fill={CREAM} />
           <path d={ART.far} fill={FAR} />
@@ -55,7 +55,7 @@ export default function LoginPage({ onLogin }: { onLogin: () => void }) {
         </svg>
       </div>
       <form className="login-form" onSubmit={handleSubmit} noValidate>
-        <img src={logo} alt="Yakoo Events" />
+        <img src={logo} alt="Yakoo Event" />
         <div>
           <h1>{tr("Connexion")}</h1>
           <p className="muted">{tr("Accédez à votre espace administrateur")}</p>

@@ -61,7 +61,7 @@ export default function MessagesPage() {
               {m.status === "unread" && (
                 <button onClick={() => setStatus(m.id, "read")} className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg" style={{ background: "#EDF0F5", color: "#1B2A4A" }}><Check size={13} /> Marquer lu</button>
               )}
-              <a href={`mailto:${encodeURIComponent(m.email)}?subject=${encodeURIComponent("Votre message à Yakoo Events")}`} onClick={() => { if (m.status !== "replied") setStatus(m.id, "replied"); }}
+              <a href={`mailto:${encodeURIComponent(m.email)}?subject=${encodeURIComponent("Votre message à Yakoo Event")}`} onClick={() => { if (m.status !== "replied") setStatus(m.id, "replied"); }}
                 className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg text-white" style={{ background: "#1B2A4A" }}><Mail size={13} /> Répondre</a>
               <button onClick={() => setConfirmDelete(m.id)} aria-label="Supprimer" className="w-7 h-7 rounded-lg flex items-center justify-center hover:bg-red-50"><Trash2 size={13} style={{ color: "#C8321F" }} /></button>
             </div>

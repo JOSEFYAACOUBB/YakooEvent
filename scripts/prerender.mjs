@@ -4,8 +4,10 @@
  * et le visiteur voit la page tout de suite. Crée aussi sitemap.xml, robots.txt et llms.txt.
  */
 import fs from "node:fs";
+import { createHash } from "node:crypto";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
+import sharp from "sharp";
 import { loadEnv } from "vite";
 
 process.env.NODE_ENV = "production";
@@ -33,6 +35,30 @@ await Promise.all(Object.entries(TABLES).map(async ([table, query]) => {
   } catch (e) { console.warn(`Contenu non lu (${table}) : ${e.message}. La page le chargera dans le navigateur.`); }
 }));
 
+// ── Photos de l'équipe à la bonne taille : l'hébergement les envoie entières, même à un téléphone ──
+const wanted = new Set();
+for (const rows of Object.values(data)) for (const row of rows) for (const value of Object.values(row)) {
+  if (typeof value === "string" && value.startsWith(`${base}/storage/`)) wanted.add(value);
+}
+const photos = {};
+const queue = [...wanted];
+await Promise.all(Array.from({ length: 6 }, async () => {
+  for (let url; (url = queue.pop());) try {
+    const res = await fetch(url, { signal: AbortSignal.timeout(20000) });
+    if (!res.ok) throw new Error(`${res.status}`);
+    const original = Buffer.from(await res.arrayBuffer());
+    const name = createHash("sha256").update(original).digest("hex").slice(0, 12);
+    for (const width of [640, 1200]) {
+      const light = await sharp(original).rotate().resize({ width, withoutEnlargement: true }).webp({ quality: 72 }).toBuffer();
+      if (light.length >= original.length) continue;
+      const file = `assets/photo-${name}-${width}.webp`;
+      fs.writeFileSync(`${DIST}/${file}`, light);
+      (photos[url] ??= {})[width] = `/${file}`;
+    }
+  } catch (e) { console.warn(`Photo gardée telle quelle (${url}) : ${e.message}`); }
+}));
+data.photos = photos;
+
 // ── Le strict nécessaire d'un navigateur, pour que les pages puissent s'écrire ici ──
 const noop = () => {};
 class Watch { observe() {} unobserve() {} disconnect() {} }
@@ -47,6 +73,20 @@ Object.assign(globalThis, {
   document: { documentElement: { classList: { toggle: noop, add: noop, remove: noop } }, addEventListener: noop, referrer: "" },
   __YAKOO__: data,
 });
+
+// ── Police des titres : livrée par notre adresse, sans attendre un autre serveur. Elle n'entre jamais dans le dépôt ──
+const TITLE_FONT = /https:\/\/cdn\.fontshare\.com\/[^"')]+\.woff2/g;
+try {
+  const [url] = fs.readFileSync(`${DIST}/index.html`, "utf8").match(TITLE_FONT);
+  const res = await fetch(url, { signal: AbortSignal.timeout(20000) });
+  const file = Buffer.from(await res.arrayBuffer());
+  if (!res.ok || file.toString("latin1", 0, 4) !== "wOF2") throw new Error(`${res.status}`);
+  fs.writeFileSync(`${DIST}/assets/titres.woff2`, file);
+  for (const f of ["index.html", ...fs.readdirSync(`${DIST}/assets`).filter((f) => f.endsWith(".css")).map((f) => `assets/${f}`)]) {
+    const before = fs.readFileSync(`${DIST}/${f}`, "utf8"), after = before.replace(TITLE_FONT, "/assets/titres.woff2");
+    if (after !== before) fs.writeFileSync(`${DIST}/${f}`, after);
+  }
+} catch (e) { console.warn(`Police des titres laissée à son adresse d'origine : ${e.message}`); }
 
 const site = await import(pathToFileURL(path.resolve("node_modules/.yakoo/prerender.js")).href);
 const manifest = JSON.parse(fs.readFileSync(`${DIST}/.vite/manifest.json`, "utf8"));
@@ -87,14 +127,17 @@ function compose(page, lang, { html, head }) {
   out = set(out, /<meta property="og:title"[^>]*>/, `<meta property="og:title" content="${esc(head.title)}" />`);
   out = set(out, /<meta property="og:description"[^>]*>/, `<meta property="og:description" content="${esc(head.description)}" />`);
   out = set(out, /<meta property="og:locale"[^>]*>/, `<meta property="og:locale" content="${LOCALE[lang]}" />`);
+  // La page est déjà lisible : ses styles et ses polices passent avant le code
+  // (en arabe, les polices sont lourdes : le code garde sa place pour que la page réponde vite)
+  if (lang !== "ar") out = set(out, /<script type="module"/, '<script type="module" fetchpriority="low"');
   // La police des titres latins ne sert pas à la page arabe
-  if (lang === "ar") out = set(out, /\s*<link rel="preload"[^>]*fontshare[^>]*>/, "");
+  if (lang === "ar") out = set(out, /\s*<link rel="preload"[^>]*(?:fontshare|titres)[^>]*>/, "");
   const extra = [
     `<link rel="canonical" href="${head.canonical}" />`,
     ...head.alternates.map(([code, href]) => `<link rel="alternate" hreflang="${code}" href="${href}" />`),
     ...css.map((f) => `<link rel="stylesheet" crossorigin href="/${f}" />`),
     ...(lang === "ar" ? FONTS.ar : FONTS.latin).map((f) => `<link rel="preload" href="/assets/${f}" as="font" type="font/woff2" crossorigin />`),
-    ...js.map((f) => `<link rel="modulepreload" crossorigin href="/${f}" />`),
+    ...js.map((f) => `<link rel="modulepreload"${lang === "ar" ? "" : ' fetchpriority="low"'} crossorigin href="/${f}" />`),
     `<script type="application/ld+json">${json(site.businessOf(site.contentOf(data.site_content)))}</script>`,
   ].join("\n    ");
   out = set(out, /<\/head>/, `  ${extra}\n  </head>`);

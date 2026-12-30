@@ -27,7 +27,7 @@ export function businessOf(content: Record<string, string>) {
     "@graph": [
       { "@type": "WebSite", "@id": `${home}#site`, url: home, name: "Yakoo Event", alternateName: ["Yakoo Events", "YakooEvent", "Yakoo", "yakooevent.tn"], inLanguage: ["fr", "en", "ar"], publisher: { "@id": id } },
       {
-        "@type": "LocalBusiness", "@id": id, name: "Yakoo Events", alternateName: ["Yakoo Event", "YakooEvent", "Yakoo"],
+        "@type": "LocalBusiness", "@id": id, name: "Yakoo Event", alternateName: ["Yakoo Events", "YakooEvent", "Yakoo"],
         description: text("about_mission"), url: home, image: `${home}partage.jpg`, logo: `${home}favicon.png`,
         telephone: text("footer_phone").replace(/\s+/g, ""), email: text("footer_email").toLowerCase(),
         address: { "@type": "PostalAddress", streetAddress: street, addressLocality: city || "Tunis", addressCountry: "TN" },

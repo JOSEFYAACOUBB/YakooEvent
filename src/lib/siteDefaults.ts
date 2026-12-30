@@ -2,7 +2,7 @@
 // Le site et l'éditeur partagent ces valeurs : l'éditeur montre donc toujours ce qui est en ligne.
 export const SITE_DEFAULTS = {
   hero_title: "VOULEZ PLUS PRENEZ TOUT",
-  hero_subtitle: "Chez Yakoo Events, les grands espaces deviennent vos terrains de jeu. Oubliez les salles impersonnelles : vivez une expérience qui sort du cadre, littéralement.",
+  hero_subtitle: "Chez Yakoo Event, les grands espaces deviennent vos terrains de jeu. Oubliez les salles impersonnelles : vivez une expérience qui sort du cadre, littéralement.",
   hero_cta1_text: "Réserver maintenant",
   hero_cta1_url: "#reservation",
   hero_cta2_text: "Découvrir les activités",
@@ -17,7 +17,7 @@ export const SITE_DEFAULTS = {
   prep_bring: "Pantalon long et t-shirt à manches longues\nChaussures fermées et solides, pas de sandales\nUne gourde d'eau\nCasquette et crème solaire\nUne veste pour la fin de journée\nDes vêtements de rechange pour les jeux d'eau\nVos médicaments personnels, si besoin",
   prep_rain: "En cas de doute, appelez-nous avant de partir : nous regardons la météo ensemble.\nSelon le temps, nous pouvons adapter le programme ou choisir une autre date avec vous.",
   prep_safety: "Les consignes sont expliquées avant chaque activité.\nLa plupart des activités sont ouvertes dès 6 ans avec un parent, le paintball à partir de 12 ans.\nSignalez-nous une allergie, une grossesse ou un problème de santé avant de commencer.\nGardez votre casque et votre équipement jusqu'à la fin de l'activité.",
-  footer_tagline: "Un parc modèle en pleine nature, est un vécu précieux. Explorez sans limites avec Yakoo Events.",
+  footer_tagline: "Un parc modèle en pleine nature, est un vécu précieux. Explorez sans limites avec Yakoo Event.",
   footer_phone: "+216 56 501 005",
   footer_email: "yakoo.event@gmail.com",
   footer_address: "Avenue Jugurtha, Tunis, Tunisie",

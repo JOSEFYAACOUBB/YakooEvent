@@ -106,7 +106,7 @@ export default function SocialPage() {
         <Card className="overflow-hidden">
           <div className="px-5 py-4 flex items-center gap-3" style={{ background: "#1877F2" }}>
             <div className="w-10 h-10 rounded-xl flex items-center justify-center bg-white/20"><Facebook size={22} style={{ color: "white" }} /></div>
-            <div className="flex-1"><div className="font-bold text-white">Facebook Page</div><div className="text-xs mt-0.5 text-white/70">Yakoo Events</div></div>
+            <div className="flex-1"><div className="font-bold text-white">Facebook Page</div><div className="text-xs mt-0.5 text-white/70">Yakoo Event</div></div>
             <div className="flex items-center gap-2">
               <div className="w-2 h-2 rounded-full" style={{ background: connected.fb ? "#22C55E" : "#EF4444" }} />
               <span className="text-xs font-semibold text-white">{connected.fb ? "Connecté" : "Déconnecté"}</span>
@@ -217,7 +217,7 @@ export default function SocialPage() {
             <div className="p-4">
               <div className="flex items-center gap-2 mb-3">
                 <div className="w-9 h-9 rounded-full flex items-center justify-center font-bold text-sm" style={{ background: "#F5A623", color: "#0F1C30" }}>YE</div>
-                <div><div className="text-xs font-bold" style={{ color: "#1B2A4A" }}>Yakoo Events</div><div className="text-xs" style={{ color: "#6B7A99" }}>À l'instant · 🌍</div></div>
+                <div><div className="text-xs font-bold" style={{ color: "#1B2A4A" }}>Yakoo Event</div><div className="text-xs" style={{ color: "#6B7A99" }}>À l'instant · 🌍</div></div>
               </div>
               <div className="text-xs mb-3" style={{ color: "#1B2A4A" }}>Votre texte apparaîtra ici avec les hashtags et l'image sélectionnée.</div>
               <div className="rounded-xl overflow-hidden h-32 bg-gray-100">

@@ -8,10 +8,10 @@ import { ContentContext, useLang } from "./shared";
 const FAQS = [
   {
     q: "Quelles sont les heures d'ouverture ?",
-    a: "Yakoo Events est ouvert du mardi au dimanche de 8h00 à 18h00. Les réservations de groupes peuvent être organisées en dehors de ces horaires sur demande. Nous sommes fermés le lundi pour maintenance.",
+    a: "Yakoo Event est ouvert du mardi au dimanche de 8h00 à 18h00. Les réservations de groupes peuvent être organisées en dehors de ces horaires sur demande. Nous sommes fermés le lundi pour maintenance.",
   },
   {
-    q: "Y a-t-il une buvette à Yakoo Events ?",
+    q: "Y a-t-il une buvette à Yakoo Event ?",
     a: "Oui, notre buvette est ouverte tous les jours d'exploitation. Elle propose des boissons fraîches et chaudes, des snacks et des repas légers. Pour les groupes importants, un service traiteur peut être organisé sur réservation.",
   },
   {
@@ -28,7 +28,7 @@ const FAQS = [
   },
   {
     q: "Y a-t-il un parking sur place ?",
-    a: "Oui, Yakoo Events dispose d'un grand parking gratuit pouvant accueillir cars et véhicules individuels. Le parc est situé Avenue Jugurtha, Tunis, facilement accessible depuis le centre-ville.",
+    a: "Oui, Yakoo Event dispose d'un grand parking gratuit pouvant accueillir cars et véhicules individuels. Le parc est situé Avenue Jugurtha, Tunis, facilement accessible depuis le centre-ville.",
   },
 ];
 

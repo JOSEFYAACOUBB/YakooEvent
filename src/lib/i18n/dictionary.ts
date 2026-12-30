@@ -2,12 +2,12 @@
 // « # » remplace un nombre ; en arabe, « ^ » sépare la forme 3 à 10 de la forme 11 et plus.
 export const DICTIONARY = `
 VOULEZ PLUS PRENEZ TOUT || WANT MORE? TAKE IT ALL || اطلب المزيد عِش المغامرة
-Chez Yakoo Events, les grands espaces deviennent vos terrains de jeu. Oubliez les salles impersonnelles : vivez une expérience qui sort du cadre, littéralement. || At Yakoo Events, the great outdoors is your playground. Forget soulless meeting rooms and step outside for something you will actually remember. || مع Yakoo Events تصبح الطبيعة ساحة لعبكم. انسوا القاعات المغلقة وعيشوا تجربة خارج المألوف بكل معنى الكلمة.
+Chez Yakoo Event, les grands espaces deviennent vos terrains de jeu. Oubliez les salles impersonnelles : vivez une expérience qui sort du cadre, littéralement. || At Yakoo Event, the great outdoors is your playground. Forget soulless meeting rooms and step outside for something you will actually remember. || مع Yakoo Event تصبح الطبيعة ساحة لعبكم. انسوا القاعات المغلقة وعيشوا تجربة خارج المألوف بكل معنى الكلمة.
 Réserver maintenant || Book now || احجز الآن
 Découvrir les activités || See the activities || اكتشف الأنشطة
 Agence événementielle tunisienne de premier plan, spécialisée dans les activités de plein air, le team building et l'aventure nature. Nous créons des expériences immersives dans un parc préservé de 3 hectares. || A leading Tunisian events agency specialising in outdoor activities, team building and nature adventures. We create immersive experiences in a protected 3-hectare park. || وكالة فعاليات تونسية رائدة، متخصصة في الأنشطة في الهواء الطلق وبناء روح الفريق ومغامرات الطبيعة. نصمم تجارب غامرة في حديقة محمية مساحتها 3 هكتارات.
 Être le parc de référence en Tunisie en matière d'éthique, d'engagement éco-responsable et de satisfaction absolue de nos visiteurs. || To be Tunisia's benchmark park for ethics, environmental commitment and complete visitor satisfaction. || أن نكون الحديقة المرجعية في تونس من حيث الأخلاقيات والالتزام البيئي ورضا زوارنا التام.
-Un parc modèle en pleine nature, est un vécu précieux. Explorez sans limites avec Yakoo Events. || A model park in the heart of nature, and memories worth keeping. Explore without limits with Yakoo Events. || حديقة نموذجية في قلب الطبيعة وذكريات لا تُنسى. استكشفوا بلا حدود مع Yakoo Events.
+Un parc modèle en pleine nature, est un vécu précieux. Explorez sans limites avec Yakoo Event. || A model park in the heart of nature, and memories worth keeping. Explore without limits with Yakoo Event. || حديقة نموذجية في قلب الطبيعة وذكريات لا تُنسى. استكشفوا بلا حدود مع Yakoo Event.
 Avenue Jugurtha, Tunis, Tunisie || Avenue Jugurtha, Tunis, Tunisia || شارع يوغرطة، تونس
 Avenue Jugurtha, Tunis || Avenue Jugurtha, Tunis || شارع يوغرطة، تونس
 Yakoo Event : activités de plein air, team building et aventure nature en Tunisie. Réservez en ligne. || Yakoo Event: outdoor activities, team building and nature adventures in Tunisia. Book online. || Yakoo Event: أنشطة في الهواء الطلق وبناء روح الفريق ومغامرات في الطبيعة في تونس. احجز عبر الإنترنت.
@@ -28,7 +28,7 @@ Menu || Menu || القائمة
 Ouvrir le menu || Open menu || فتح القائمة
 Fermer le menu || Close menu || إغلاق القائمة
 Langue || Language || اللغة
-Yakoo Events, accueil || Yakoo Events, home || Yakoo Events، الرئيسية
+Yakoo Event, accueil || Yakoo Event, home || Yakoo Event، الرئيسية
 Fermer || Close || إغلاق
 Précédent || Previous || السابق
 Suivant || Next || التالي
@@ -36,7 +36,7 @@ Pages || Pages || الصفحات
 Revenir en haut || Back to top || العودة إلى الأعلى
 Rien ne vous retient || Nothing holds you back || لا شيء يوقفك
 Descente en tyrolienne || Riding the zip line || النزول بالحبل الانزلاقي
-Qu'est-ce que Yakoo Events ? || What is Yakoo Events? || ما هي Yakoo Events؟
+Qu'est-ce que Yakoo Event ? || What is Yakoo Event? || ما هي Yakoo Event؟
 Sécurité absolue || Safety first || السلامة أولًا
 Encadrement certifié, matériel homologué. Rien n'est laissé au hasard. || Certified instructors, approved equipment. Nothing is left to chance. || مدربون معتمدون ومعدات مطابقة للمواصفات. لا نترك شيئًا للصدفة.
 En pleine nature || Deep in nature || في قلب الطبيعة
@@ -288,8 +288,8 @@ Racontez votre expérience, votre avis aide les prochains visiteurs. || Tell us 
 Avis clients || Guest reviews || آراء الزوار
 Questions fréquentes || Frequently asked questions || الأسئلة الشائعة
 Quelles sont les heures d'ouverture ? || What are your opening hours? || ما هي أوقات العمل؟
-Yakoo Events est ouvert du mardi au dimanche de 8h00 à 18h00. Les réservations de groupes peuvent être organisées en dehors de ces horaires sur demande. Nous sommes fermés le lundi pour maintenance. || Yakoo Events is open Tuesday to Sunday, 8:00 am to 6:00 pm. Group bookings outside these hours are possible on request. We are closed on Mondays for maintenance. || نفتح من الثلاثاء إلى الأحد من الساعة 8 صباحًا إلى 6 مساءً. يمكن تنظيم حجوزات المجموعات خارج هذه الأوقات عند الطلب. نغلق يوم الاثنين للصيانة.
-Y a-t-il une buvette à Yakoo Events ? || Is there a snack bar at Yakoo Events? || هل يوجد مقصف في Yakoo Events؟
+Yakoo Event est ouvert du mardi au dimanche de 8h00 à 18h00. Les réservations de groupes peuvent être organisées en dehors de ces horaires sur demande. Nous sommes fermés le lundi pour maintenance. || Yakoo Event is open Tuesday to Sunday, 8:00 am to 6:00 pm. Group bookings outside these hours are possible on request. We are closed on Mondays for maintenance. || نفتح من الثلاثاء إلى الأحد من الساعة 8 صباحًا إلى 6 مساءً. يمكن تنظيم حجوزات المجموعات خارج هذه الأوقات عند الطلب. نغلق يوم الاثنين للصيانة.
+Y a-t-il une buvette à Yakoo Event ? || Is there a snack bar at Yakoo Event? || هل يوجد مقصف في Yakoo Event؟
 Oui, notre buvette est ouverte tous les jours d'exploitation. Elle propose des boissons fraîches et chaudes, des snacks et des repas légers. Pour les groupes importants, un service traiteur peut être organisé sur réservation. || Yes, our snack bar is open whenever the park is. It serves hot and cold drinks, snacks and light meals. Catering can be booked in advance for large groups. || نعم، المقصف مفتوح في كل أيام العمل، ويقدم مشروبات باردة وساخنة ووجبات خفيفة. ويمكن توفير خدمة تموين للمجموعات الكبيرة بحجز مسبق.
 Comment effectuer votre réservation ? || How do I book? || كيف أحجز؟
 Vous pouvez réserver directement via notre formulaire en ligne, par téléphone au +216 56 501 005, ou par email à yakoo.event@gmail.com. Un acompte de 30% est requis pour confirmer la réservation. || You can book with our online form, by phone on +216 56 501 005, or by email at yakoo.event@gmail.com. A 30% deposit is required to confirm your booking. || يمكنكم الحجز عبر الاستمارة على الموقع، أو بالهاتف على الرقم \u2066+216 56 501 005\u2069، أو بالبريد الإلكتروني \u2066yakoo.event@gmail.com\u2069. يلزم دفع عربون بنسبة 30% لتأكيد الحجز.
@@ -298,7 +298,7 @@ Nous recommandons des vêtements confortables et adaptés aux activités de plei
 À partir de quel âge peut-on participer ? || What is the minimum age? || ما هو العمر الأدنى للمشاركة؟
 La plupart de nos activités sont accessibles dès 6 ans avec encadrement parental. Certaines activités comme le paintball sont réservées aux 12 ans et plus. Contactez-nous pour adapter le programme à votre groupe. || Most of our activities are open from age 6 with parental supervision. Some, such as paintball, are for ages 12 and over. Contact us to adapt the programme to your group. || معظم أنشطتنا متاحة من سن 6 سنوات بمرافقة الأهل. بعض الأنشطة مثل كرات الطلاء مخصصة لمن هم في سن 12 سنة فما فوق. اتصلوا بنا لتكييف البرنامج مع مجموعتكم.
 Y a-t-il un parking sur place ? || Is there parking on site? || هل يوجد موقف سيارات؟
-Oui, Yakoo Events dispose d'un grand parking gratuit pouvant accueillir cars et véhicules individuels. Le parc est situé Avenue Jugurtha, Tunis, facilement accessible depuis le centre-ville. || Yes, Yakoo Events has a large free car park for coaches and cars. The park is on Avenue Jugurtha, Tunis, within easy reach of the city centre. || نعم، لدينا موقف كبير ومجاني يتسع للحافلات والسيارات. تقع الحديقة في شارع يوغرطة بتونس، ويسهل الوصول إليها من وسط المدينة.
+Oui, Yakoo Event dispose d'un grand parking gratuit pouvant accueillir cars et véhicules individuels. Le parc est situé Avenue Jugurtha, Tunis, facilement accessible depuis le centre-ville. || Yes, Yakoo Event has a large free car park for coaches and cars. The park is on Avenue Jugurtha, Tunis, within easy reach of the city centre. || نعم، لدينا موقف كبير ومجاني يتسع للحافلات والسيارات. تقع الحديقة في شارع يوغرطة بتونس، ويسهل الوصول إليها من وسط المدينة.
 Contactez notre équipe || Contact our team || تواصلوا مع فريقنا
 Une question, une demande de devis sur mesure ou une réservation de groupe ? Nous répondons sous 24h. || A question, a tailored quote or a group booking? We reply within 24 hours. || سؤال أو طلب عرض سعر أو حجز لمجموعة؟ نجيب خلال 24 ساعة.
 Message envoyé || Message sent || تم إرسال الرسالة
@@ -317,9 +317,9 @@ Mentions légales || Legal notice || إشعار قانوني
 Confidentialité || Privacy || الخصوصية
 CGV || Terms of sale || شروط البيع
 Écrivez-nous sur WhatsApp || Message us on WhatsApp || راسلونا على واتساب
-Bonjour Yakoo Events, j'ai une question sur vos activités. || Hello Yakoo Events, I have a question about your activities. || مرحبا Yakoo Events، لدي سؤال حول أنشطتكم.
-Bonjour Yakoo Events, je voudrais organiser un team building. || Hello Yakoo Events, I would like to organise a team building day. || مرحبا Yakoo Events، أريد تنظيم يوم لبناء روح الفريق.
-Bonjour Yakoo Events, je voudrais organiser une sortie scolaire. || Hello Yakoo Events, I would like to organise a school trip. || مرحبا Yakoo Events، أريد تنظيم رحلة مدرسية.
+Bonjour Yakoo Event, j'ai une question sur vos activités. || Hello Yakoo Event, I have a question about your activities. || مرحبا Yakoo Event، لدي سؤال حول أنشطتكم.
+Bonjour Yakoo Event, je voudrais organiser un team building. || Hello Yakoo Event, I would like to organise a team building day. || مرحبا Yakoo Event، أريد تنظيم يوم لبناء روح الفريق.
+Bonjour Yakoo Event, je voudrais organiser une sortie scolaire. || Hello Yakoo Event, I would like to organise a school trip. || مرحبا Yakoo Event، أريد تنظيم رحلة مدرسية.
 À partir de || From || ابتداء من
 TND || TND || د.ت
 par personne || per person || للشخص الواحد
@@ -425,8 +425,8 @@ Vos choix || Your choices || اختياراتكم
 Votre groupe, pour toute la journée || Your group, for the whole day || مجموعتكم طوال اليوم
 Une date ou un groupe différent pour une activité ? || A different date or group for one activity? || تاريخ أو عدد مختلف لأحد الأنشطة؟
 à confirmer || to be confirmed || بانتظار التأكيد
-Demande envoyée, en attente de confirmation par Yakoo Events. || Request sent, awaiting confirmation from Yakoo Events. || تم إرسال الطلب، بانتظار تأكيد Yakoo Events.
-On prépare une sortie avec Yakoo Events ! || We're planning a day out with Yakoo Events! || نحضّر لرحلة مع Yakoo Events!
+Demande envoyée, en attente de confirmation par Yakoo Event. || Request sent, awaiting confirmation from Yakoo Event. || تم إرسال الطلب، بانتظار تأكيد Yakoo Event.
+On prépare une sortie avec Yakoo Event ! || We're planning a day out with Yakoo Event! || نحضّر لرحلة مع Yakoo Event!
 La date reste à confirmer. || The date is still to be confirmed. || التاريخ بانتظار التأكيد.
 Et maintenant ? || What happens next? || ماذا بعد؟
 Nous vérifions ensemble la date, le programme et le prix. || We go over the date, the programme and the price together. || نراجع معا التاريخ والبرنامج والسعر.
@@ -475,11 +475,12 @@ Recommencer || Start again || البدء من جديد
 Ensemble, on va plus loin. || Together, we go further. || معا نمضي أبعد.
 STAGE ADRÉNALINE ! || Adrenaline camp! || معسكر الأدرينالين!
 Voir nos activités || See our activities || اكتشف أنشطتنا
-Yakoo Events est une agence événementielle spécialisée dans les activités de plein air, le team building et les aventures en nature. || Yakoo Events is an events agency specialising in outdoor activities, team building and nature adventures. || Yakoo Events وكالة فعاليات متخصصة في أنشطة الهواء الطلق وبناء روح الفريق والمغامرات في الطبيعة.
+Yakoo Event est une agence événementielle spécialisée dans les activités de plein air, le team building et les aventures en nature. || Yakoo Event is an events agency specialising in outdoor activities, team building and nature adventures. || Yakoo Event وكالة فعاليات متخصصة في أنشطة الهواء الطلق وبناء روح الفريق والمغامرات في الطبيعة.
 "Créer des expériences qui transcendent le quotidien et forgent des liens durables." || "Creating experiences that rise above the everyday and build lasting bonds." || «نصنع تجارب تتجاوز المألوف وتبني روابط دائمة.»
 Vivez l'aventure, forgez les souvenirs. || Live the adventure, make the memories. || عيشوا المغامرة واصنعوا الذكريات.
-Yakoo Events — Agence Événementielle Aventure Tunisie || Yakoo Events — Adventure Events Agency in Tunisia || Yakoo Events — وكالة فعاليات ومغامرات في تونس
-Vivez des aventures inoubliables avec Yakoo Events. Accrobranche, kayak, paintball, team building et hébergement en Tunisie. Réservez dès maintenant ! || Enjoy unforgettable adventures with Yakoo Events. Treetop trail, kayak, paintball, team building and accommodation in Tunisia. Book now! || عيشوا مغامرات لا تُنسى مع Yakoo Events. مسار بين الأشجار وكاياك وكرات الطلاء وبناء روح الفريق وإقامة في تونس. احجزوا الآن!
+Yakoo Event : aventure, team building et sorties en Tunisie || Yakoo Event: adventure, team building and days out in Tunisia || Yakoo Event: مغامرات وبناء روح الفريق ورحلات في تونس
+Yakoo Event — Agence Événementielle Aventure Tunisie || Yakoo Event — Adventure Events Agency in Tunisia || Yakoo Event — وكالة فعاليات ومغامرات في تونس
+Vivez des aventures inoubliables avec Yakoo Event. Accrobranche, kayak, paintball, team building et hébergement en Tunisie. Réservez dès maintenant ! || Enjoy unforgettable adventures with Yakoo Event. Treetop trail, kayak, paintball, team building and accommodation in Tunisia. Book now! || عيشوا مغامرات لا تُنسى مع Yakoo Event. مسار بين الأشجار وكاياك وكرات الطلاء وبناء روح الفريق وإقامة في تونس. احجزوا الآن!
 Fantous || Fantous || فانتوس
 Billard japonais || Japanese billiards || البلياردو الياباني
 Le pêcheur || The fishing game || لعبة الصياد
@@ -537,7 +538,7 @@ Préparez votre journée || Prepare your day || حضّروا يومكم
 Préparer ma journée || Prepare my day || تحضير يومي
 Préparer sa journée || Prepare your day || تحضير اليوم
 Le chemin, le sac, la météo et la sécurité : tout ce qu'il faut savoir avant de partir. || The route, the bag, the weather and safety: everything to know before you set off. || الطريق والحقيبة والطقس والسلامة: كل ما يجب معرفته قبل الانطلاق.
-Comment venir chez Yakoo Events, quoi mettre dans le sac, que faire s'il pleut et les règles de sécurité. || How to get to Yakoo Events, what to pack, what happens if it rains and the safety rules. || كيفية الوصول إلى Yakoo Events وما يوضع في الحقيبة وما العمل عند المطر وقواعد السلامة.
+Comment venir chez Yakoo Event, quoi mettre dans le sac, que faire s'il pleut et les règles de sécurité. || How to get to Yakoo Event, what to pack, what happens if it rains and the safety rules. || كيفية الوصول إلى Yakoo Event وما يوضع في الحقيبة وما العمل عند المطر وقواعد السلامة.
 Faire mon sac || Pack my bag || تحضير حقيبتي
 Venir au parc || Getting to the park || الوصول إلى الحديقة
 Dans le sac || In the bag || في الحقيبة
@@ -547,7 +548,7 @@ Le sac est prêt, il ne manque que vous. || The bag is ready, all it needs is yo
 S'il pleut || If it rains || إذا أمطرت
 En sécurité || Staying safe || السلامة أولا
 Encore une question ? || Any other questions? || هل لديكم سؤال آخر؟
-Bonjour Yakoo Events, j'ai une question pour préparer ma journée. || Hello Yakoo Events, I have a question about preparing for my day. || مرحبا Yakoo Events، لدي سؤال حول تحضير يومي.
+Bonjour Yakoo Event, j'ai une question pour préparer ma journée. || Hello Yakoo Event, I have a question about preparing for my day. || مرحبا Yakoo Event، لدي سؤال حول تحضير يومي.
 Le parc est ouvert du mardi au dimanche, de 8h à 18h. || The park is open Tuesday to Sunday, 8am to 6pm. || الحديقة مفتوحة من الثلاثاء إلى الأحد، من الثامنة صباحا إلى السادسة مساء.
 Le grand parking est gratuit, pour les voitures comme pour les cars. || The large car park is free, for both cars and coaches. || الموقف الكبير مجاني للسيارات والحافلات.
 Arrivez un peu en avance, le temps de s'équiper ensemble. || Come a little early, so we can get everyone kitted out. || احضروا قبل الموعد بقليل لنتجهز معا.
@@ -572,7 +573,7 @@ Réservation introuvable || Booking not found || لم نجد الحجز
 Le suivi ne répond pas pour le moment. Réessayez plus tard, ou contactez-nous. || Tracking is not responding right now. Try again later, or contact us. || خدمة المتابعة لا تستجيب حاليا. حاولوا لاحقا أو اتصلوا بنا.
 Ce lien ne correspond à aucune réservation. Vérifiez qu'il est complet, ou contactez-nous. || This link does not match any booking. Check that it is complete, or contact us. || لا يطابق هذا الرابط أي حجز. تأكدوا من أنه كامل أو اتصلوا بنا.
 Ouvrez le lien privé reçu à la fin de votre demande, ou dans l'email de confirmation. || Open the private link you received at the end of your request, or in the confirmation email. || افتحوا الرابط الخاص الذي ظهر في نهاية طلبكم أو في رسالة التأكيد.
-Bonjour Yakoo Events, j'ai une question sur ma réservation. || Hello Yakoo Events, I have a question about my booking. || مرحبا Yakoo Events، لدي سؤال حول حجزي.
+Bonjour Yakoo Event, j'ai une question sur ma réservation. || Hello Yakoo Event, I have a question about my booking. || مرحبا Yakoo Event، لدي سؤال حول حجزي.
 Réservation annulée || Booking cancelled || حجز ملغى
 Elle n'est plus prévue. Une question, ou une autre date ? Contactez-nous. || It is no longer planned. A question, or another date? Contact us. || لم يعد الحجز قائما. لديكم سؤال أو تريدون موعدا آخر؟ اتصلوا بنا.
 Merci d'être venus ! || Thank you for coming! || شكرا على قدومكم!
@@ -607,8 +608,8 @@ Le PDF n'a pas pu être créé. Réessayez. || The PDF could not be created. Ple
 Menu sur demande || Menu on request || القائمة عند الطلب
 Dès # personnes || From # people || ابتداء من # أشخاص
 On met la table ? || Shall we set the table? || هل نجهز المائدة؟
-Bonjour Yakoo Events, je voudrais une formule repas pour mon groupe. || Hello Yakoo Events, I would like a meal for my group. || مرحبا Yakoo Events، أريد وجبة لمجموعتي.
-Petit-déjeuner, pause-café, déjeuner et repas de groupe : les formules repas de Yakoo Events. || Breakfast, coffee break, lunch and group meals: the Yakoo Events meal options. || فطور الصباح واستراحة القهوة والغداء والوجبة الجماعية: صيغ الأكل لدى Yakoo Events.
+Bonjour Yakoo Event, je voudrais une formule repas pour mon groupe. || Hello Yakoo Event, I would like a meal for my group. || مرحبا Yakoo Event، أريد وجبة لمجموعتي.
+Petit-déjeuner, pause-café, déjeuner et repas de groupe : les formules repas de Yakoo Event. || Breakfast, coffee break, lunch and group meals: the Yakoo Event meal options. || فطور الصباح واستراحة القهوة والغداء والوجبة الجماعية: صيغ الأكل لدى Yakoo Event.
 Demander une formule repas || Ask about meals || اطلبوا عرض الوجبات
 Petit-déjeuner || Breakfast || فطور الصباح
 Pour bien démarrer, avant la première activité. || A good start before the first activity. || لبداية جيدة قبل أول نشاط.

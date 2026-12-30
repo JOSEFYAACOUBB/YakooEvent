@@ -15,7 +15,7 @@ const escape = (s: string) => s.replace(/[\\;,]/g, "\\$&").replace(/\r?\n/g, "\\
 /** Un événement « journée entière » par date, marqué comme provisoire. */
 function calendarFile(days: [string, string[]][], title: string, note: string, place: string) {
   const stamp = new Date().toISOString().replace(/[-:]|\.\d+/g, "");
-  const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Yakoo Events//Reservation//FR",
+  const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Yakoo Event//Reservation//FR",
     ...days.flatMap(([d, names], i) => ["BEGIN:VEVENT", `UID:${stamp}-${i}@yakoo-event`, `DTSTAMP:${stamp}`, `DTSTART;VALUE=DATE:${compact(d)}`, `DTEND;VALUE=DATE:${compact(nextDay(d))}`,
       `SUMMARY:${escape(title)}`, `DESCRIPTION:${escape(`${names.join(", ")}\n${note}`)}`, `LOCATION:${escape(place)}`, "STATUS:TENTATIVE", "END:VEVENT"]), "END:VCALENDAR"];
   // La norme limite une ligne à 75 octets : la suite commence par une espace
@@ -45,8 +45,8 @@ export default function BookingDone({ sent, onReset }: { sent: Sent; onReset: ()
   const when = first && new Date(`${first}T12:00:00`).toLocaleDateString(LOCALE[lang], { weekday: "long", day: "numeric", month: "long" });
   const scene = [when.charAt(0).toUpperCase() + when.slice(1), sent.group > 0 && t(`${sent.group} personne${sent.group > 1 ? "s" : ""}`), list.format(short)].filter(Boolean).join(lang === "ar" ? "، " : ", ");
 
-  const title = `Yakoo Events (${t("à confirmer")})`;
-  const note = t("Demande envoyée, en attente de confirmation par Yakoo Events.");
+  const title = `Yakoo Event (${t("à confirmer")})`;
+  const note = t("Demande envoyée, en attente de confirmation par Yakoo Event.");
 
   const download = () => {
     const url = URL.createObjectURL(new Blob([calendarFile(days, title, note, text("footer_address"))], { type: "text/calendar;charset=utf-8" }));
@@ -59,7 +59,7 @@ export default function BookingDone({ sent, onReset }: { sent: Sent; onReset: ()
   const google = days.length === 1 && `https://calendar.google.com/calendar/render?${new URLSearchParams({
     action: "TEMPLATE", text: title, dates: `${compact(days[0][0])}/${compact(nextDay(days[0][0]))}`, details: `${days[0][1].join(", ")}\n${note}`, location: text("footer_address"),
   })}`;
-  const invite = [t("On prépare une sortie avec Yakoo Events !"), ...days.map(([d, names]) => `${long(d)} : ${names.join(lang === "ar" ? "، " : ", ")}`),
+  const invite = [t("On prépare une sortie avec Yakoo Event !"), ...days.map(([d, names]) => `${long(d)} : ${names.join(lang === "ar" ? "، " : ", ")}`),
     t("La date reste à confirmer."), urlOf("/", lang)].join("\n");
 
   return (

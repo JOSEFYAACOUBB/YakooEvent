@@ -96,7 +96,7 @@ BEGIN
     || '<div style="display:none;max-height:0;overflow:hidden">' || private.html(intro) || '</div>'
     || '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#EEF0F5"><tr><td align="center" style="padding:20px 10px">'
     || '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" dir="' || CASE WHEN rtl THEN 'rtl' ELSE 'ltr' END || '" style="max-width:600px;background:#ffffff;font-family:' || body_font || ';font-size:16px;line-height:1.55;color:#1B2A4A">'
-    || '<tr><td style="background:#1B2A4A;color:#ffffff;font-size:22px;font-weight:bold"><img src="' || private.html(site) || '/email/tete.jpg" width="600" alt="Yakoo Events" style="display:block;width:100%;height:auto;border:0"></td></tr>'
+    || '<tr><td style="background:#1B2A4A;color:#ffffff;font-size:22px;font-weight:bold"><img src="' || private.html(site) || '/email/tete.jpg" width="600" alt="Yakoo Event" style="display:block;width:100%;height:auto;border:0"></td></tr>'
     || '<tr><td style="background:#1B2A4A;padding:10px 26px 28px;text-align:' || side || '">'
     || '<h1 style="margin:0;font-family:' || title_font || ';font-size:38px;line-height:1.15;font-weight:' || CASE WHEN rtl THEN 'bold' ELSE 'normal' END || ';color:#ffffff">' || CASE WHEN title_image IS NULL THEN private.html(title) ELSE
       '<img src="' || private.html(site) || '/email/titre-' || title_image || '.png" width="' || title_width || '" alt="' || private.html(title) || '" style="display:block;width:' || title_width || 'px;max-width:100%;height:auto;border:0">' END || '</h1>'
@@ -123,10 +123,10 @@ BEGIN
   IF settings.recipient IS NULL OR api_key IS NULL THEN RETURN NULL; END IF;
 
   payload := jsonb_build_object(
-    'sender', jsonb_build_object('name', 'Site Yakoo Events', 'email', settings.sender),
+    'sender', jsonb_build_object('name', 'Site Yakoo Event', 'email', settings.sender),
     'to', jsonb_build_array(jsonb_build_object('email', settings.recipient)),
     'subject', left(regexp_replace(subject, '\s+', ' ', 'g'), 180),
-    'htmlContent', private.email_page('fr', title, NULL, lines, buttons, 'Alerte envoyée par votre site Yakoo Events.'));
+    'htmlContent', private.email_page('fr', title, NULL, lines, buttons, 'Alerte envoyée par votre site Yakoo Event.'));
   IF reply_to ~ '^[^@\s]+@[^@\s]+\.[^@\s]+$' THEN
     payload := payload || jsonb_build_object('replyTo', jsonb_build_object('email', reply_to));
   END IF;
@@ -285,21 +285,21 @@ BEGIN
 
   CASE lang
     WHEN 'en' THEN
-      subjects := ARRAY['Your Yakoo Events booking is confirmed', 'Tomorrow: your day at Yakoo Events', 'How was your day at Yakoo Events?', 'Your Yakoo Events booking is cancelled'];
+      subjects := ARRAY['Your Yakoo Event booking is confirmed', 'Tomorrow: your day at Yakoo Event', 'How was your day at Yakoo Event?', 'Your Yakoo Event booking is cancelled'];
       titles := ARRAY['See you soon!', 'See you tomorrow!', 'Thank you!', 'Booking cancelled'];
       intros := ARRAY['Hello %s, your booking is confirmed.', 'Hello %s, your day is tomorrow. Everything is ready on our side.', 'Hello %s, thank you for coming. Two minutes to tell us about your day? Your review helps the next groups.', 'Hello %s, we are sorry: your booking below is cancelled.'];
       w := ARRAY['Date', 'Arrival time', 'People', 'On the programme', 'Address', 'Phone', 'Reason'];
       b := ARRAY['Get directions', 'Track my booking', 'Prepare my day', 'WhatsApp', 'Leave a review', 'Choose another date'];
       footers := ARRAY['Need to change something? Reply to this email or call us.', 'Running late, or a question about the weather? Call us.', 'We only ask once: you will not receive another email about this outing.', 'A question, or another date in mind? Reply to this email or call us.'];
     WHEN 'ar' THEN
-      subjects := ARRAY['تم تأكيد حجزكم لدى Yakoo Events', 'غدا يومكم في Yakoo Events', 'كيف كان يومكم في Yakoo Events؟', 'تم إلغاء حجزكم لدى Yakoo Events'];
+      subjects := ARRAY['تم تأكيد حجزكم لدى Yakoo Event', 'غدا يومكم في Yakoo Event', 'كيف كان يومكم في Yakoo Event؟', 'تم إلغاء حجزكم لدى Yakoo Event'];
       titles := ARRAY['إلى اللقاء قريبا!', 'نلتقي غدا!', 'شكرا لكم!', 'تم إلغاء الحجز'];
       intros := ARRAY['مرحبا %s، تم تأكيد حجزكم.', 'مرحبا %s، يومكم غدا. كل شيء جاهز من جهتنا.', 'مرحبا %s، شكرا على قدومكم. هل لديكم دقيقتان لتحكوا لنا عن يومكم؟ رأيكم يساعد المجموعات القادمة.', 'مرحبا %s، نأسف لإعلامكم بأن حجزكم التالي قد أُلغي.'];
       w := ARRAY['التاريخ', 'وقت الوصول', 'عدد الأشخاص', 'في البرنامج', 'العنوان', 'الهاتف', 'السبب'];
       b := ARRAY['عرض الطريق', 'متابعة حجزي', 'تحضير يومي', 'واتساب', 'اترك رأيك', 'اختيار تاريخ آخر'];
       footers := ARRAY['هل تريدون تغيير شيء ما؟ ردّوا على هذه الرسالة أو اتصلوا بنا.', 'هل ستتأخرون أو لديكم سؤال حول الطقس؟ اتصلوا بنا.', 'نطلب رأيكم مرة واحدة فقط: لن تصلكم رسالة أخرى حول هذه الخرجة.', 'لديكم سؤال أو تفكرون في تاريخ آخر؟ ردّوا على هذه الرسالة أو اتصلوا بنا.'];
     ELSE
-      subjects := ARRAY['Votre réservation Yakoo Events est confirmée', 'Demain : votre journée chez Yakoo Events', 'Votre journée chez Yakoo Events vous a plu ?', 'Votre réservation Yakoo Events est annulée'];
+      subjects := ARRAY['Votre réservation Yakoo Event est confirmée', 'Demain : votre journée chez Yakoo Event', 'Votre journée chez Yakoo Event vous a plu ?', 'Votre réservation Yakoo Event est annulée'];
       titles := ARRAY['À très bientôt !', 'À demain !', 'Merci !', 'Réservation annulée'];
       intros := ARRAY['Bonjour %s, votre réservation est confirmée.', 'Bonjour %s, votre journée, c''est demain. Tout est prêt de notre côté.', 'Bonjour %s, merci d''être venus. Deux minutes pour raconter votre journée ? Votre avis aide les prochains groupes.', 'Bonjour %s, nous sommes désolés : votre réservation ci-dessous est annulée.'];
       w := ARRAY['Date', 'Heure d''arrivée', 'Personnes', 'Au programme', 'Adresse', 'Téléphone', 'Motif'];
@@ -339,7 +339,7 @@ BEGIN
   PERFORM net.http_post(
     url := 'https://api.brevo.com/v3/smtp/email',
     body := jsonb_build_object(
-      'sender', jsonb_build_object('name', 'Yakoo Events', 'email', settings.sender),
+      'sender', jsonb_build_object('name', 'Yakoo Event', 'email', settings.sender),
       'to', jsonb_build_array(jsonb_build_object('email', client)),
       'replyTo', jsonb_build_object('email', settings.recipient),
       'subject', subjects[n],

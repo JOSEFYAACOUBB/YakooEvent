@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Yakoo Events : agence événementielle et aventure en Tunisie</title>
+    <title>Yakoo Event : agence événementielle et aventure en Tunisie</title>
     <meta name="description" content="Accrobranche, kayak, paintball, tyrolienne et team building en pleine nature en Tunisie. Réservez votre journée en ligne." />
     <meta name="robots" content="index, follow" />
 
@@ -17,13 +17,13 @@
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Yakoo Event" />
     <meta property="og:url" content="__SITE_URL__/" />
-    <meta property="og:title" content="Yakoo Events : ensemble, on va plus loin" />
+    <meta property="og:title" content="Yakoo Event : ensemble, on va plus loin" />
     <meta property="og:description" content="Accrobranche, kayak, paintball, tyrolienne et team building en pleine nature en Tunisie. Réservez votre journée en ligne." />
     <meta property="og:image" content="__SITE_URL__/partage.jpg" />
     <meta property="og:image:type" content="image/jpeg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="Yakoo Events : une descente en tyrolienne devant les montagnes" />
+    <meta property="og:image:alt" content="Yakoo Event : une descente en tyrolienne devant les montagnes" />
     <meta property="og:locale" content="fr_FR" />
     <meta name="twitter:card" content="summary_large_image" />
 
@@ -34,6 +34,8 @@
         var c = d.documentElement, m, a;
         try { m = localStorage.getItem("yakoo-motion"); a = localStorage.getItem("yakoo-lang"); } catch (e) {}
         if (m ? m === "on" : !matchMedia("(prefers-reduced-motion: reduce)").matches) c.classList.add("anim");
+        // Arrivée en haut de page : le bas n'est calculé qu'après le premier affichage
+        try { if (!l.hash && performance.getEntriesByType("navigation")[0].type === "navigate") c.classList.add("top"); } catch (e) {}
         a = (/[?&]lang=(fr|en|ar)/.exec(l.search) || [])[1] || a;
         if (!/^\/(en|ar)(\/|$)/.test(l.pathname) && (a === "en" || a === "ar")) {
           c.classList.add("wait");

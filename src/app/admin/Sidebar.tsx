@@ -16,7 +16,7 @@ export default function Sidebar({ activePage, counts, onNavigate, onLogout, isOp
       {isOpen && <div className="side-shade lg:hidden" onClick={onClose} />}
       <aside className={`side ${isOpen ? "open" : ""}`}>
         <div className="side-logo">
-          <img src={logo} alt="Yakoo Events" />
+          <img src={logo} alt="Yakoo Event" />
           <button onClick={onClose} aria-label="Fermer le menu" className="a-btn btn-icon lg-hide" style={{ color: "#1B2A4A" }}><X size={20} /></button>
         </div>
         <nav aria-label="Administration">

@@ -7,8 +7,11 @@ export const LANGS: { code: SiteLang; short: string; name: string }[] = [
   { code: "ar", short: "ع", name: "العربية" },
 ];
 
+/** Le nom s'écrit « Yakoo Event », même dans un ancien texte enregistré avec un « s ». */
+export const brand = (s: string) => s.replace(/Yakoo Events/g, "Yakoo Event");
+
 /** Même clé quelles que soient les majuscules ou la forme de l'apostrophe. */
-export const norm = (s: string) => s.trim().replace(/’/g, "'").replace(/\s+/g, " ").toLowerCase();
+export const norm = (s: string) => brand(s).trim().replace(/’/g, "'").replace(/\s+/g, " ").toLowerCase();
 
 const base: Record<"en" | "ar", Record<string, string>> = { en: {}, ar: {} };
 for (const line of DICTIONARY.trim().split("\n")) {
@@ -43,6 +46,7 @@ export function parseCustom(json?: string): Record<string, string> {
 
 /** Traduction d'un texte français, ou undefined s'il n'y en a pas. */
 export function lookup(lang: SiteLang, text: string, custom: Record<string, string> = {}): string | undefined {
+  text = brand(text);
   const original = source[norm(text)];
   if (lang === "fr") return custom[norm(text)] || original || (/\p{Script=Arabic}/u.test(text) ? undefined : text);
   if (lang === "ar" && /\p{Script=Arabic}/u.test(text)) return custom[norm(text)] || text;

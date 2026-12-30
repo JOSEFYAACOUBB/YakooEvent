@@ -1,3 +1,4 @@
+import { sized } from "../../lib/photo";
 import { useEffect, useState } from "react";
 import { api } from "../../lib/api";
 import { published } from "../../lib/snapshot";
@@ -70,7 +71,7 @@ export default function EquipmentShowcaseSection({ onLoaded }: { onLoaded: (coun
         <div className="gear">
           {paginatedEq.map((eq, i) => (
             <button type="button" key={`${eq.name}-${i}`} onClick={() => setSelectedEq(eq)}>
-              {eq.image ? <img src={eq.image} alt="" loading="lazy" className="gear-img" /> : <span className="gear-img" />}
+              {eq.image ? <img src={sized(eq.image, 640)} alt="" loading="lazy" className="gear-img" /> : <span className="gear-img" />}
               <div>
                 <h3>{t(eq.name)}</h3>
                 <p className="soft">{t(eq.category)}</p>
@@ -87,7 +88,7 @@ export default function EquipmentShowcaseSection({ onLoaded }: { onLoaded: (coun
 
       {selectedEq && (
         <Modal wide={Boolean(selectedEq.image)} label={t(selectedEq.name)} onClose={() => setSelectedEq(null)}>
-          {selectedEq.image && <img src={selectedEq.image} alt="" className="modal-photo" />}
+          {selectedEq.image && <img src={sized(selectedEq.image, 1200)} alt="" className="modal-photo" />}
           <div className="modal-text" style={selectedEq.image ? undefined : { padding: 0 }}>
             <h2>{t(selectedEq.name)}</h2>
             {selectedEq.desc && <p className="soft">{t(selectedEq.desc)}</p>}

@@ -16,7 +16,7 @@ export const LEGAL_FIELDS = [
 export const LEGAL_TEXTS: Record<LegalPage, Record<SiteLang, string>> = {
   mentions: {
     fr: `## Éditeur du site
-Ce site est édité par Yakoo Events, agence événementielle tunisienne.
+Ce site est édité par Yakoo Event, agence événementielle tunisienne.
 Raison sociale : {societe}
 Matricule fiscal : {matricule}
 Responsable de la publication : {responsable}
@@ -33,7 +33,7 @@ Les textes, dessins et photos de ce site ne peuvent pas être réutilisés sans 
 ## Signaler un problème
 Si vous apparaissez sur une photo et souhaitez son retrait, ou si une information est inexacte, écrivez-nous à {email}.`,
     en: `## Publisher
-This website is published by Yakoo Events, a Tunisian events agency.
+This website is published by Yakoo Event, a Tunisian events agency.
 Registered name: {societe}
 Tax ID: {matricule}
 Publication manager: {responsable}
@@ -50,7 +50,7 @@ The text, drawings and photos on this website may not be reused without our writ
 ## Report a problem
 If you appear in a photo and want it removed, or if something here is wrong, write to us at {email}.`,
     ar: `## ناشر الموقع
-تنشر هذا الموقع Yakoo Events، وهي وكالة فعاليات تونسية.
+تنشر هذا الموقع Yakoo Event، وهي وكالة فعاليات تونسية.
 الاسم القانوني: {societe}
 المعرف الجبائي: {matricule}
 المسؤول عن النشر: {responsable}
@@ -142,7 +142,7 @@ If our answer does not satisfy you, you can contact Tunisia's data protection au
 وإذا لم يرضكم ردنا، يمكنكم الاتصال بالهيئة الوطنية لحماية المعطيات الشخصية.`,
   },
   terms: {
-    fr: `Ces conditions s'appliquent aux activités, packs, locations et événements proposés par Yakoo Events.
+    fr: `Ces conditions s'appliquent aux activités, packs, locations et événements proposés par Yakoo Event.
 
 ## Réservation
 Le formulaire du site envoie une demande. Elle n'est pas encore une réservation ferme.
@@ -168,7 +168,7 @@ Nous pouvons prendre des photos pendant les activités. Dites-nous avant de comm
 
 ## Litige
 Contactez-nous d'abord : nous cherchons toujours une solution à l'amiable. Le droit tunisien s'applique.`,
-    en: `These terms apply to the activities, packages, rentals and events offered by Yakoo Events.
+    en: `These terms apply to the activities, packages, rentals and events offered by Yakoo Event.
 
 ## Booking
 The form on this website sends a request. It is not yet a firm booking.
@@ -194,7 +194,7 @@ We may take photos during activities. Tell us before we start if you do not want
 
 ## Disputes
 Please contact us first: we always look for a friendly solution. Tunisian law applies.`,
-    ar: `تنطبق هذه الشروط على الأنشطة والباقات والإيجارات والفعاليات التي تقدمها Yakoo Events.
+    ar: `تنطبق هذه الشروط على الأنشطة والباقات والإيجارات والفعاليات التي تقدمها Yakoo Event.
 
 ## الحجز
 ترسل استمارة الموقع طلبا، ولا يُعد ذلك حجزا نهائيا بعد.

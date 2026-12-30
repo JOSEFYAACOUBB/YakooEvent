@@ -2,6 +2,7 @@ import { useContext, useState } from "react";
 import { Mail, MapPin, Phone } from "lucide-react";
 import { agentForm } from "../../lib/agents";
 import { usePublicForm } from "../../lib/forms";
+import { sized } from "../../lib/photo";
 import { waUrl } from "../../lib/whatsapp";
 import { PrivacyNote } from "./PrivacyNote";
 import { WhatsAppIcon } from "./WhatsApp";
@@ -42,11 +43,11 @@ export default function Contact() {
           <p className="lead">{t("Une question, une demande de devis sur mesure ou une réservation de groupe ? Nous répondons sous 24h.")}</p>
           <div className="contact-lines">
             <a href="tel:+21656501005"><Phone size={24} /><bdi dir="ltr">+216 56 501 005</bdi></a>
-            <a href={waUrl(text("footer_phone"), t("Bonjour Yakoo Events, j'ai une question sur vos activités."))} target="_blank" rel="noopener noreferrer"><WhatsAppIcon size={24} />WhatsApp</a>
+            <a href={waUrl(text("footer_phone"), t("Bonjour Yakoo Event, j'ai une question sur vos activités."))} target="_blank" rel="noopener noreferrer"><WhatsAppIcon size={24} />WhatsApp</a>
             <a href="mailto:yakoo.event@gmail.com"><Mail size={24} /><bdi dir="ltr">yakoo.event@gmail.com</bdi></a>
             <a href="https://www.google.com/maps/search/?api=1&query=Avenue%20Jugurtha%2C%20Tunis" target="_blank" rel="noopener noreferrer"><MapPin size={24} />{t("Avenue Jugurtha, Tunis")}</a>
           </div>
-          {photo && <img src={photo} alt="" loading="lazy" className="contact-photo" />}
+          {photo && <img src={sized(photo, 1000)} alt="" loading="lazy" className="contact-photo" />}
         </div>
 
         <div className="panel">

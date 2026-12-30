@@ -62,7 +62,7 @@ function Body() {
         <div className="wrap prep-end">
           <h2>{t("On met la table ?")}</h2>
           <div>
-            <a className="btn btn-amber" href={ask("Bonjour Yakoo Events, je voudrais une formule repas pour mon groupe.")} target="_blank" rel="noopener noreferrer"><WhatsAppIcon size={22} />{t("Écrivez-nous sur WhatsApp")}</a>
+            <a className="btn btn-amber" href={ask("Bonjour Yakoo Event, je voudrais une formule repas pour mon groupe.")} target="_blank" rel="noopener noreferrer"><WhatsAppIcon size={22} />{t("Écrivez-nous sur WhatsApp")}</a>
             <a className="btn btn-navy" href={to("/#reservation")}>{t("Réserver")}</a>
           </div>
         </div>
@@ -73,8 +73,8 @@ function Body() {
 
 export default function MealsPage() {
   return (
-    <Shell path="/repas" page="Carte des repas" title="La carte des repas" whatsapp="Bonjour Yakoo Events, je voudrais une formule repas pour mon groupe."
-      description="Petit-déjeuner, pause-café, déjeuner et repas de groupe : les formules repas de Yakoo Events.">
+    <Shell path="/repas" page="Carte des repas" title="La carte des repas" whatsapp="Bonjour Yakoo Event, je voudrais une formule repas pour mon groupe."
+      description="Petit-déjeuner, pause-café, déjeuner et repas de groupe : les formules repas de Yakoo Event.">
       <Body />
     </Shell>
   );

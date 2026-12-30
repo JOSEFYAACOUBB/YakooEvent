@@ -72,7 +72,7 @@ function Body() {
         <div className="wrap prep-end">
           <h2>{t("Encore une question ?")}</h2>
           <div>
-            <a className="btn btn-amber" href={waUrl(text("footer_phone"), t("Bonjour Yakoo Events, j'ai une question pour préparer ma journée."))} target="_blank" rel="noopener noreferrer"><WhatsAppIcon size={22} />{t("Écrivez-nous sur WhatsApp")}</a>
+            <a className="btn btn-amber" href={waUrl(text("footer_phone"), t("Bonjour Yakoo Event, j'ai une question pour préparer ma journée."))} target="_blank" rel="noopener noreferrer"><WhatsAppIcon size={22} />{t("Écrivez-nous sur WhatsApp")}</a>
             <a className="btn btn-line" href={to("/suivi")}>{t("Suivre ma réservation")}</a>
           </div>
         </div>
@@ -83,8 +83,8 @@ function Body() {
 
 export default function PreparePage() {
   return (
-    <Shell path="/preparer" page="Préparer sa journée" title="Préparez votre journée" whatsapp="Bonjour Yakoo Events, j'ai une question pour préparer ma journée."
-      description="Comment venir chez Yakoo Events, quoi mettre dans le sac, que faire s'il pleut et les règles de sécurité.">
+    <Shell path="/preparer" page="Préparer sa journée" title="Préparez votre journée" whatsapp="Bonjour Yakoo Event, j'ai une question pour préparer ma journée."
+      description="Comment venir chez Yakoo Event, quoi mettre dans le sac, que faire s'il pleut et les règles de sécurité.">
       <Body />
     </Shell>
   );

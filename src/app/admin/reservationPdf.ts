@@ -19,17 +19,17 @@ const TEXTS: Record<SiteLang, {
   fr: {
     titles: { "Confirmée": "Réservation confirmée", "En attente": "Demande de réservation", "Annulée": "Réservation annulée" },
     ref: "Référence", issued: "Fiche créée le", date: "Date", people: "Personnes", client: "Client", phone: "Téléphone", email: "Email", what: "Au programme", details: "Détails", arrival: "Heure d'arrivée",
-    agree: "En signant, les deux parties confirment les informations ci-dessus.", signClient: "Le client", signTeam: "Pour Yakoo Events", signDate: "Date :", signHere: "Nom et signature", locale: "fr-FR",
+    agree: "En signant, les deux parties confirment les informations ci-dessus.", signClient: "Le client", signTeam: "Pour Yakoo Event", signDate: "Date :", signHere: "Nom et signature", locale: "fr-FR",
   },
   en: {
     titles: { "Confirmée": "Booking confirmed", "En attente": "Booking request", "Annulée": "Booking cancelled" },
     ref: "Reference", issued: "Issued on", date: "Date", people: "People", client: "Customer", phone: "Phone", email: "Email", what: "On the programme", details: "Details", arrival: "Arrival time",
-    agree: "By signing, both parties confirm the information above.", signClient: "The customer", signTeam: "For Yakoo Events", signDate: "Date:", signHere: "Name and signature", locale: "en-GB",
+    agree: "By signing, both parties confirm the information above.", signClient: "The customer", signTeam: "For Yakoo Event", signDate: "Date:", signHere: "Name and signature", locale: "en-GB",
   },
   ar: {
     titles: { "Confirmée": "حجز مؤكد", "En attente": "طلب حجز", "Annulée": "حجز ملغى" },
     ref: "المرجع", issued: "حررت يوم", date: "التاريخ", people: "عدد الأشخاص", client: "الحريف", phone: "الهاتف", email: "البريد الإلكتروني", what: "في البرنامج", details: "التفاصيل", arrival: "وقت الوصول",
-    agree: "بالتوقيع، يؤكد الطرفان المعلومات الواردة أعلاه.", signClient: "الحريف", signTeam: "عن Yakoo Events", signDate: "التاريخ:", signHere: "الاسم والتوقيع", locale: "ar-TN",
+    agree: "بالتوقيع، يؤكد الطرفان المعلومات الواردة أعلاه.", signClient: "الحريف", signTeam: "عن Yakoo Event", signDate: "التاريخ:", signHere: "الاسم والتوقيع", locale: "ar-TN",
   },
 };
 
