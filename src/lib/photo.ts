@@ -7,7 +7,7 @@ export function sized(url: string, width: number): string {
   }
   return url.replace("/upload/f_auto,q_auto/", `/upload/f_auto,q_auto,c_limit,w_${width}/`);
 }
-const phone = window.innerWidth < 768;
+const phone = import.meta.env.SSR || window.innerWidth < 768;
 /** Photo qui remplit l'écran. */
 export const wide = (url: string) => sized(url, phone ? 1100 : 1800);
 export const isPhone = phone;

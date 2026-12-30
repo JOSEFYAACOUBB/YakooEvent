@@ -8,7 +8,7 @@ import { Tale } from "./Tale";
 
 /** On joue, et on mange aussi. Les photos sont celles de la galerie, dans la catégorie « Repas ». */
 export default function Food() {
-  const { t } = useLang();
+  const { t, to } = useLang();
   const menu = hasMenu(parseMeals(useContext(ContentContext)[MEALS_KEY]));
   const photos = useGallery("Repas").slice(0, 6).map((p) => ({ ...p, caption: p.caption || p.outing || "" }));
   return (
@@ -20,7 +20,7 @@ export default function Food() {
             <h2>{t("Chez Yakoo, on joue. Et on mange !")}</h2>
             <p className="lead">{t("Choisissez vos activités, puis la formule repas qui va avec. Nous préparons tout, vous n'avez qu'à vous asseoir.")}</p>
             <div className="food-go">
-              {menu && <a href="/repas" className="btn btn-navy">{t("Voir la carte des repas")}</a>}
+              {menu && <a href={to("/repas")} className="btn btn-navy">{t("Voir la carte des repas")}</a>}
               <a href="#contact" className={menu ? "btn btn-line" : "btn btn-navy"}>{t("Demander une formule repas")}</a>
             </div>
           </div>

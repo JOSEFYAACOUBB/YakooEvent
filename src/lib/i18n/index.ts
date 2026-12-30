@@ -66,9 +66,17 @@ export function lookup(lang: SiteLang, text: string, custom: Record<string, stri
   return found.replace(/#/g, () => { const n = numbers[i++]; return lang === "ar" ? ltr(n) : n; });
 }
 
+/** « /en/repas » → anglais et « /repas ». Le français n'a pas de préfixe. */
+export function splitPath(pathname: string): { lang?: "en" | "ar"; page: string } {
+  const [, code, rest] = /^\/(en|ar)(\/.*)?$/.exec(pathname) ?? [];
+  return { lang: code as "en" | "ar" | undefined, page: (code ? rest ?? "" : pathname).replace(/\/+$/, "") || "/" };
+}
+/** Adresse d'une page dans une langue : « /#packs » → « /en#packs ». */
+export const localPath = (path: string, lang: SiteLang) => (lang === "fr" ? path : `/${lang}${path.replace(/^\/(?=$|[#?])/, "")}`);
+
 export function initialLang(): SiteLang {
-  const known = (v: string | null): v is SiteLang => v === "fr" || v === "en" || v === "ar";
-  const asked = new URLSearchParams(window.location.search).get("lang");
+  const known = (v?: string | null): v is SiteLang => v === "fr" || v === "en" || v === "ar";
+  const asked = splitPath(window.location.pathname).lang ?? new URLSearchParams(window.location.search).get("lang");
   if (known(asked)) {
     try { localStorage.setItem("yakoo-lang", asked); } catch { /* sans gravité */ }
     return asked;
@@ -83,7 +91,7 @@ export function initialLang(): SiteLang {
 export function rememberLang(lang: SiteLang) {
   try { localStorage.setItem("yakoo-lang", lang); } catch { /* sans gravité */ }
   const url = new URL(window.location.href);
-  if (lang === "fr") url.searchParams.delete("lang");
-  else url.searchParams.set("lang", lang);
+  url.searchParams.delete("lang");
+  url.pathname = localPath(splitPath(url.pathname).page, lang);
   window.history.replaceState(window.history.state, "", url);
 }

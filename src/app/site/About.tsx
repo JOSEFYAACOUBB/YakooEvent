@@ -1,3 +1,4 @@
+import { sized } from "../../lib/photo";
 import { Reveal } from "./scenery";
 import { Flag } from "./tunisia";
 import { useContent, useLang } from "./shared";
@@ -32,8 +33,8 @@ export default function About() {
             <p className="about-vision">{text("about_vision")}</p>
           </Reveal>
           <div className="about-photos">
-            <Reveal kind="cut"><img src={text("about_img_1")} alt="" loading="lazy" /></Reveal>
-            <Reveal kind="cut" delay={180}><img src={text("about_img_2")} alt="" loading="lazy" /></Reveal>
+            <Reveal kind="cut"><img src={sized(text("about_img_1"), 800)} alt="" loading="lazy" /></Reveal>
+            <Reveal kind="cut" delay={180}><img src={sized(text("about_img_2"), 500)} alt="" loading="lazy" /></Reveal>
           </div>
         </div>
         <div className="facts">

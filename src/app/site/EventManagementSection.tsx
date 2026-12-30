@@ -11,7 +11,7 @@ const SERVICES = [
 ] as const;
 
 export default function EventManagementSection() {
-  const { t } = useLang();
+  const { t, to } = useLang();
   return (
     <section id="evenements" className="sec on-navy">
       <div className="wrap events">
@@ -21,7 +21,7 @@ export default function EventManagementSection() {
           <a href="#contact" className="btn btn-amber">{t("Demander un devis")}</a>
         </div>
         <ul>
-          {SERVICES.map((s) => <Reveal as="li" key={s.title}><EventArt kind={s.art} /><div><h3>{t(s.title)}</h3><p>{t(s.desc)}</p>{"link" in s && <a href={s.link} className="see">{t("Voir le programme")}</a>}</div></Reveal>)}
+          {SERVICES.map((s) => <Reveal as="li" key={s.title}><EventArt kind={s.art} /><div><h3>{t(s.title)}</h3><p>{t(s.desc)}</p>{"link" in s && <a href={to(s.link)} className="see">{t("Voir le programme")}</a>}</div></Reveal>)}
         </ul>
       </div>
     </section>

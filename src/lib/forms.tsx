@@ -1,5 +1,5 @@
 import { useRef } from "react";
-import { supabase } from "../supabaseClient";
+import { api } from "./api";
 
 /** Refus de la base (supabase/migrations/spam_protection.sql) → texte pour le visiteur. */
 const REFUSALS: Record<string, string> = {
@@ -32,7 +32,7 @@ export function usePublicForm(table: "reservations" | "contacts" | "reviews", fa
   );
   const send = async (row: Record<string, unknown>): Promise<string | null> => {
     if (input.current?.value && !human) return failure;
-    const { error } = await supabase.from(table).insert(row);
+    const { error } = await api.from(table).insert(row);
     if (!error) return null;
     console.error(error);
     return REFUSALS[error.message] ?? failure;

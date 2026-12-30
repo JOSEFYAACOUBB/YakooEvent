@@ -19,7 +19,8 @@ export default function Aperture() {
   return (
     <section className={`aperture on-navy ${on ? "" : "is-still"}`} data-scroll="entry-crossing">
       <div className="aperture-text">
-        <p aria-label={t("Rien ne vous retient")}>
+        <p>
+          <span className="sr-only">{t("Rien ne vous retient")}</span>
           {t("Rien ne vous retient").split(" ").map((w, i) => (
             <span key={i} className="word" aria-hidden="true"><Move y={["115%", "0%"]} at={[0.42 + i * 0.06, 0.56 + i * 0.06]}>{w}</Move></span>
           ))}

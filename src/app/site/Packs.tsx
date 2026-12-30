@@ -2,7 +2,8 @@ import { newTrack } from "../../lib/tracking";
 import TrackLink from "./TrackLink";
 import { useContext, useEffect, useState } from "react";
 import { Check, Minus } from "lucide-react";
-import { supabase } from "../../supabaseClient";
+import { api } from "../../lib/api";
+import { published } from "../../lib/snapshot";
 import { isEmail, usePublicForm } from "../../lib/forms";
 import { Reveal, Summit } from "./scenery";
 import { track } from "../../lib/track";
@@ -69,11 +70,23 @@ function Price({ value }: { value?: number }) {
   );
 }
 
+const toPack = (p: any) => {
+  return {
+  tier: p.tier.toUpperCase(),
+  tagline: p.tagline,
+  price: p.price,
+  gamesCount: p.games_count || 0,
+          description: p.description,
+  badge: p.badge || null,
+  features: Array.isArray(p.features) ? p.features : []
+  };
+};
+
 export default function Packs() {
   const { lang, t } = useLang();
   const problem = useDays();
   const [email, setEmail] = useState("");
-  const [packsData, setPacksData] = useState<any[]>([]);
+  const [packsData, setPacksData] = useState<any[]>(() => (published("packs") ?? []).map(toPack));
   const [selectedPack, setSelectedPack] = useState<any | null>(null);
   const [modalOpen, setModalOpen]       = useState(false);
   
@@ -89,19 +102,9 @@ export default function Packs() {
 
   useEffect(() => {
     const fetchPacks = async () => {
-      const { data } = await supabase.from('packs').select('*').order('price', { ascending: true });
+      const { data } = await api.from('packs').select('*').order('price', { ascending: true });
       if (data && data.length > 0) {
-        const mappedPacks = data.map(p => {
-          return {
-            tier: p.tier.toUpperCase(),
-            tagline: p.tagline,
-            price: p.price,
-            gamesCount: p.games_count || 0,
-                    description: p.description,
-            badge: p.badge || null,
-            features: Array.isArray(p.features) ? p.features : []
-          };
-        });
+        const mappedPacks = data.map(toPack);
         setPacksData(mappedPacks);
       } else {
         setPacksData(PACKS_DATA);

@@ -1,7 +1,8 @@
 import { newTrack } from "../../lib/tracking";
 import { useEffect, useRef, useState } from "react";
 import { Check, Minus, Plus } from "lucide-react";
-import { supabase } from "../../supabaseClient";
+import { api } from "../../lib/api";
+import { published } from "../../lib/snapshot";
 import { isEmail, usePublicForm } from "../../lib/forms";
 import { BOOK, clearDay, declare, inDay, isGear, toggleDay, useDay } from "../../lib/day";
 import BookingDone, { type Sent } from "./BookingDone";
@@ -63,6 +64,23 @@ const STEPS = ["Votre choix", "Groupe et date", "Vos infos"];
 const SHORT = 8;
 const TAB: Record<string, string> = { "Activités & Loisirs": "Activités", "Location de Matériels": "Équipements", "Organisation d'Événements": "Événements" };
 
+function toCategories(data: { category: string; name: string }[]): BookingCategory[] {
+  const grouped: Record<string, string[]> = {};
+  data.forEach((row: { category: string; name: string }) => {
+    if (!grouped[row.category]) grouped[row.category] = [];
+    grouped[row.category].push(row.name);
+  });
+  const cats: BookingCategory[] = Object.entries(grouped).map(([title, options]) => ({ title, options }));
+  // Keep the canonical order: Activités first, then Location, then Événements
+  const order = ["Activités & Loisirs", "Location de Matériels", "Organisation d'Événements"];
+  cats.sort((a, b) => {
+    const ai = order.indexOf(a.title);
+    const bi = order.indexOf(b.title);
+    return (ai === -1 ? 99 : ai) - (bi === -1 ? 99 : bi);
+  });
+  return cats;
+}
+
 export default function Reservation() {
   const { lang, t } = useLang();
   const problem = useDays();
@@ -78,25 +96,13 @@ export default function Reservation() {
   const [phone, setPhone]             = useState("");
   const { trap, send } = usePublicForm("reservations", "Votre réservation n'a pas pu être envoyée. Merci de réessayer.");
   const [message, setMessage]         = useState("");
-  const [bookingCategories, setBookingCategories] = useState<BookingCategory[]>(DEFAULT_BOOKING_CATEGORIES);
+  const [bookingCategories, setBookingCategories] = useState<BookingCategory[]>(() => (published("booking_options")?.length ? toCategories(published("booking_options")!) : DEFAULT_BOOKING_CATEGORIES));
 
   useEffect(() => {
     const fetchBookingOptions = async () => {
-      const { data } = await supabase.from('booking_options').select('category, name').order('category').order('name');
+      const { data } = await api.from('booking_options').select('category, name').order('category').order('name');
       if (data && data.length > 0) {
-        const grouped: Record<string, string[]> = {};
-        data.forEach((row: { category: string; name: string }) => {
-          if (!grouped[row.category]) grouped[row.category] = [];
-          grouped[row.category].push(row.name);
-        });
-        const cats: BookingCategory[] = Object.entries(grouped).map(([title, options]) => ({ title, options }));
-        // Keep the canonical order: Activités first, then Location, then Événements
-        const order = ["Activités & Loisirs", "Location de Matériels", "Organisation d'Événements"];
-        cats.sort((a, b) => {
-          const ai = order.indexOf(a.title);
-          const bi = order.indexOf(b.title);
-          return (ai === -1 ? 99 : ai) - (bi === -1 ? 99 : bi);
-        });
+        const cats = toCategories(data);
         setBookingCategories(cats);
         declare("options", cats.flatMap((c) => c.options));
       }

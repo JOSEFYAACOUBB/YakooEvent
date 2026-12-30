@@ -1,35 +1,31 @@
-import { lazy, Suspense } from "react";
 import { createRoot } from "react-dom/client";
-import { BrowserRouter, Navigate, Routes, Route } from "react-router";
-import App from "./app/App.tsx";
-import "./styles/index.css";
+import { splitPath } from "./lib/i18n";
+import { PAGES } from "./pages";
 
-// Chargée à part : les visiteurs du site ne téléchargent pas l'administration
-const Admin = lazy(() => import("./app/Admin.tsx"));
+/**
+ * La page déjà écrite s'affiche d'abord ; le code prend le relais ensuite.
+ * On attend le signal du navigateur, ou 1,5 s au plus (un onglet caché n'affiche rien).
+ */
+const painted = () => new Promise<void>((done) => {
+  setTimeout(done, 1500);
+  try {
+    new PerformanceObserver((list) => {
+      if (list.getEntriesByName("first-contentful-paint").length) setTimeout(done);
+    }).observe({ type: "paint", buffered: true });
+  } catch { done(); }
+});
 
-// Pages secondaires : téléchargées seulement quand on les ouvre
-const GroupPage = lazy(() => import("./app/site/GroupPage.tsx"));
-const PreparePage = lazy(() => import("./app/site/PreparePage.tsx"));
-const MealsPage = lazy(() => import("./app/site/MealsPage.tsx"));
-const TrackPage = lazy(() => import("./app/site/TrackPage.tsx"));
-const LegalPage = lazy(() => import("./app/site/LegalPage.tsx"));
-
-createRoot(document.getElementById("root")!).render(
-  <BrowserRouter>
-    <Suspense fallback={null}>
-    <Routes>
-      <Route path="/" element={<App />} />
-      <Route path="/entreprises" element={<GroupPage key="company" kind="company" />} />
-      <Route path="/ecoles" element={<GroupPage key="school" kind="school" />} />
-      <Route path="/preparer" element={<PreparePage />} />
-      <Route path="/repas" element={<MealsPage />} />
-      <Route path="/suivi" element={<TrackPage />} />
-      <Route path="/mentions-legales" element={<LegalPage id="mentions" />} />
-      <Route path="/confidentialite" element={<LegalPage id="privacy" />} />
-      <Route path="/cgv" element={<LegalPage id="terms" />} />
-      <Route path="*" element={<Navigate to="/" replace />} />
-      <Route path="/benyaacoub/*" element={<Admin />} />
-    </Routes>
-    </Suspense>
-  </BrowserRouter>
-);
+async function start() {
+  const { page } = splitPath(window.location.pathname);
+  // Chargée à part : les visiteurs du site ne téléchargent pas l'administration
+  const load = /^\/benyaacoub(\/|$)/.test(page) ? () => import("./app/AdminRoute").then((m) => m.default) : PAGES[page];
+  if (!load) { window.location.replace("/"); return; }
+  const root = document.getElementById("root")!;
+  const written = !!root.firstChild;
+  const [Page] = await Promise.all([load(), written && !document.documentElement.classList.contains("wait") && painted()]);
+  // La page arrive déjà écrite (scripts/prerender.mjs) : React la remplace d'un coup, sans écran vide
+  if (written) document.documentElement.classList.add("ready"); // le titre a déjà fait son entrée
+  createRoot(root).render(<Page />);
+  requestAnimationFrame(() => requestAnimationFrame(() => document.documentElement.classList.remove("wait")));
+}
+start();

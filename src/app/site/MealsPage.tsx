@@ -10,7 +10,7 @@ import { MealArt, TableArt } from "./TableArt";
 import { WhatsAppIcon } from "./WhatsApp";
 
 function Body() {
-  const { t, lang } = useLang();
+  const { t, to, lang } = useLang();
   const text = useContent();
   const meals = parseMeals(useContext(ContentContext)[MEALS_KEY]);
   const [broken, setBroken] = useState<string[]>([]);
@@ -34,7 +34,7 @@ function Body() {
             <p>{t("Quatre formules pour votre groupe, du petit-déjeuner au repas de fin de journée.")}</p>
             {hasMenu(meals)
               ? <button type="button" className="btn btn-navy" onClick={download} disabled={state === "busy"}><Download size={20} />{t(state === "busy" ? "Préparation..." : "Télécharger la carte en PDF")}</button>
-              : <a href="/#contact" className="btn btn-navy">{t("Demander une formule repas")}</a>}
+              : <a href={to("/#contact")} className="btn btn-navy">{t("Demander une formule repas")}</a>}
             {state === "failed" && <p role="alert">{t("Le PDF n'a pas pu être créé. Réessayez.")}</p>}
           </div>
           <MealArt />
@@ -63,7 +63,7 @@ function Body() {
           <h2>{t("On met la table ?")}</h2>
           <div>
             <a className="btn btn-amber" href={ask("Bonjour Yakoo Events, je voudrais une formule repas pour mon groupe.")} target="_blank" rel="noopener noreferrer"><WhatsAppIcon size={22} />{t("Écrivez-nous sur WhatsApp")}</a>
-            <a className="btn btn-navy" href="/#reservation">{t("Réserver")}</a>
+            <a className="btn btn-navy" href={to("/#reservation")}>{t("Réserver")}</a>
           </div>
         </div>
       </section>

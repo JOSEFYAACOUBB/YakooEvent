@@ -1,3 +1,4 @@
+import { urlOf } from "../../lib/head";
 import { CalendarPlus } from "lucide-react";
 import { ltr } from "../../lib/i18n";
 import { Rider } from "./scenery";
@@ -31,7 +32,7 @@ function calendarFile(days: [string, string[]][], title: string, note: string, p
 }
 
 export default function BookingDone({ sent, onReset }: { sent: Sent; onReset: () => void }) {
-  const { lang, t } = useLang();
+  const { lang, t, to } = useLang();
   const text = useContent();
   const long = (d: string) => new Date(`${d}T12:00:00`).toLocaleDateString(LOCALE[lang], { weekday: "long", day: "numeric", month: "long", year: "numeric" });
   const iso = (s: string) => (lang === "ar" ? ltr(s) : s);
@@ -59,7 +60,7 @@ export default function BookingDone({ sent, onReset }: { sent: Sent; onReset: ()
     action: "TEMPLATE", text: title, dates: `${compact(days[0][0])}/${compact(nextDay(days[0][0]))}`, details: `${days[0][1].join(", ")}\n${note}`, location: text("footer_address"),
   })}`;
   const invite = [t("On prépare une sortie avec Yakoo Events !"), ...days.map(([d, names]) => `${long(d)} : ${names.join(lang === "ar" ? "، " : ", ")}`),
-    t("La date reste à confirmer."), `${__SITE_URL__}/${lang === "fr" ? "" : `?lang=${lang}`}`].join("\n");
+    t("La date reste à confirmer."), urlOf("/", lang)].join("\n");
 
   return (
     <div className="done">
@@ -89,7 +90,7 @@ export default function BookingDone({ sent, onReset }: { sent: Sent; onReset: ()
         <button type="button" className="btn btn-line" onClick={download}><CalendarPlus size={20} />{t("Ajouter à mon agenda")}</button>
         {google && <a className="btn btn-line" href={google} target="_blank" rel="noopener noreferrer">{t("Google Agenda")}</a>}
       </div>
-      <a className="done-prep" href="/preparer">{t("Que faut-il apporter ? Préparez votre journée")}</a>
+      <a className="done-prep" href={to("/preparer")}>{t("Que faut-il apporter ? Préparez votre journée")}</a>
       <button type="button" className="day-clear" onClick={onReset}>{t("Nouvelle réservation")}</button>
     </div>
   );

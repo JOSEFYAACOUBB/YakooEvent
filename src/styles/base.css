@@ -1,0 +1,5 @@
+/* Base commune du site public : remise à zéro et variables, sans les classes utilitaires de l'administration. */
+@layer theme, base, components, utilities;
+@import 'tailwindcss/theme.css' layer(theme);
+@import 'tailwindcss/preflight.css' layer(base);
+@import './theme.css';

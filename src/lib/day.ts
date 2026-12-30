@@ -20,7 +20,7 @@ function set(next: string[]) {
   listeners.forEach((l) => l());
 }
 
-export const useDay = () => useSyncExternalStore((l) => { listeners.add(l); return () => { listeners.delete(l); }; }, () => items);
+export const useDay = () => useSyncExternalStore((l) => { listeners.add(l); return () => { listeners.delete(l); }; }, () => items, () => items);
 export const inDay = (list: string[], name: string) => list.some((x) => norm(x) === norm(name));
 export const addToDay = (name: string) => { if (!inDay(items, name) && items.length < MAX) set([...items, official(name)]); };
 export const removeFromDay = (name: string) => set(items.filter((x) => norm(x) !== norm(name)));

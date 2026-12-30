@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { supabase } from "../../supabaseClient";
+import { api } from "../../lib/api";
+import { published } from "../../lib/snapshot";
 import { addToDay, bookDay, declare } from "../../lib/day";
 import { Modal, Pagination, scrollToSection, useLang } from "./shared";
 import { Tale } from "./Tale";
@@ -8,14 +9,14 @@ const stock = (n: number) => (n > 0 ? `${n} disponible${n > 1 ? "s" : ""}` : "In
 
 export default function EquipmentShowcaseSection({ onLoaded }: { onLoaded: (count: number) => void }) {
   const { t } = useLang();
-  const [equipments, setEquipments] = useState<any[]>([]);
+  const [equipments, setEquipments] = useState<any[]>(published("materiels") ?? []);
   const [selectedEq, setSelectedEq] = useState<any | null>(null);
   const [page, setPage] = useState(1);
 
   useEffect(() => {
     const fetchPublicMateriels = async () => {
       try {
-        const { data, error } = await supabase.from('materiels').select('id,name,category,image,description,total_qty,available_qty,rental_price_per_day,condition,location');
+        const { data, error } = await api.from('materiels').select('id,name,category,image,description,total_qty,available_qty,rental_price_per_day,condition,location');
         if (!error && data) { declare("gear", data.map((e) => e.name || "")); setEquipments(data); onLoaded(data.length); }
       } catch (e) {
         console.error(e);

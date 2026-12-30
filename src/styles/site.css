@@ -16,6 +16,8 @@
 }
 html:has(.site) { scroll-behavior: smooth; overflow-x: clip; } /* jamais de barre horizontale */
 .site { overflow-x: clip; position: relative; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+html.wait #root { visibility: hidden; } /* autre langue que celle de la page : on attend la traduction */
 .site ::selection { background: var(--navy); color: var(--amber); }
 .site :focus-visible { outline: 3px solid var(--navy); outline-offset: 3px; border-radius: 2px; }
 .site .on-navy :focus-visible { outline-color: var(--amber); }
@@ -232,7 +234,7 @@ html:has(.site) { scroll-behavior: smooth; overflow-x: clip; } /* jamais de barr
 .night { height: clamp(260px, 30vw, 460px); background: var(--navy); }
 
 /* Animations : classe posée sur <html> par lib/scroll.tsx */
-:where(html.anim) .hero h1 span { animation: rise .9s calc(var(--i) * 90ms) cubic-bezier(.2, .9, .2, 1) backwards; }
+:where(html.anim:not(.ready)) .hero h1 span { animation: rise .9s calc(var(--i) * 90ms) cubic-bezier(.2, .9, .2, 1) backwards; }
 :where(html.anim) .ride-in { animation: zip 2.4s .35s cubic-bezier(.16, .8, .24, 1) backwards; }
 :where(html.anim) .ride-man { animation: swing 3.2s ease-in-out infinite; }
 :where(html.anim) .bob { animation: bob 3s ease-in-out infinite; }

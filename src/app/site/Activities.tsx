@@ -1,8 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import { Check, Plus, Search } from "lucide-react";
 import { addToDay, bookDay, declare, inDay, toggleDay, useDay } from "../../lib/day";
+import { offerTools } from "../../lib/agents";
+import { sized } from "../../lib/photo";
 import { track } from "../../lib/track";
-import { supabase } from "../../supabaseClient";
+import { api } from "../../lib/api";
+import { published } from "../../lib/snapshot";
 import { Crest, Reveal } from "./scenery";
 import { ActivityArt } from "./ActivityArt";
 import { Trail } from "./world";
@@ -120,7 +123,7 @@ const CATEGORIES = ["Tous", "Aventure", "Team Building", "Hébergement & Camping
 const photo = (a: Activity) => a.img || a.image_url || "";
 /** La photo de l'équipe, sinon un dessin choisi d'après le nom. */
 const Picture = ({ a, className }: { a: Activity; className?: string }) => photo(a)
-  ? <img src={photo(a)} alt="" loading="lazy" className={className} />
+  ? <img src={sized(photo(a), className ? 1200 : 700)} alt="" loading="lazy" className={className} />
   : <div className={className}><ActivityArt title={a.title} category={a.category} /></div>;
 // L'équipe écrit « 6 » ou « 6 ans »
 const age = (a: Activity) => { const v = String(a.minAge || a.min_age || "").trim(); return /^\d+$/.test(v) ? `${v} ans` : v; };
@@ -174,13 +177,13 @@ export default function Activities() {
   const [active, setActive]   = useState("Tous");
   const [selected, setSelected] = useState<Activity | null>(null);
   const open = (a: Activity) => { track("activity", a.raw ?? a.title); setSelected(a); };
-  const [activities, setActivities] = useState<Activity[]>(ACTIVITIES);
-  const [loading, setLoading] = useState(true);
+  const [activities, setActivities] = useState<Activity[]>(() => (published("activities")?.length ? tidy(published("activities")!) : ACTIVITIES));
+  const [loading, setLoading] = useState(!published("activities"));
   const [limit, setLimit] = useState(FIRST);
 
   useEffect(() => {
     const fetchActivities = async () => {
-      const { data, error } = await supabase.from('activities').select('*');
+      const { data, error } = await api.from('activities').select('*');
       if (!error && data && data.length > 0) {
         setActivities(tidy(data));
         declare("activities", data.map((a: Activity) => a.title));
@@ -189,6 +192,11 @@ export default function Activities() {
     };
     fetchActivities();
   }, []);
+
+  // Assistants IA : la liste toujours à jour, sans réinscrire les outils
+  const latest = useRef(activities);
+  latest.current = activities;
+  useEffect(() => offerTools(() => latest.current.map((a) => ({ nom: a.title, categorie: a.category, details: [meta(a, (x) => x), about(a)].filter(Boolean).join(". ") }))), []);
 
   useEffect(() => {
     setLimit(FIRST);

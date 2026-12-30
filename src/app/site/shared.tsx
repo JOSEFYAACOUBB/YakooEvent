@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useRef } from "react";
 import { X } from "lucide-react";
 import { createPortal } from "react-dom";
-import { type SiteLang, lookup } from "../../lib/i18n";
+import { type SiteLang, localPath, lookup } from "../../lib/i18n";
 import { SITE_DEFAULTS, type SiteKey } from "../../lib/siteDefaults";
 
 export const ContentContext = createContext<Record<string, string>>({});
@@ -16,7 +16,9 @@ export function useLang() {
     const out = lookup(lang, text, custom) ?? text;
     return vars ? out.replace("{x}", () => vars.x) : out;
   }, [lang, custom]);
-  return { lang, setLang, t };
+  /** Lien vers une page du site, dans la langue du visiteur. */
+  const to = useCallback((path: string) => localPath(path, lang), [lang]);
+  return { lang, setLang, t, to };
 }
 
 /** Texte ou image du site : la valeur enregistrée dans l'admin, sinon celle par défaut. */

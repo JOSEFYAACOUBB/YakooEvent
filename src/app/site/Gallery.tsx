@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { sized } from "../../lib/photo";
-import { supabase } from "../../supabaseClient";
+import { api } from "../../lib/api";
+import { published } from "../../lib/snapshot";
 import { Reveal } from "./scenery";
 import { Modal, calm, useLang } from "./shared";
 
@@ -11,11 +12,11 @@ const LOCALE = { fr: "fr-FR", en: "en-GB", ar: "ar-TN-u-nu-latn" };
 // Plusieurs parties de la page montrent ces photos : une seule demande suffit
 let request: Promise<Photo[]> | undefined;
 const loadGallery = () => (request ??= Promise.resolve(
-  supabase.from("gallery").select("*").order("display_order").order("id", { ascending: false }).then(({ data }) => (data ?? []) as Photo[]),
+  api.from("gallery").select("*").order("display_order").order("id", { ascending: false }).then(({ data }) => (data ?? []) as Photo[]),
 ));
 
 export function useGallery(category?: string) {
-  const [photos, setPhotos] = useState<Photo[]>([]);
+  const [photos, setPhotos] = useState<Photo[]>(() => ((published("gallery") ?? []) as Photo[]).filter((p) => !category || p.category === category));
   useEffect(() => { loadGallery().then((all) => setPhotos(all.filter((p) => !category || p.category === category))); }, [category]);
   return photos;
 }
@@ -33,17 +34,25 @@ const TAKEN_OUTSIDE = [
 ];
 let past: Promise<Photo[]> | undefined;
 const loadPast = () => (past ??= loadGallery().then(async (photos) => {
-  // Les photos de repas ont leur propre section, sauf dans l'album d'une rencontre
-  const shown = photos.filter((p) => p.category !== "Repas" || p.outing);
+  const shown = outings(photos);
   if (shown.length) return shown;
-  const { data } = await supabase.from("activities").select("id,title,image_url").in("id", TAKEN_OUTSIDE);
+  const { data } = await api.from("activities").select("id,title,image_url").in("id", TAKEN_OUTSIDE);
+  return spare(data);
+}));
+// Les photos de repas ont leur propre section, sauf dans l'album d'une rencontre
+const outings = (photos: Photo[]) => photos.filter((p) => p.category !== "Repas" || p.outing);
+function spare(data?: any[] | null): Photo[] {
   return TAKEN_OUTSIDE.flatMap((id, i) => {
     const found = data?.find((a: any) => a.id === id && a.image_url);
     return found ? [{ id: -1 - i, image: found.image_url, caption: calm(found.title), category: "" }] : [];
   });
-}));
+}
+const publishedPast = (): Photo[] => {
+  const shown = outings((published("gallery") ?? []) as Photo[]);
+  return shown.length ? shown : spare(published("activities"));
+};
 export function usePastPhotos() {
-  const [photos, setPhotos] = useState<Photo[]>([]);
+  const [photos, setPhotos] = useState<Photo[]>(publishedPast);
   useEffect(() => { loadPast().then(setPhotos); }, []);
   return photos;
 }

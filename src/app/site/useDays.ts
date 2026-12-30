@@ -1,5 +1,5 @@
 import { useContext, useEffect, useState } from "react";
-import { supabase } from "../../supabaseClient";
+import { api } from "../../lib/api";
 import { ContentContext, useLang } from "./shared";
 
 /**
@@ -13,7 +13,7 @@ export function useDays() {
   const [left, setLeft] = useState<Record<string, number>>({});
   useEffect(() => {
     if (!limit) return;
-    supabase.rpc("days_left").then(({ data }) => {
+    api.rpc("days_left").then(({ data }) => {
       if (Array.isArray(data)) setLeft(Object.fromEntries(data.map((d: { day: string; places: number }) => [d.day, d.places])));
     });
   }, [limit]);

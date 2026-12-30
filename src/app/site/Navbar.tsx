@@ -4,7 +4,7 @@ import { LangFlag } from "./LangFlag";
 import { ScrollSun } from "./scenery";
 import { LANGS } from "../../lib/i18n";
 import { useLang } from "./shared";
-import logo from "../../photos/logo-crop.png";
+import logo from "../../photos/logo-crop.webp";
 
 function LangSwitch() {
   const { lang, setLang, t } = useLang();
@@ -49,7 +49,7 @@ export default function Navbar({ links, root }: { links: { label: string; href: 
     <>
       <header className="head">
         <div className="wrap head-in">
-          <a href={root || "#accueil"} className="head-logo" onClick={() => setOpen(false)}><img src={logo} alt={t("Yakoo Events, accueil")} /></a>
+          <a href={root || "#accueil"} className="head-logo" onClick={() => setOpen(false)}><img src={logo} alt={t("Yakoo Events, accueil")} width={362} height={142} fetchPriority="high" /></a>
           <nav aria-label={t("Navigation principale")}>
             {links.map((l) => <a key={l.href} href={l.href} aria-current={here === l.href ? "location" : undefined}>{t(l.label)}</a>)}
           </nav>

@@ -1,7 +1,8 @@
 import { useContext, useEffect, useState } from "react";
 import { Plus } from "lucide-react";
 import { Climber } from "./world";
-import { supabase } from "../../supabaseClient";
+import { api } from "../../lib/api";
+import { published } from "../../lib/snapshot";
 import { ContentContext, useLang } from "./shared";
 
 const FAQS = [
@@ -34,12 +35,12 @@ const FAQS = [
 export default function FAQ() {
   const photo = useContext(ContentContext)["faq_contact_img"];
   const { t } = useLang();
-  const [faqs, setFaqs] = useState<any[]>([]);
+  const [faqs, setFaqs] = useState<any[]>(published("faq") ?? []);
 
   useEffect(() => {
     const fetchFaqs = async () => {
       try {
-        const { data, error } = await supabase.from('faq').select('*').order('display_order', { ascending: true });
+        const { data, error } = await api.from('faq').select('*').order('display_order', { ascending: true });
         if (!error && data && data.length > 0) {
           setFaqs(data);
         } else {

@@ -17,8 +17,10 @@ function split(words: string[], count: number): string[] {
   return best;
 }
 
-// Largeur estimée d'une ligne, en em, avant la mesure exacte
-const guess = (lines: string[]) => Math.max(...lines.map((l) => l.length)) * 0.5;
+// Largeur des lettres de Tanker, en millièmes d'em : le titre a sa bonne taille avant l'arrivée de la police
+const WIDTHS: Record<string, number> = { A: 473, B: 500, C: 474, D: 501, E: 424, F: 420, G: 484, H: 518, I: 242, J: 343, K: 507, L: 392, M: 661, N: 534, O: 488, P: 483, Q: 488, R: 500, S: 464, T: 408, U: 499, V: 467, W: 706, X: 480, Y: 456, Z: 401, "1": 308, "7": 420, " ": 178, ".": 203, ",": 215, "!": 253, ":": 203, ";": 215, "'": 195, "’": 215, "-": 312 };
+const widthOf = (line: string) => [...line.toUpperCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "")].reduce((sum, c) => sum + (WIDTHS[c] ?? 490), 0) / 1000;
+const guess = (lines: string[]) => Math.max(4, Math.max(...lines.map(widthOf)) * 1.01);
 
 export default function Hero() {
   const text = useContent();
@@ -42,10 +44,13 @@ export default function Hero() {
           range.selectNodeContents(line);
           return range.getBoundingClientRect().width;
         });
-        h1.style.setProperty(`--fit-${kind}`, String(Math.max(4, (Math.max(...widths) / size) * 1.01)));
+        const fit = Math.max(4, (Math.max(...widths) / size) * 1.01);
+        const now = parseFloat(h1.style.getPropertyValue(`--fit-${kind}`));
+        // Un écart invisible ne vaut pas de redessiner le titre
+        if (fit > now * 1.008 || fit < now * 0.98) h1.style.setProperty(`--fit-${kind}`, String(fit));
       }
     };
-    measure();
+    // Avant l'arrivée de la police, une mesure serait fausse et ferait sauter le titre
     document.fonts.ready.then(measure);
     // La police arabe n'arrive qu'au premier passage en arabe
     document.fonts.addEventListener("loadingdone", measure);

@@ -24,7 +24,7 @@ export function setMotion(on: boolean) {
   apply();
   listeners.forEach((l) => l());
 }
-export const useMotion = () => useSyncExternalStore((l) => { listeners.add(l); return () => listeners.delete(l); }, () => moving);
+export const useMotion = () => useSyncExternalStore((l) => { listeners.add(l); return () => listeners.delete(l); }, () => moving, () => moving);
 
 // ── Scènes ───────────────────────────────────────────────────────────────────
 type Member = { start: () => void; stop: () => void };

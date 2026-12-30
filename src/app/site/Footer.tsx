@@ -1,5 +1,5 @@
 import { Facebook, Instagram, Youtube } from "lucide-react";
-import logo from "../../photos/logo-crop.png";
+import logo from "../../photos/logo-crop.webp";
 import { LEGAL } from "../../lib/legal-paths";
 import { SITE_DEFAULTS } from "../../lib/siteDefaults";
 import { usePastPhotos } from "./Gallery";
@@ -9,7 +9,7 @@ import { useContent, useLang } from "./shared";
 
 export default function Footer({ links, root }: { links: { label: string; href: string }[]; root: string }) {
   const text = useContent();
-  const { t } = useLang();
+  const { t, to } = useLang();
   const past = usePastPhotos();
   const phone = text("footer_phone");
   const email = text("footer_email");
@@ -41,14 +41,14 @@ export default function Footer({ links, root }: { links: { label: string; href: 
       <div className="zellige" aria-hidden="true" />
       <div className="foot-bar">
         <div className="wrap">
-          <a href={root || "#accueil"} className="foot-brand"><img src={logo} alt={t("Yakoo Events, accueil")} /></a>
+          <a href={root || "#accueil"} className="foot-brand"><img src={logo} alt={t("Yakoo Events, accueil")} width={362} height={142} loading="lazy" /></a>
           <nav aria-label={t("Navigation")}>
             {links.map((l) => <a key={l.href} href={l.href}>{t(l.label)}</a>)}
             {past.length > 0 && <a href={`${root}#photos`}>{t("Nos événements passés")}</a>}
-            <a href="/entreprises">{t("Entreprises")}</a>
-            <a href="/ecoles">{t("Écoles et clubs")}</a>
-            <a href="/preparer">{t("Préparer ma journée")}</a>
-            <a href="/suivi">{t("Suivre ma réservation")}</a>
+            <a href={to("/entreprises")}>{t("Entreprises")}</a>
+            <a href={to("/ecoles")}>{t("Écoles et clubs")}</a>
+            <a href={to("/preparer")}>{t("Préparer ma journée")}</a>
+            <a href={to("/suivi")}>{t("Suivre ma réservation")}</a>
           </nav>
           <div className="foot-soc">
             {socials.map(({ Icon, href, label }) => (
@@ -61,7 +61,7 @@ export default function Footer({ links, root }: { links: { label: string; href: 
         <span>Yakoo Events {new Date().getFullYear()}</span>
         <span className="proud"><Flag label={t("Drapeau tunisien")} />{t("Fièrement tunisien")}</span>
         <span>{t("Conçu par")} <a href="https://www.linkedin.com/in/youssef-ben-yaacoub-a390b8338/" target="_blank" rel="noopener noreferrer" style={{ textDecoration: "underline" }}>Youssef Ben Yaacoub</a></span>
-        <div>{Object.values(LEGAL).map(({ path, title }) => <a key={path} href={path}>{t(title)}</a>)}<MotionToggle /></div>
+        <div>{Object.values(LEGAL).map(({ path, title }) => <a key={path} href={to(path)}>{t(title)}</a>)}<MotionToggle /></div>
       </div>
     </footer>
   );

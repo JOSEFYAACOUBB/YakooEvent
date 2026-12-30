@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { Check } from "lucide-react";
+import { agentForm } from "../../lib/agents";
 import { usePublicForm } from "../../lib/forms";
-import { wide } from "../../lib/photo";
+import { sized } from "../../lib/photo";
 import { PhotoGrid, useGallery } from "./Gallery";
 import { PrivacyNote } from "./PrivacyNote";
 import Shell from "./Shell";
@@ -70,7 +71,7 @@ function QuoteForm({ info }: { info: Info }) {
   const input = (key: keyof typeof form, label: string, props: React.InputHTMLAttributes<HTMLInputElement> = {}) => (
     <div className="field">
       <label htmlFor={`q-${key}`}>{t(label)}</label>
-      <input id={`q-${key}`} className="inp" required value={form[key]} onChange={(e) => setForm({ ...form, [key]: e.target.value })} {...props} />
+      <input id={`q-${key}`} name={key} className="inp" required value={form[key]} onChange={(e) => setForm({ ...form, [key]: e.target.value })} {...props} />
     </div>
   );
   const submit = async (e: React.FormEvent) => {
@@ -93,7 +94,7 @@ function QuoteForm({ info }: { info: Info }) {
     </div>
   );
   return (
-    <form className="form" onSubmit={submit}>
+    <form className="form" onSubmit={submit} {...agentForm("demander_un_devis", `${info.subject} : prépare la demande pour Yakoo Event. Le visiteur relit et envoie lui-même.`)}>
       {trap}
       {input("org", info.org, { autoComplete: "organization", maxLength: 150 })}
       <div className="form-2">{input("name", "Votre nom", { autoComplete: "name", maxLength: 150 })}{input("phone", "Téléphone", { type: "tel", autoComplete: "tel", minLength: 8, maxLength: 40 })}</div>
@@ -101,7 +102,7 @@ function QuoteForm({ info }: { info: Info }) {
       <div className="form-2">{input("people", "Nombre de personnes", { type: "number", min: 1, max: 10000 })}{input("date", "Date souhaitée (optionnel)", { type: "date", min: today(), required: false })}</div>
       <div className="field">
         <label htmlFor="q-message">{t("Message (optionnel)")}</label>
-        <textarea id="q-message" className="inp" rows={4} maxLength={3000} value={form.message} onChange={(e) => setForm({ ...form, message: e.target.value })} />
+        <textarea id="q-message" name="message" className="inp" rows={4} maxLength={3000} value={form.message} onChange={(e) => setForm({ ...form, message: e.target.value })} />
       </div>
       <button className="btn btn-amber btn-full" disabled={state === "sending"}>{t(state ? "Envoi en cours..." : "Demander un devis")}</button>
       {error && <p role="alert" className="err">{t(error)}</p>}
@@ -122,7 +123,7 @@ function Body({ info }: { info: Info }) {
             <p>{t(info.lead)}</p>
             <a href="#devis" className="btn btn-navy">{t("Demander un devis")}</a>
           </div>
-          <img src={wide(photos[0]?.image ?? info.img)} alt="" />
+          <img src={sized(photos[0]?.image ?? info.img, 800)} alt="" fetchPriority="high" />
         </div>
       </section>
       <Crest to="#fff" back="#1B2A4A" />

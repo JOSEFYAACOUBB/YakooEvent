@@ -14,7 +14,7 @@ const fromUrl = () => { const h = window.location.hash.slice(1).toLowerCase(); r
 const tunisToday = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Tunis" }).format(new Date());
 
 function Body() {
-  const { lang, t } = useLang();
+  const { lang, t, to } = useLang();
   const text = useContent();
   const [track, setTrack] = useState(() => fromUrl() || savedTrack());
   const [state, setState] = useState<"loading" | "failed" | "ready">("loading");
@@ -61,7 +61,7 @@ function Body() {
         <p className="lead">{t(state === "failed" ? "Le suivi ne répond pas pour le moment. Réessayez plus tard, ou contactez-nous."
           : track ? "Ce lien ne correspond à aucune réservation. Vérifiez qu'il est complet, ou contactez-nous."
           : "Ouvrez le lien privé reçu à la fin de votre demande, ou dans l'email de confirmation.")}</p>
-        <div className="track-actions">{ask}{call}<a className="btn btn-amber" href="/#reservation">{t("Réserver")}</a></div>
+        <div className="track-actions">{ask}{call}<a className="btn btn-amber" href={to("/#reservation")}>{t("Réserver")}</a></div>
       </div>
     </section>
   );
@@ -96,10 +96,10 @@ function Body() {
             <div><dt>{t("Adresse")}</dt><dd>{text("footer_address")}</dd></div>
           </dl>
           <div className="track-actions">
-            {confirmed && past ? <a className="btn btn-amber" href="/?avis=1#avis">{t("Laisser un avis")}</a>
-              : cancelled || past ? <a className="btn btn-amber" href="/#reservation">{t("Nouvelle réservation")}</a>
+            {confirmed && past ? <a className="btn btn-amber" href={to("/?avis=1#avis")}>{t("Laisser un avis")}</a>
+              : cancelled || past ? <a className="btn btn-amber" href={to("/#reservation")}>{t("Nouvelle réservation")}</a>
               : <>
-                  <a className="btn btn-amber" href="/preparer">{t("Préparer ma journée")}</a>
+                  <a className="btn btn-amber" href={to("/preparer")}>{t("Préparer ma journée")}</a>
                   <a className="btn btn-navy" href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(text("footer_address"))}`} target="_blank" rel="noopener noreferrer"><MapPin size={20} />{t("Voir l'itinéraire")}</a>
                 </>}
             {ask}{call}

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Star } from "lucide-react";
-import { supabase } from "../../supabaseClient";
+import { api } from "../../lib/api";
+import { published } from "../../lib/snapshot";
 import { usePublicForm } from "../../lib/forms";
 import { Modal, useLang } from "./shared";
 
@@ -97,11 +98,11 @@ export default function Testimonials() {
   const { lang, t } = useLang();
   // Le lien de l'email « Merci » ouvre directement le formulaire
   const [reviewOpen, setReviewOpen] = useState(() => new URLSearchParams(window.location.search).has("avis"));
-  const [reviews, setReviews] = useState<any[]>([]);
+  const [reviews, setReviews] = useState<any[]>(published("reviews") ?? []);
 
   useEffect(() => {
     const fetchReviews = async () => {
-      const { data } = await supabase.from('reviews').select('*').eq('status', 'Publié');
+      const { data } = await api.from('reviews').select('*').eq('status', 'Publié');
       if (data) setReviews(data);
     };
     fetchReviews();

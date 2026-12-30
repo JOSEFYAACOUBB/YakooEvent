@@ -11,7 +11,7 @@ const KEY = "yakoo-sac";
 const read = (): string[] => { try { const v = JSON.parse(localStorage.getItem(KEY) || "[]"); return Array.isArray(v) ? v : []; } catch { return []; } };
 
 function Body() {
-  const { t } = useLang();
+  const { t, to } = useLang();
   const text = useContent();
   const [packed, setPacked] = useState(read);
   // Une ligne écrite dans l'admin = une phrase, traduite à part
@@ -73,7 +73,7 @@ function Body() {
           <h2>{t("Encore une question ?")}</h2>
           <div>
             <a className="btn btn-amber" href={waUrl(text("footer_phone"), t("Bonjour Yakoo Events, j'ai une question pour préparer ma journée."))} target="_blank" rel="noopener noreferrer"><WhatsAppIcon size={22} />{t("Écrivez-nous sur WhatsApp")}</a>
-            <a className="btn btn-line" href="/suivi">{t("Suivre ma réservation")}</a>
+            <a className="btn btn-line" href={to("/suivi")}>{t("Suivre ma réservation")}</a>
           </div>
         </div>
       </section>

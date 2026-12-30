@@ -1,11 +1,13 @@
 import { useEffect, useLayoutEffect, useMemo, useState } from "react";
 import { ArrowUp } from "lucide-react";
+import "../../styles/base.css";
 import "../../styles/type.css";
 import "../../styles/site.css";
-import { LANGS, type SiteLang, initialLang, lookup, parseCustom, rememberLang } from "../../lib/i18n";
-import { SITE_DEFAULTS } from "../../lib/siteDefaults";
+import { type SiteLang, initialLang, localPath, lookup, parseCustom, rememberLang } from "../../lib/i18n";
 import { track, trackPage } from "../../lib/track";
-import { supabase } from "../../supabaseClient";
+import { api } from "../../lib/api";
+import { headOf } from "../../lib/head";
+import { contentOf, published } from "../../lib/snapshot";
 import Footer from "./Footer";
 import Navbar from "./Navbar";
 import { WhatsAppButton } from "./WhatsApp";
@@ -27,17 +29,19 @@ type Props = {
 /** Cadre commun à toutes les pages du site : langue, contenus, menu, pied de page. */
 export default function Shell({ path, page, title, description, whatsapp = "Bonjour Yakoo Events, j'ai une question sur vos activités.", hasEquipment = false, children }: Props) {
   const home = path === "/";
-  const [content, setContent] = useState<Record<string, string>>({});
+  const [content, setContent] = useState<Record<string, string>>(() => contentOf(published("site_content")));
   const [lang, setLangState] = useState<SiteLang>(initialLang);
   const custom = useMemo(() => parseCustom(content[`i18n_${lang}`]), [lang, content]);
   const language = useMemo(() => ({ lang, custom, setLang: (next: SiteLang) => { rememberLang(next); setLangState(next); } }), [lang, custom]);
   const [showBackToTop, setShowBackToTop] = useState(false);
-  const links = NAV_LINKS.filter((l) => hasEquipment || l.href !== "#equipements").map((l) => ({ ...l, href: home ? l.href : `/${l.href}` }));
+  const links = NAV_LINKS.filter((l) => hasEquipment || l.href !== "#equipements").map((l) => ({ ...l, href: home ? l.href : localPath(`/${l.href}`, lang) }));
+  const root = home ? "" : localPath("/", lang);
+  if (import.meta.env.SSR) (globalThis as any).__HEAD__ = { path, title, description };
 
   useEffect(() => {
-    supabase.from("site_content").select("*").then(({ data, error }) => {
+    api.from("site_content").select("*").then(({ data, error }) => {
       if (error) { console.error(error); return; }
-      setContent(Object.fromEntries((data ?? []).map((row: any) => [row.key_name, row.content_value])));
+      setContent(contentOf(data ?? []));
     });
   }, []);
 
@@ -46,30 +50,24 @@ export default function Shell({ path, page, title, description, whatsapp = "Bonj
     const html = document.documentElement;
     html.lang = lang;
     html.dir = lang === "ar" ? "rtl" : "ltr";
+    // L'adresse suit la langue : /en, /ar, ou rien pour le français
+    rememberLang(lang);
     return () => { html.lang = "fr"; html.dir = "ltr"; };
   }, [lang]);
   useEffect(() => {
-    const seo = (text: string) => lookup(lang, text, custom) ?? text;
-    document.title = title ? `${seo(title)} | Yakoo Events` : seo(content.seo_title || SITE_DEFAULTS.seo_title);
-    document.querySelector('meta[name="description"]')?.setAttribute("content", seo(description || content.seo_description || SITE_DEFAULTS.seo_description));
-  }, [lang, custom, content, title, description]);
-  useEffect(() => {
-    const urlOf = (code: SiteLang) => `${__SITE_URL__}${path}${code === "fr" ? "" : `?lang=${code}`}`;
+    const head = headOf({ path, title, description }, lang, content);
+    document.title = head.title;
+    document.querySelector('meta[name="description"]')?.setAttribute("content", head.description);
+    // La page publiée contient déjà ces liens : on les remplace
+    document.head.querySelectorAll('link[rel="canonical"], link[hreflang]').forEach((l) => l.remove());
     const add = (rel: string, href: string, hreflang?: string) => {
-      const link = document.createElement("link");
-      link.rel = rel;
-      link.href = href;
+      const link = Object.assign(document.createElement("link"), { rel, href });
       if (hreflang) link.hreflang = hreflang;
       document.head.appendChild(link);
-      return link;
     };
-    const tags = [
-      add("canonical", urlOf(lang)),
-      ...LANGS.map(({ code }) => add("alternate", urlOf(code), code)),
-      add("alternate", urlOf("fr"), "x-default"),
-    ];
-    return () => tags.forEach((l) => l.remove());
-  }, [lang, path]);
+    add("canonical", head.canonical);
+    head.alternates.forEach(([code, href]) => add("alternate", href, code));
+  }, [lang, content, path, title, description]);
 
   // Statistiques : page vue, et clics pour appeler ou écrire
   useEffect(() => {
@@ -129,9 +127,9 @@ export default function Shell({ path, page, title, description, whatsapp = "Bonj
     <LangContext.Provider value={language}>
       <ContentContext.Provider value={content}>
         <div className="site" id="haut">
-          <Navbar links={links} root={home ? "" : "/"} />
+          <Navbar links={links} root={root} />
           <main>{children}</main>
-          <Footer links={links} root={home ? "" : "/"} />
+          <Footer links={links} root={root} />
           <WhatsAppButton message={whatsapp} />
           {showBackToTop && (
             <button type="button" className="to-top" aria-label={lookup(lang, "Revenir en haut")} onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}>

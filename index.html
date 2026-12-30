@@ -15,7 +15,7 @@
 
     <!-- Aperçu des liens partagés (WhatsApp, Facebook…). __SITE_URL__ est remplacé par vite.config.ts -->
     <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="Yakoo Events" />
+    <meta property="og:site_name" content="Yakoo Event" />
     <meta property="og:url" content="__SITE_URL__/" />
     <meta property="og:title" content="Yakoo Events : ensemble, on va plus loin" />
     <meta property="og:description" content="Accrobranche, kayak, paintball, tyrolienne et team building en pleine nature en Tunisie. Réservez votre journée en ligne." />
@@ -27,38 +27,19 @@
     <meta property="og:locale" content="fr_FR" />
     <meta name="twitter:card" content="summary_large_image" />
 
-    <!-- Coordonnées de l'entreprise pour Google -->
-    <script type="application/ld+json">
-    {
-      "@context": "https://schema.org",
-      "@type": "LocalBusiness",
-      "@id": "__SITE_URL__/#entreprise",
-      "name": "Yakoo Events",
-      "alternateName": "Yakoo Event",
-      "description": "Agence événementielle tunisienne spécialisée dans les activités de plein air, le team building et l'aventure nature.",
-      "url": "__SITE_URL__/",
-      "image": "__SITE_URL__/partage.jpg",
-      "logo": "__SITE_URL__/favicon.png",
-      "telephone": "+21656501005",
-      "email": "yakoo.event@gmail.com",
-      "address": {
-        "@type": "PostalAddress",
-        "streetAddress": "Avenue Jugurtha",
-        "addressLocality": "Tunis",
-        "addressCountry": "TN"
-      },
-      "openingHoursSpecification": {
-        "@type": "OpeningHoursSpecification",
-        "dayOfWeek": ["Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
-        "opens": "08:00",
-        "closes": "18:00"
-      },
-      "sameAs": [
-        "https://www.facebook.com/profile.php?id=100069291234200",
-        "https://www.instagram.com/yakoo_event/",
-        "https://www.youtube.com/channel/UCLV5_t570clyh7s9R6P3vVA"
-      ]
-    }
+    <!-- Fiche de l'entreprise, adresses par langue et contenu : ajoutés par scripts/prerender.mjs -->
+    <script>
+      // Avant le premier affichage : animations, et langue déjà choisie par le visiteur
+      (function (d, l) {
+        var c = d.documentElement, m, a;
+        try { m = localStorage.getItem("yakoo-motion"); a = localStorage.getItem("yakoo-lang"); } catch (e) {}
+        if (m ? m === "on" : !matchMedia("(prefers-reduced-motion: reduce)").matches) c.classList.add("anim");
+        a = (/[?&]lang=(fr|en|ar)/.exec(l.search) || [])[1] || a;
+        if (!/^\/(en|ar)(\/|$)/.test(l.pathname) && (a === "en" || a === "ar")) {
+          c.classList.add("wait");
+          setTimeout(function () { c.classList.remove("wait"); }, 5000);
+        }
+      })(document, location);
     </script>
 
     <style>html, body { height: 100%; margin: 0; } #root { height: 100%; }</style>

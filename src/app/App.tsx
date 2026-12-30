@@ -13,13 +13,14 @@ import Hero from "./site/Hero";
 import { MotionBar } from "./site/MotionBar";
 import Packs from "./site/Packs";
 import Reservation from "./site/Reservation";
+import { published } from "../lib/snapshot";
 import Shell from "./site/Shell";
 import Testimonials from "./site/Testimonials";
 import { Crest, Dunes, Forest, NightCamp, River } from "./site/scenery";
 import { RopeBridge, Sky } from "./site/world";
 
 export default function App() {
-  const [hasEquipment, setHasEquipment] = useState(false);
+  const [hasEquipment, setHasEquipment] = useState(!!published("materiels")?.length);
   return (
     <Shell path="/" page="Accueil" hasEquipment={hasEquipment}>
       <MotionBar />

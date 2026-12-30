@@ -70,7 +70,7 @@ export function Quiz<T extends Pick>({ list, card }: { list: T[]; card: (a: T) =
         <Modal label={t("Trouver mon aventure")} onClose={() => setOpen(false)}>
           <div className="quiz">
             <div className="quiz-top"><Compass step={step} />{!done && <p className="meta"><bdi>{step + 1} / {STEPS.length}</bdi></p>}</div>
-            <h2 key={step} ref={title} tabIndex={-1}>{t(done ? "Votre cap est trouvé !" : STEPS[step].q)}</h2>
+            <h2 key={`titre-${step}`} ref={title} tabIndex={-1}>{t(done ? "Votre cap est trouvé !" : STEPS[step].q)}</h2>
             {done ? (
               <>
                 <div className="quiz-ideas">{ideas.map((a) => <div key={a.id}>{card(a)}</div>)}</div>

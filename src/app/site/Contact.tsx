@@ -1,5 +1,6 @@
 import { useContext, useState } from "react";
 import { Mail, MapPin, Phone } from "lucide-react";
+import { agentForm } from "../../lib/agents";
 import { usePublicForm } from "../../lib/forms";
 import { waUrl } from "../../lib/whatsapp";
 import { PrivacyNote } from "./PrivacyNote";
@@ -56,19 +57,19 @@ export default function Contact() {
               <button type="button" className="btn btn-navy" onClick={() => { setSent(false); setCName(""); setCEmail(""); setCMessage(""); }}>{t("Nouveau message")}</button>
             </div>
           ) : (
-            <form onSubmit={handleContact} className="form">
+            <form onSubmit={handleContact} className="form" {...agentForm("ecrire_a_yakoo", "Prépare un message pour l'équipe de Yakoo Event. Le visiteur relit et envoie lui-même.")}>
               {trap}
               <div className="field">
                 <label htmlFor="c-name">{t("Nom complet")}</label>
-                <input id="c-name" className="inp" type="text" autoComplete="name" value={cName} onChange={(e) => setCName(e.target.value)} required />
+                <input id="c-name" name="nom" className="inp" type="text" autoComplete="name" value={cName} onChange={(e) => setCName(e.target.value)} required />
               </div>
               <div className="field">
                 <label htmlFor="c-email">{t("Email")}</label>
-                <input id="c-email" className="inp" type="email" autoComplete="email" value={cEmail} onChange={(e) => setCEmail(e.target.value)} required />
+                <input id="c-email" name="email" className="inp" type="email" autoComplete="email" value={cEmail} onChange={(e) => setCEmail(e.target.value)} required />
               </div>
               <div className="field">
                 <label htmlFor="c-msg">{t("Message")}</label>
-                <textarea id="c-msg" className="inp" rows={6} value={cMessage} onChange={(e) => setCMessage(e.target.value)} required />
+                <textarea id="c-msg" name="message" className="inp" rows={6} value={cMessage} onChange={(e) => setCMessage(e.target.value)} required />
               </div>
               <button type="submit" className="btn btn-amber btn-full" disabled={sending}>{t(sending ? "Envoi en cours..." : "Envoyer la demande")}</button>
               {sendError && <p role="alert" className="err">{t(sendError)}</p>}

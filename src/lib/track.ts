@@ -1,8 +1,8 @@
-import { supabase } from "../supabaseClient";
+import { api } from "./api";
 
 type Kind = "visit" | "lang" | "device" | "source" | "page" | "click" | "activity" | "pack";
 
-const local = /^(localhost|127\.|\[::1\])/.test(window.location.hostname);
+const local = import.meta.env.SSR || /^(localhost|127\.|\[::1\])/.test(window.location.hostname);
 const read = (key: string) => { try { return sessionStorage.getItem(key); } catch { return null; } };
 /** Ni nos essais en local, ni l'équipe connectée à l'administration ne sont comptés. */
 const ignored = () => {
@@ -13,7 +13,7 @@ const ignored = () => {
 /** Ajoute 1 à un total du jour. Rien n'est enregistré sur le visiteur lui-même. */
 export function track(kind: Kind, label = "") {
   if (ignored()) return;
-  supabase.rpc("track", { p_kind: kind, p_label: label }).then(() => {}, () => {});
+  api.rpc("track", { p_kind: kind, p_label: label }).then(() => {}, () => {});
 }
 
 const SOURCES: [RegExp, string][] = [

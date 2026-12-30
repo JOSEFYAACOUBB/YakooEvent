@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "vite build && vite build --ssr src/prerender.tsx --outDir node_modules/.yakoo --logLevel warn && node scripts/prerender.mjs",
     "typecheck": "tsc --noEmit",
     "check": "npm run typecheck && npm run build"
   },
@@ -16,6 +16,7 @@
     "@fontsource/amiri": "^6.0.0",
     "@fontsource/ibm-plex-sans-arabic": "^6.0.0",
     "@fontsource/space-mono": "^6.0.1",
+    "@supabase/postgrest-js": "^2.121.0",
     "@supabase/supabase-js": "^2.108.2",
     "lucide-react": "0.487.0",
     "react": "18.3.1",
