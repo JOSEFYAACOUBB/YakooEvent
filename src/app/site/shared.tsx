@@ -46,6 +46,18 @@ export const calm = (title: string) => {
   return s.charAt(0).toUpperCase() + rest;
 };
 
+/** Bloque la page derrière une fenêtre, sans la faire bouger. (Bloquer <body> renvoyait les téléphones en haut.) */
+let locks = 0;
+export function lockScroll() {
+  let held = true;
+  locks++;
+  document.documentElement.classList.add("locked");
+  return () => {
+    if (held && !--locks) document.documentElement.classList.remove("locked");
+    held = false;
+  };
+}
+
 export function Modal({ onClose, label, wide, photo, children }: { onClose: () => void; label: string; wide?: boolean; photo?: boolean; children: React.ReactNode }) {
   const { t } = useLang();
   const box = useRef<HTMLDivElement>(null);
@@ -54,7 +66,7 @@ export function Modal({ onClose, label, wide, photo, children }: { onClose: () =
 
   useEffect(() => {
     const before = document.activeElement as HTMLElement | null;
-    document.body.style.overflow = "hidden";
+    const unlock = lockScroll();
     box.current?.focus();
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") close.current();
@@ -66,7 +78,7 @@ export function Modal({ onClose, label, wide, photo, children }: { onClose: () =
     };
     window.addEventListener("keydown", onKey);
     return () => {
-      document.body.style.overflow = "";
+      unlock();
       window.removeEventListener("keydown", onKey);
       before?.focus({ preventScroll: true });
     };

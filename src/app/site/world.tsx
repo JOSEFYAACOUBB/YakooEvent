@@ -1,3 +1,4 @@
+import { useEffect, useRef } from "react";
 import { Actor, Move, Part, Stage, along } from "../../lib/scroll";
 import { Hiker, SKIN } from "./Hiker";
 import { useLang } from "./shared";
@@ -142,22 +143,66 @@ const onTrail = (v: number): [number, number] => {
 const wipe = (sign: 1 | -1) => () => Array.from({ length: SAMPLES + 1 }, (_, i) => ({ transform: `translate3d(${(sign * (100 - onTrail(i / SAMPLES)[0] / 12)).toFixed(2)}%, 0, 0)` }));
 const WALK: [number, number] = [0.12, 0.66];
 
+/*
+ * Sur téléphone et tablette, le sentier descend, dans le même sens que le doigt.
+ * La hauteur du guide suit exactement la page (voir .lane) : il reste donc visible,
+ * que l'on arrive par le haut, par le bas ou par un lien.
+ */
+const DOWN = "M200 -10 C200 30 168 45 168 85 C168 140 232 175 232 230 C232 285 168 320 168 375 C168 430 232 465 232 520 C232 575 168 610 168 665 C168 720 232 755 232 810 C232 850 190 862 166 892";
+const DOWN_H = 930, DOWN_STOPS = [85, 230, 375, 520, 665, 810], DOWN_STEPS = 62;
+let descent: [number, number][] | undefined;
+/** Point du sentier à chaque hauteur, du haut vers le bas. */
+const descend = () => {
+  if (descent) return descent;
+  const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+  path.setAttribute("d", DOWN);
+  const length = path.getTotalLength();
+  let at = 0;
+  return (descent = Array.from({ length: DOWN_STEPS + 1 }, (_, i) => {
+    const y = Math.max(8, (DOWN_H * i) / DOWN_STEPS);
+    while (at < length && path.getPointAtLength(at).y < y) at += 2;
+    const p = path.getPointAtLength(Math.min(at, length));
+    return [p.x, p.y] as [number, number];
+  }));
+};
+const downFrames = () => descend().map(([x, y]) => ({ transform: `translate3d(${x.toFixed(2)}%, ${y.toFixed(2)}%, 0)` }));
+/** Le guide regarde là où va le sentier. */
+const faceFrames = () => descend().map(([x], i, all) => ({ transform: `scaleX(${(all[Math.min(i + 1, all.length - 1)][0] - all[Math.max(i - 1, 0)][0]) < -0.2 ? -1 : 1})` }));
+
+/** Marque le bloc quand on remonte la page : le guide fait demi-tour. */
+function useTurnBack() {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    let last = window.scrollY;
+    const turn = () => {
+      const y = window.scrollY;
+      if (Math.abs(y - last) < 6) return;
+      ref.current?.toggleAttribute("data-back", y < last);
+      last = y;
+    };
+    window.addEventListener("scroll", turn, { passive: true });
+    return () => window.removeEventListener("scroll", turn);
+  }, []);
+  return ref;
+}
+
 /** Carte illustrée : un sentier relie six activités, chaque étape ouvre sa fiche. */
 export function Trail<T extends { id: string | number; title: string }>({ activities, picture, onOpen }: { activities: T[]; picture: (a: T) => React.ReactNode; onOpen: (a: T) => void }) {
   const { t } = useLang();
+  const back = useTurnBack();
   const first = PREFERRED.map((title) => activities.find((a) => a.title === title)).filter(Boolean) as T[];
   const stops = [...first, ...activities.filter((a) => !first.includes(a))].slice(0, 6);
   if (stops.length < 6) return null;
 
   return (
-    <div className="trail">
+    <div className="trail" ref={back}>
       <div className="wrap">
         <h2>{t("Imaginez votre journée")}</h2>
         <p>{t("Suivez le sentier et touchez une étape pour la découvrir.")}</p>
       </div>
-      <div className="trail-scroll" data-scroll="cover" role="group" aria-label={t("Sentier des activités")}>
-        <div className="trail-map" style={{ "--w": 1200, "--h": 520 } as React.CSSProperties}>
-          <div className="trail-art" aria-hidden="true">
+      <div className="trail-box" data-scroll="cover" role="group" aria-label={t("Sentier des activités")}>
+        <div className="trail-map">
+          <div className="trail-art across" aria-hidden="true" style={{ "--w": 1200, "--h": 520 } as React.CSSProperties}>
           <svg viewBox="0 0 1200 520">
             <g fill="none" stroke="#F3D79D" strokeWidth="3">
               <ellipse cx="112" cy="250" rx="96" ry="52" /><ellipse cx="112" cy="250" rx="128" ry="78" />
@@ -175,10 +220,32 @@ export function Trail<T extends { id: string | number; title: string }>({ activi
           <Move className="walked" frames={wipe(-1)} at={WALK}><Move className="walked-in" frames={wipe(1)} at={WALK}>
             <svg viewBox="0 0 1200 520"><path d={PATH} stroke={NAVY} strokeWidth="6" strokeDasharray="16 13" strokeLinecap="round" fill="none" /></svg>
           </Move></Move>
-          <Actor parts frames={along(onTrail, SAMPLES)} at={WALK} rest="translate(1085%, 150%)"><Hiker shirt={AMBER} chechia cheer /></Actor>
+          <Actor parts frames={along(onTrail, SAMPLES)} at={WALK} rest="translate(1085%, 150%)"><div className="turn"><Hiker shirt={AMBER} chechia cheer /></div></Actor>
+          </div>
+          <div className="trail-art down" aria-hidden="true" style={{ "--w": 400, "--h": DOWN_H } as React.CSSProperties}>
+            <svg viewBox={`0 0 400 ${DOWN_H}`}>
+              <g fill="none" stroke="#F3D79D" strokeWidth="3">
+                <ellipse cx="322" cy="92" rx="54" ry="38" /><ellipse cx="322" cy="92" rx="75" ry="58" />
+                <ellipse cx="78" cy="520" rx="54" ry="38" /><ellipse cx="78" cy="520" rx="75" ry="58" />
+              </g>
+              <path d="M262 118 L304 44 L318 66 L340 26 L388 118 Z" fill={FAR} /><path d="M340 26 L354 52 L341 60 L328 48 Z" fill="#fff" />
+              <path d={[[28, 52], [54, 78], [82, 60], [110, 84], [134, 50]].map(([x, h]) => pine(x, 274, h)).join(" ")} fill={NAVY} />
+              <path d="M14 562 L58 486 L76 508 L104 462 L146 562 Z" fill={MID} /><path d="M104 462 L118 494 L104 502 L92 482 Z" fill="#fff" />
+              <ellipse cx="322" cy="668" rx="66" ry="32" fill={FAR} />
+              <path d="M280 660 q10 -8 20 0 t20 0 M322 676 q10 -8 20 0 t20 0" stroke="#fff" strokeWidth="4" fill="none" strokeLinecap="round" />
+              <path d="M24 894 L78 806 L132 894 Z" fill={AMBER} /><path d="M78 806 L132 894 L154 885 L90 802 Z" fill="#C97F10" /><path d="M78 846 L97 894 L59 894 Z" fill={NAVY} />
+              <path d={DOWN} stroke="#E3BE74" strokeWidth="5" strokeDasharray="4 16" strokeLinecap="round" fill="none" />
+            </svg>
+            <Actor x={322} y={412} className="float"><g transform="scale(.62)"><Balloon a={AMBER} b="#fff" /></g></Actor>
+            <div className="lane" data-scroll="entry-crossing"><div className="lane-in">
+              <Move className="walked" y={["-100%", "0%"]}><Move className="walked-in" y={["100%", "0%"]}>
+                <svg viewBox={`0 0 400 ${DOWN_H}`}><path d={DOWN} stroke={NAVY} strokeWidth="6" strokeDasharray="16 13" strokeLinecap="round" fill="none" /></svg>
+              </Move></Move>
+              <Actor parts frames={downFrames} rest="translate(166%, 892%)"><div className="turn"><Move className="face" frames={faceFrames}><Hiker shirt={AMBER} chechia cheer /></Move></div></Actor>
+            </div></div>
           </div>
           {stops.map((a, i) => (
-            <button type="button" key={a.id} className="stop" onClick={() => onOpen(a)} style={{ insetInlineStart: `${STOPS[i][0] / 12}%`, top: `${STOPS[i][1] / 5.2}%`, "--tilt": `${[-4, 3, -2, 4, -3, 2][i]}deg` } as React.CSSProperties}>
+            <button type="button" key={a.id} className="stop" onClick={() => onOpen(a)} style={{ "--x": `${STOPS[i][0] / 12}%`, "--y": `${STOPS[i][1] / 5.2}%`, "--dx": i % 2 ? "80.5%" : "19.5%", "--dy": `${(DOWN_STOPS[i] / DOWN_H) * 100}%`, "--tilt": `${[-4, 3, -2, 4, -3, 2][i]}deg` } as React.CSSProperties}>
               <span>{picture(a)}<b>{t(a.title)}</b></span>
             </button>
           ))}

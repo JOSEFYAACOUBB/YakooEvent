@@ -3,7 +3,7 @@ import { Menu, X } from "lucide-react";
 import { LangFlag } from "./LangFlag";
 import { ScrollSun } from "./scenery";
 import { LANGS } from "../../lib/i18n";
-import { useLang } from "./shared";
+import { useLang, lockScroll } from "./shared";
 import logo from "../../photos/logo-crop.webp";
 
 function LangSwitch() {
@@ -32,14 +32,14 @@ export default function Navbar({ links, root }: { links: { label: string; href: 
   }, [links.map((l) => l.href).join()]);
 
   useEffect(() => {
-    document.body.style.overflow = open ? "hidden" : "";
+    const unlock = open ? lockScroll() : undefined;
     const wide = window.matchMedia("(min-width: 1100px)");
     const close = () => setOpen(false);
     const esc = (e: KeyboardEvent) => { if (e.key === "Escape") close(); };
     wide.addEventListener("change", close);
     window.addEventListener("keydown", esc);
     return () => {
-      document.body.style.overflow = "";
+      unlock?.();
       wide.removeEventListener("change", close);
       window.removeEventListener("keydown", esc);
     };

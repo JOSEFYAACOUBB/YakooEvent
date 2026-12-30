@@ -15,6 +15,7 @@
   color: var(--navy);
 }
 html:has(.site) { scroll-behavior: smooth; overflow-x: clip; } /* jamais de barre horizontale */
+html.locked:has(.site) { overflow: hidden; }
 .site { overflow-x: clip; position: relative; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 html.top:not(.ready) .hero ~ * { content-visibility: auto; contain-intrinsic-size: auto 900px; }
@@ -218,19 +219,32 @@ html.wait #root { visibility: hidden; } /* autre langue que celle de la page : o
 /* Sentier illustré */
 .trail { background: #FFF1D6; padding-block: clamp(32px, 4vw, 56px) clamp(16px, 2vw, 28px); }
 .trail p { margin-top: 14px; font-size: 1.125rem; }
-.trail-scroll { overflow-x: auto; scrollbar-width: none; margin-top: 12px; }
-.trail-scroll::-webkit-scrollbar { display: none; }
-@media (min-width: 1100px) { .trail-scroll { overflow: visible; } }
-.trail-map { position: relative; width: 100%; min-width: 940px; max-width: 1240px; margin-inline: auto; aspect-ratio: 1200 / 520; }
+.trail-box { margin-top: 12px; }
+.trail-map { position: relative; width: 100%; max-width: 1240px; margin-inline: auto; aspect-ratio: 1200 / 520; }
 .trail-art, .trail-art > svg, .walked, .walked-in, .walked-in > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .walked { overflow: hidden; }
-.stop { position: absolute; width: 12.4%; margin-inline-start: -6.2%; translate: 0 -50%; }
+.trail-art.down { display: none; }
+.turn, .face { position: absolute; inset: 0; transform-origin: 0 0; }
+.turn { transition: transform .25s; }
+.trail[data-back] .turn { transform: scaleX(-1); }
+.stop { position: absolute; inset-inline-start: var(--x); top: var(--y); width: 12.4%; margin-inline-start: -6.2%; translate: 0 -50%; }
 .stop span { display: block; background: #fff; padding: 7px 7px 10px; border-radius: var(--r); box-shadow: 0 6px 18px rgba(27, 42, 74, .22); rotate: var(--tilt); transition: rotate .3s cubic-bezier(.2, 1.6, .4, 1), scale .3s cubic-bezier(.2, 1.6, .4, 1); }
 .stop img { width: 100%; aspect-ratio: 5 / 4; object-fit: cover; border-radius: 2px; }
 .stop b { display: block; margin-top: 8px; font-weight: 700; font-size: 1rem; line-height: 1.2; text-align: center; }
 .stop:hover, .stop:focus-visible { z-index: 2; }
 .stop:hover span { rotate: 0deg; scale: 1.1; }
 .crest + .trail { margin-top: 0; }
+/* Petit écran : le sentier descend avec la page. Le repère .lane est décalé vers le bas,
+   ce qui garde le guide aux deux tiers de l'écran, dans les deux sens. */
+@media (max-width: 899px) {
+  .trail-box { margin-top: 24px; }
+  .trail-map { max-width: 480px; aspect-ratio: 400 / 930; }
+  .trail-art.across { display: none; }
+  .trail-art.down { display: block; }
+  .lane { position: absolute; left: 0; top: 34svh; width: 100%; height: 100%; pointer-events: none; }
+  .lane-in { position: absolute; left: 0; top: -34svh; width: 100%; height: 100%; }
+  .stop { inset-inline-start: var(--dx); top: var(--dy); width: 34%; margin-inline-start: -17%; }
+}
 
 .night { height: clamp(260px, 30vw, 460px); background: var(--navy); }
 
